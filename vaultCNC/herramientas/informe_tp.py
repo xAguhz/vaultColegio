@@ -366,6 +366,11 @@ def construir(args):
                                 'forma de cada herramienta (3 = derecha, 4 = izquierda). Por eso, en esas pasadas, algunas '
                                 'coordenadas no coinciden con las cotas del plano: el perfil que queda en la pieza sí '
                                 'coincide. En los rincones con ángulo vivo queda el radio del inserto (0,4 mm).')], 'left', 200))
+        cuerpo.append(para([run('Coordenadas redondeadas: para que el programa sea fácil de leer y de controlar, todas las '
+                                'coordenadas están redondeadas a la décima de milímetro, y los diámetros del desbaste con G90 '
+                                'van de medio en medio milímetro. Los finales de pasada se redondean hacia el lado que no toca '
+                                'la pieza, y el ranurado y el tronzado nunca pasan del borde de la cota. La diferencia con el '
+                                'perfil exacto es menor que 0,05 mm.')], 'left', 200))
     if not par:
       cuerpo.append(para([run('Selección de herramientas: la T0909 es un portaherramientas neutro DVVNN (72,5°) con el mismo inserto '
                             'VNMG160404FP de la T0303; copia el perfil en los dos sentidos, así que reemplaza a las dos herramientas '

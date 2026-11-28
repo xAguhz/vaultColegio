@@ -22,9 +22,9 @@ Decisiones para que se pueda tornear:
 ## Resultados
 | Pieza | Profundidad máxima medida | Tiempo en WinUnisoft |
 |---|---|---|
-| Rey | T0101 1,8 · T0303 2,0 · T0404 0,3 mm | 23:03 |
-| Alfil | T0101 2,1 · T0303 1,9 · T0404 1,8 mm | 20:24 |
-| Reina | T0101 2,1 · T0303 1,8 · T0404 1,8 mm | 21:44 |
+| Rey | T0101 2,0 · T0303 3,0 (rincón) · T0404 0,3 mm | 22:35 |
+| Alfil | T0101 2,2 · T0303 1,9 · T0404 1,9 mm | 20:40 |
+| Reina | T0101 2,5 · T0303 1,8 · T0404 1,7 mm | 21:24 |
 
 Las tres se simularon en la pantalla oculta **sin colisiones**. Los planos salen a escala 1:1 (FreeCAD en modo offscreen, sin ventana).
 
@@ -49,3 +49,11 @@ Se evaluaron cuatro opciones: G41/G42, compensar en el programa, inserto de radi
 ## Archivos
 - `Piezas/tp3_*.json` (solo locales).
 - `WinUnisoft/TP3 REY/`, `TP3 ALFIL/` y `TP3 REINA/`.
+
+## Coordenadas redondeadas
+Para que el programa se lea fácil, el modo par redondea todas las coordenadas a 0,1 mm (`PASO_NC` en `generar_winunisoft.py`).
+- Los diámetros del desbaste G90 van cada 0,5 mm (X27.5, X21.5, …).
+- Los finales de pasada se redondean hacia el lado que no toca la pared.
+- Las entradas de ranura y el tronzado se redondean hacia afuera de la cota (tronzado en Z−91.1 en vez de Z−91.05).
+- Si al redondear los extremos de un arco el arco no cierra, el radio crece una décima.
+- Ningún valor tiene más de un decimal. La diferencia máxima con el perfil exacto es de 0,04 mm. Las tres piezas simulan sin colisiones.

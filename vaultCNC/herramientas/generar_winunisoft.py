@@ -43,8 +43,16 @@ LIM_FLANCO = 70.0    # flanco que baja de diametro mas empinado que esto: T0909 
 
 
 # ----------------------------------------------------------------- utilidades
+PASO_NC = None      # paso de redondeo de las coordenadas del programa (modo par: 0,1 mm)
+
+
+def redondo(v, paso=None):
+    paso = paso or PASO_NC
+    return v if not paso else round(round(v / paso) * paso, 6)
+
+
 def fmt(v):
-    s = ("%.3f" % v).rstrip("0").rstrip(".")
+    s = ("%.3f" % redondo(v)).rstrip("0").rstrip(".")
     return "0" if s in ("-0", "") else s
 
 
@@ -294,6 +302,8 @@ class Prog:
         return p
 
     def g00(self, x=None, z=None):
+        x = None if x is None else redondo(x)
+        z = None if z is None else redondo(z)
         p = self._coords(x, z)
         if not p:
             return
@@ -395,6 +405,8 @@ class Prog:
                   % (self.tool, fmt(p[0]), fmt(p[1])))
 
     def g01(self, x=None, z=None, feed=None):
+        x = None if x is None else redondo(x)
+        z = None if z is None else redondo(z)
         p = self._coords(x, z)
         if not p:
             return
@@ -407,6 +419,15 @@ class Prog:
         self.x, self.z = x1, z1
 
     def arco(self, prim, feed=None):
+        if PASO_NC:
+            # extremos y radio redondeados; el radio crece si hace falta para que el arco cierre
+            p0 = (self.x, self.z)
+            p1 = (redondo(prim.p1[0]), redondo(prim.p1[1]))
+            if abs(p1[0] - p0[0]) < 1e-9 and abs(p1[1] - p0[1]) < 1e-9:
+                return
+            c = math.hypot((p1[0] - p0[0]) / 2, p1[1] - p0[1])
+            R = max(redondo(prim.R), math.ceil((c / 2 - 1e-9) / PASO_NC) * PASO_NC)
+            prim = Prim(p0, p1, round(R, 6), prim.g)
         f = self._pone_f(feed) if feed else ""
         self.linea("%s X%s Z%s R%s%s" % (prim.g, fmt(prim.p1[0]), fmt(prim.p1[1]),
                                          fmt(prim.R), f))
@@ -689,12 +710,14 @@ def ranuras_rectas(per):
 
 
 def generar_par(d, avisos):
+    global PASO_NC
+    PASO_NC = 0.1
     NARIZ.clear()
     NARIZ.update({1: (R_PUNTA[1], R_PUNTA[1]), 3: (R_PUNTA[3], R_PUNTA[3]), 4: (R_PUNTA[4], -R_PUNTA[4])})
     bd, bl = float(d["bruto"]["d"]), float(d["bruto"]["l"])
     largo = float(d["largo"])
     per = d["perfil"]
-    z_parte = -(largo + ANCHO_T5)
+    z_parte = math.floor(-(largo + ANCHO_T5) * 10 + 1e-6) / 10   # redondo, sin entrar en la pieza
     xseg = bd + 3.0
     prims0 = prims_del_perfil(per)
     mapa = Mapa(6.0, -(largo + 14.0), bd / 2, 1.0)
@@ -733,9 +756,9 @@ def generar_par(d, avisos):
     P.g00(xseg)
     sg90 = PAR["sobre_g90"]
     rmax = max(pmax[i] for i, z in enumerate(mapa.z) if -largo - 1e-9 <= z <= 0)
-    D = round(2 * (rmax + sg90), 3)
+    D = math.ceil(2 * (rmax + sg90) * 2 - 1e-6) / 2   # diametros redondos (cada 0,5 mm)
     if (bd - D) / 2 < 1.1:          # pasada minima de RP
-        D = bd - 2.2
+        D = max(math.floor((bd - 2.2) * 2) / 2, round(2 * (rmax + sg90), 1))
     pasadas = []
     while D > 1.0:
         zl = None
@@ -752,6 +775,7 @@ def generar_par(d, avisos):
         z_fin = z_parte if zl is None else max(zl + DZ, z_parte)
         if z_fin > -0.3:
             break
+        z_fin = math.ceil(z_fin * 10 - 1e-6) / 10    # Z redondo, del lado de la pared (no la toca)
         pasadas.append((D, round(z_fin, 3)))
         D = round(D - PAR["paso1"], 3)
     zant = None
@@ -892,8 +916,10 @@ def generar_par(d, avisos):
     sem_r = oc / 2
     P.herramienta(5, 120, ANCHO_T5)
     for g in ranuras:
-        z1 = round(g["za"] - ANCHO_T5, 3)
-        xs = round(min(2 * mapa.maximo(g["zb"], g["za"]) + 1.0, xseg), 3)
+        z1 = math.floor((g["za"] - ANCHO_T5) * 10 + 1e-6) / 10    # redondo, sin pasar el borde
+        if z1 < g["zb"] - 1e-9:
+            z1 = round(g["za"] - ANCHO_T5, 3)
+        xs = round(min(2 * mapa.maximo(g["zb"], g["za"]) + 1.0, xseg), 1)
         P.g00(xseg, z1)
         if xs < xseg - 0.01:
             P.g00(xs)
@@ -927,9 +953,10 @@ def generar_par(d, avisos):
     for za, zb in valles:
         # entrada en el punto mas hondo del valle (la cuchilla ocupa [z0, z0 + w])
         lo, hi = max(zb, -largo), za - w
-        cand = [round(lo + k * 0.05, 3) for k in range(int(max(0.0, hi - lo) / 0.05) + 1)] or [round(za - w, 3)]
+        lo = math.ceil(lo * 10 - 1e-6) / 10          # entradas en Z redondos (cada 0,1 mm)
+        cand = [round(lo + k * 0.1, 1) for k in range(int(max(0.0, hi - lo) / 0.1 + 1e-6) + 1)] or [round(za - w, 3)]
         z0 = min(cand, key=lambda z: (prof(z), -z))
-        xd0 = round(2 * prof(z0) + 1e-9, 3)
+        xd0 = math.ceil(2 * prof(z0) * 10 - 1e-6) / 10
         xtop = 2 * mapa.maximo(min(zb, z0), max(za, z0 + w))
         xs = round(min(xtop + 1.0, xseg), 3)
         P.g00(xseg, z0)
@@ -940,7 +967,7 @@ def generar_par(d, avisos):
         P.g01(xs, feed=PAR["f5"])
         P.x, P.z = xs, z0
         for sentido in (-1, 1):          # G90 hacia -Z y despues hacia +Z (el A4 tornea en los dos)
-            D = round(xtop - PAR["paso5"], 3)
+            D = round(xtop - PAR["paso5"], 1)
             primero, zant = True, None
             while True:
                 D = max(D, xd0)
@@ -952,7 +979,7 @@ def generar_par(d, avisos):
                         if pmax[k] + sem_r > D / 2 + 1e-9:
                             zend = z + mg
                             break
-                    zend = round(max(zend, -largo), 3)
+                    zend = math.ceil(max(zend, -largo) * 10 - 1e-6) / 10
                     ok = zend < z0 - 0.3
                     za_c, zb_c = zend, z0 + w
                 else:                    # avanza hacia +Z: el lado derecho de la cuchilla frena antes
@@ -964,7 +991,7 @@ def generar_par(d, avisos):
                         if pmax[k] + sem_r > D / 2 + 1e-9:
                             zr = z - mg
                             break
-                    zend = round(min(zr, 0.0) - w, 3)
+                    zend = math.floor((min(zr, 0.0) - w) * 10 + 1e-6) / 10
                     ok = zend > z0 + 0.3
                     za_c, zb_c = z0, zend + w
                 if ok and mapa.maximo(min(za_c, zb_c), max(za_c, zb_c)) > D / 2 + 0.05:
@@ -981,7 +1008,7 @@ def generar_par(d, avisos):
                     P.f = PAR["f5"]
                 if D <= xd0 + 1e-9:
                     break
-                D = round(D - PAR["paso5"], 3)
+                D = round(D - PAR["paso5"], 1)
         P.g00(xseg)
     P.fin_herramienta()
 
@@ -1029,7 +1056,7 @@ def generar_par(d, avisos):
         recorridos = []
         e = espesor(orden)
         if e > 2.0:        # FP admite hasta 2,5 mm: primero una pasada previa paralela al perfil
-            recorridos.append(compensar(orden, round(max(0.3, e - 2.2), 2), rn, codigo, *vecinos(orden)))
+            recorridos.append(compensar(orden, math.ceil(max(0.3, e - 2.2) * 10 - 1e-6) / 10, rn, codigo, *vecinos(orden)))
         recorridos.append(compensar(orden, 0.0, rn, codigo, *vecinos(orden)))
         for rec in recorridos:
             rec = sin_gubias(rec, rn, rn if codigo == 3 else -rn)

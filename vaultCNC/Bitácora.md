@@ -183,3 +183,11 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
     - Una pasada que empezaba a mitad de la cara mordía la mitra del alfil (0,26 mm).
     - El verificador no tomaba el ancho de la cuchilla en los G90 de la T0505 que avanzan hacia +Z.
   - Las tres piezas simulan lisas y sin colisiones. Los informes nuevos explican la compensación.
+
+## 2026-11-28: coordenadas redondeadas (modo par)
+- A pedido del alumno, los programas tienen números más redondos para que se entiendan mejor. Todas las coordenadas quedan a 0,1 mm y los diámetros del G90 de desbaste cada 0,5 mm.
+- Los finales de pasada, las entradas de ranura y el tronzado se redondean siempre hacia el lado seguro.
+- **Errores en el camino:**
+  - Con diámetros enteros, el primer G90 (X27) no alcanzaba el sobrante, y la pasada terminaba en Z−8 en vez de recorrer toda la pieza. Se pasó a medios milímetros.
+  - Redondear al más cercano metía la cuchilla 0,05 mm en la cara de la ranura y en el tronzado. Esos valores ahora se redondean hacia afuera.
+- Se regeneraron el Rey, el Alfil y la Reina: sin colisiones en WinUnisoft, y los informes se volvieron a subir. El TP del peón, alfil y torre en par todavía no se regeneró.
