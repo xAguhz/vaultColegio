@@ -191,3 +191,11 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - Con diámetros enteros, el primer G90 (X27) no alcanzaba el sobrante, y la pasada terminaba en Z−8 en vez de recorrer toda la pieza. Se pasó a medios milímetros.
   - Redondear al más cercano metía la cuchilla 0,05 mm en la cara de la ranura y en el tronzado. Esos valores ahora se redondean hacia afuera.
 - Se regeneraron el Rey, el Alfil y la Reina: sin colisiones en WinUnisoft, y los informes se volvieron a subir. El TP del peón, alfil y torre en par todavía no se regeneró.
+- **Ampliación del mismo día: todos los TP redondeados.** El redondeo a 0,1 mm también se aplica en el modo normal (`generar`), con el mismo criterio de lado seguro en el G90, en las ranuras, en la base G94 y en el tronzado. Se regeneraron los 9 programas y todos simulan sin colisiones.
+  - **Planos con cotas redondas:**
+    - peón en par: Ø6,71 → Ø7,2 en Z−7,2;
+    - alfil de 7°1: corona en Z−14 / −15,5 / −17;
+    - alfil del rey/reina: mitra R16,25 → R17.
+  - Con R16 el arco de la mitra sobresalía del Ø19 y la cuchilla mordía el collarín, con 3,5 mm de exceso. Por eso quedó R17.
+  - El TP en par del peón, alfil y torre ahora también tiene compensación del radio de punta. Al regenerarlo se incorporó, y los tiempos pasaron a 13:38, 13:35 y 10:33.
+  - En pendientes empinadas, el redondeo deja hasta 0,07 mm de diferencia. El informe dice "menor que 0,1 mm".

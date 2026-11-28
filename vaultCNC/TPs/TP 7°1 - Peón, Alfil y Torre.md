@@ -56,3 +56,9 @@ Validación con `simular_nc.py`: **0 errores** en los tres programas. Los rápid
 ## Archivos
 - Proyectos WinUnisoft: `WinUnisoft/TP71 PEON/`, `TP71 ALFIL/` y `TP71 TORRE/`.
 - Planos (PDF y FCStd) e informes (.docx): quedan solo en la compu porque llevan los nombres del rótulo.
+
+## Coordenadas redondeadas (28/11)
+- Los programas se regeneraron con las coordenadas a 0,1 mm. El modo normal (T0909) también usa `PASO_NC`.
+- Los finales del G90 se redondean hacia el lado de la pared, y las entradas de ranura y el tronzado hacia afuera de la cota.
+- Plano del alfil: la corona pasó de Z−14,25 / −15,75 / −17,25 a **Z−14 / −15,5 / −17**. Es el mismo anillo R1,5, corrido un cuarto de milímetro.
+- Las tres piezas simulan sin colisiones (Peón 25:35, Alfil 29:28, Torre 18:22).

@@ -44,9 +44,9 @@ Solo con los códigos de los TP originales: G00, G01, G02, G03, G90, G96 y M3/M3
 
 | Pieza | Profundidad máxima medida | Tiempo en WinUnisoft |
 |---|---|---|
-| Peón | T0101 3,0 · T0303 1,8 · T0404 1,0 mm | **10:53** (el TP anterior: 25:35) |
-| Alfil | T0101 5,8 (rincón del collarín) · T0303 1,7 mm | **10:18** (antes: 29:32) |
-| Torre | T0101 2,8 · T0303 1,5 · T0404 1,0 mm | **10:50** (antes: 18:23) |
+| Peón | T0101 3,2 · T0303 2,1 · T0404 1,9 mm | **13:38** (el TP anterior: 25:35) |
+| Alfil | T0101 3,0 · T0303 3,3 (rincón del collarín) mm | **13:35** (antes: 29:32) |
+| Torre | T0101 2,6 · T0303 1,6 · T0404 1,6 mm | **10:33** (antes: 18:23) |
 
 Los tres se simularon en WinUnisoft, en la pantalla oculta: **sin colisiones ni errores**, y la forma final coincide con el plano.
 
@@ -58,3 +58,8 @@ Los tres se simularon en WinUnisoft, en la pantalla oculta: **sin colisiones ni 
 - **Imágenes de WinUnisoft para el informe**, como en el TP original:
   - `esquemas_wus.py` tilda "Cambio Hta.", simula y captura la pieza en cada pausa (`op1.png`…). Esas imágenes van en la columna "Esquema de proceso".
   - Las fichas de cada herramienta se capturan desde Gestor → Herramientas. Van en una página por herramienta (`--fichas`).
+
+## Regenerado con compensación y coordenadas redondeadas (28/11)
+- Las tres piezas se regeneraron con la compensación del radio de punta y las coordenadas a 0,1 mm, igual que el TP del rey, alfil y reina.
+- El peón y el alfil tardan unos 3 minutos más, por las pasadas previas de la terminación.
+- Plano del peón: el empalme de la bola con el cono pasó de Ø6,71 en Z−7,5 a **Ø7,2 en Z−7,2**. Es el punto del mismo arco R4,5 donde las dos cotas son redondas.

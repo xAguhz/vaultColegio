@@ -370,7 +370,7 @@ def construir(args):
                                 'coordenadas están redondeadas a la décima de milímetro, y los diámetros del desbaste con G90 '
                                 'van de medio en medio milímetro. Los finales de pasada se redondean hacia el lado que no toca '
                                 'la pieza, y el ranurado y el tronzado nunca pasan del borde de la cota. La diferencia con el '
-                                'perfil exacto es menor que 0,05 mm.')], 'left', 200))
+                                'perfil exacto es menor que 0,1 mm.')], 'left', 200))
     if not par:
       cuerpo.append(para([run('Selección de herramientas: la T0909 es un portaherramientas neutro DVVNN (72,5°) con el mismo inserto '
                             'VNMG160404FP de la T0303; copia el perfil en los dos sentidos, así que reemplaza a las dos herramientas '
@@ -384,6 +384,11 @@ def construir(args):
                             'por lado: la T0303 saca 0,3 mm y la T0909 los 0,3 mm finales, dentro del rango de 0,3 a 2,5 mm del '
                             'rompevirutas FP. El inserto de ranurado A4G0305M03U02GMN mide 3,05 mm de ancho y tiene radio 0,2 '
                             '(página A73); el programa usa ese ancho para las ranuras y el tronzado.')], 'left', 200))
+    if not par:
+      cuerpo.append(para([run('Coordenadas redondeadas: para que el programa sea fácil de leer y de controlar, todas las '
+                            'coordenadas están redondeadas a la décima de milímetro. Los finales de pasada se redondean hacia '
+                            'el lado que no toca la pieza, y el ranurado y el tronzado nunca pasan del borde de la cota.')],
+                          'left', 200))
     for nom, pg in (('vel_A5_P.png', 'A5'), ('vel_A71_P.png', 'A71')):
         if img(nom):
             cuerpo.append(para([run(f'Velocidad de las herramientas de {"torneado" if pg == "A5" else "ranurado"} ', sz=22),

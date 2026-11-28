@@ -1144,12 +1144,14 @@ def generar(d, avisos):
         VC_PIEZA.clear()
         VC_PIEZA.update({int(k): float(v) for k, v in d.get("vc", {}).items()})
         return generar_par(d, avisos)
+    global PASO_NC
+    PASO_NC = 0.1       # coordenadas redondeadas a 0,1 mm
     VC_PIEZA.clear()
     VC_PIEZA.update({int(k): float(v) for k, v in d.get("vc", {}).items()})
     bd, bl = float(d["bruto"]["d"]), float(d["bruto"]["l"])
     largo = float(d["largo"])
     per = d["perfil"]
-    z_parte = -(largo + ANCHO_T5)   # regla: -(largo + ancho de la herramienta)
+    z_parte = math.floor((-(largo + ANCHO_T5)) * 10 + 1e-6) / 10   # -(largo + ancho), redondo hacia afuera
     xseg = bd + 3.0
 
     prims0 = prims_del_perfil(per)
@@ -1257,7 +1259,7 @@ def generar(d, avisos):
             if pmax[i] + SOBRE_DESB > D / 2 + 1e-9:
                 zl = z
                 break
-        z_fin = z_parte if zl is None else max(zl + MARGEN_Z, z_parte)
+        z_fin = z_parte if zl is None else max(math.ceil((zl + MARGEN_Z) * 10 - 1e-6) / 10, z_parte)
         if z_fin > -0.3:
             break
         pasadas.append((D, z_fin))
@@ -1310,11 +1312,11 @@ def generar(d, avisos):
             # consigna del TP: el desbaste se hace con G90; G01 solo para entrar y salir.
             # 1) ranura de entrada con G01 al lado de la pared (la T0505 ocupa [z0, z0+ancho])
             # 2) desde esa ranura, ciclos G90 hacia -Z que vacían el valle por escalones
-            z0 = round(za - ANCHO_T5, 3)
+            z0 = math.floor((za - ANCHO_T5) * 10 + 1e-6) / 10
             xtop = 2 * mapa.maximo(min(zb, z0), za)
-            xs = round(min(xtop + 1.0, xseg), 3)
+            xs = round(min(xtop + 1.0, xseg), 1)
             prof0 = max(pmax[i] for i in mapa.celdas(z0, z0 + ANCHO_T5)) + sem_r
-            xd0 = round(2 * prof0 + 1e-9, 3)
+            xd0 = math.ceil((2 * prof0) * 10 - 1e-6) / 10
             P.g00(xseg, z0)
             if xs < xseg - 0.01:
                 P.g00(xs)
@@ -1322,7 +1324,7 @@ def generar(d, avisos):
             mapa.corte_ancho(z0, z0 + ANCHO_T5, xd0 / 2)
             P.g01(xs)
             if zb < z0 - 0.3:
-                D = round(xtop - PASO_G90, 3)
+                D = round(xtop - PASO_G90, 1)
                 primero, zant = True, None
                 while D > xd0 - 1e-9 or primero:
                     D = max(D, xd0)
@@ -1335,7 +1337,7 @@ def generar(d, avisos):
                             break
                     if zend is None:
                         zend = zb
-                    zend = round(max(zend, zb), 3)
+                    zend = math.ceil((max(zend, zb)) * 10 - 1e-6) / 10
                     if zend < z0 - 0.3:
                         mapa.corte_ancho(zend, z0 + ANCHO_T5, D / 2)
                         if primero:
@@ -1350,12 +1352,12 @@ def generar(d, avisos):
                         P.f = ".1"
                     if D <= xd0 + 1e-9:
                         break
-                    D = round(D - PASO_G90, 3)
+                    D = round(D - PASO_G90, 1)
                 P.x, P.z = xs, z0
             P.g00(xseg)
         # zona de base con G94 (T0505, pasos de PASO_T5)
         if base:
-            zs = base["z"] - ANCHO_T5
+            zs = math.floor((base["z"] - ANCHO_T5) * 10 + 1e-6) / 10
             P.g00(xseg, zs)
             zc = zs - PASO_T5
             primero = True
