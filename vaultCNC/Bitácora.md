@@ -213,3 +213,10 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - 14 de los 16 programas simulan sin colisiones.
   - En el 9 y el 10, el G76 de paso grande (4,233 y 4 mm) da aviso de colisión dentro del ciclo. Se probaron variantes y es un comportamiento de WinUnisoft con pasos de 4 mm o más.
   - Los dos informes están en Drive, en la carpeta de DPM III del alumno.
+
+## 2026-11-29: TP Completacarrera, Rey, Alfil y Reina de otro alumno
+- **Croquis:** era un rey, una reina y un alfil a mano. El rey trae cotas y se escaló ×0,65 a la barra de Ø30 (base Ø26). La reina y el alfil se midieron en el croquis. Ver [[TP Completacarrera - Rey, Alfil y Reina (2)]].
+- **Generación:** salieron con `generar_winunisoft.py` en modo par sin cambios en el generador. Hubo 0 errores y el verificador da menos de 0,1 mm de exceso.
+- **WinUnisoft:** las tres simulan sin colisiones: 17:04, 24:32 y 22:47.
+- **Drive:** los planos y los informes están en la carpeta del alumno.
+- **Aviso:** la carpeta temporal del ejercicio anterior se había borrado y WinUnisoft estaba cerrado (reinicio). Se volvió a abrir con `winunisoft_oculto.sh`.
