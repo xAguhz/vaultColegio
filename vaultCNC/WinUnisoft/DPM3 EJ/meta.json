@@ -1,0 +1,177 @@
+{
+ "CP5": {
+  "bruto": [
+   90,
+   150
+  ],
+  "nombre": "cp05",
+  "lineas": 60
+ },
+ "CP6": {
+  "bruto": [
+   90,
+   150
+  ],
+  "g54z": 0,
+  "nombre": "cp06",
+  "lineas": 161
+ },
+ "CP7": {
+  "bruto": [
+   90,
+   150
+  ],
+  "g54z": null,
+  "nombre": "cp07",
+  "lineas": 82
+ },
+ "CP8": {
+  "bruto": [
+   90,
+   150
+  ],
+  "g54z": 0,
+  "nombre": "cp08",
+  "lineas": 174
+ },
+ "CP9": {
+  "bruto": [
+   90,
+   150
+  ],
+  "g54z": null,
+  "nombre": "cp09",
+  "lineas": 78
+ },
+ "CP10": {
+  "bruto": [
+   90,
+   150
+  ],
+  "g54z": 0,
+  "nombre": "cp10",
+  "lineas": 174
+ },
+ "EJ1": {
+  "bruto": [
+   100,
+   160
+  ],
+  "rpm": {
+   "T10": 4341
+  },
+  "broca": 11,
+  "nombre": "ej01",
+  "lineas": 113
+ },
+ "EJ2": {
+  "bruto": [
+   100,
+   160
+  ],
+  "rpm": {
+   "T10": 4630
+  },
+  "broca": 11,
+  "nombre": "ej02",
+  "lineas": 123
+ },
+ "EJ3": {
+  "bruto": [
+   120,
+   180
+  ],
+  "rpm": {
+   "T10": 3608
+  },
+  "broca": 15,
+  "nombre": "ej03",
+  "lineas": 133
+ },
+ "EJ4": {
+  "bruto": [
+   120,
+   180
+  ],
+  "rpm": {
+   "T10": 3608
+  },
+  "broca": 15,
+  "nombre": "ej04",
+  "lineas": 133
+ },
+ "EJ5": {
+  "bruto": [
+   105,
+   170
+  ],
+  "rpm": {
+   "T10": 3183
+  },
+  "broca": 16,
+  "nombre": "ej05",
+  "lineas": 143
+ },
+ "EJ6": {
+  "bruto": [
+   105,
+   170
+  ],
+  "rpm": {
+   "T10": 7162
+  },
+  "broca": 8,
+  "nombre": "ej06",
+  "lineas": 141
+ },
+ "EJ7": {
+  "bruto": [
+   110,
+   175
+  ],
+  "rpm": {
+   "T10": 4244
+  },
+  "broca": 12,
+  "nombre": "ej07",
+  "lineas": 72
+ },
+ "EJ8": {
+  "bruto": [
+   115,
+   180
+  ],
+  "rpm": {
+   "T10": 2785
+  },
+  "broca": 16,
+  "nombre": "ej08",
+  "lineas": 74
+ },
+ "EJ9": {
+  "bruto": [
+   60,
+   160
+  ],
+  "rpm": {
+   "T10": 3301,
+   "T07": 1549
+  },
+  "broca": 13.5,
+  "nombre": "ej09",
+  "lineas": 70
+ },
+ "EJ10": {
+  "bruto": [
+   105,
+   180
+  ],
+  "rpm": {
+   "T10": 4850,
+   "T07": 796
+  },
+  "broca": 10.5,
+  "nombre": "ej10",
+  "lineas": 65
+ }
+}

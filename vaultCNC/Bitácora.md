@@ -199,3 +199,17 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - Con R16 el arco de la mitra sobresalía del Ø19 y la cuchilla mordía el collarín, con 3,5 mm de exceso. Por eso quedó R17.
   - El TP en par del peón, alfil y torre ahora también tiene compensación del radio de punta. Al regenerarlo se incorporó, y los tiempos pasaron a 13:38, 13:35 y 10:33.
   - En pendientes empinadas, el redondeo deja hasta 0,07 mm de diferencia. El informe dice "menor que 0,1 mm".
+
+## 2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación
+- Un alumno de 7°1 pidió completar los dos cuadernillos: 20 ejercicios, 16 de ellos con programa. Ver [[DPM III - Continuidad pedagógica y ejercicios de programación]].
+- **Herramientas nuevas:** `ejercicios_dpm3.py`, `proyecto_wus.py` e `informe_dpm3.py`.
+- **Errores y correcciones:**
+  - **G00 en diagonal:** cruzaban la pieza y daban colisión. Se pasó a subir a un X seguro, mover en Z y bajar.
+  - **Lectura del .ERR:** la línea que informa está desfasada en +2.
+  - **rpm:** WinUnisoft rechaza S mayores a 4000, así que se programa S4000.
+  - **Ciclos fijos:** necesitan todos los bloques numerados.
+  - **Ejercicio 5:** la terminación entraba 1 mm en el sobrematerial de la cara Z−118. Ahora para en Z−117.
+- **Resultado:**
+  - 14 de los 16 programas simulan sin colisiones.
+  - En el 9 y el 10, el G76 de paso grande (4,233 y 4 mm) da aviso de colisión dentro del ciclo. Se probaron variantes y es un comportamiento de WinUnisoft con pasos de 4 mm o más.
+  - Los dos informes están en Drive, en la carpeta de DPM III del alumno.
