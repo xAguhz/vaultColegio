@@ -64,16 +64,22 @@ def leer_nc(ruta):
         return [l.rstrip("\r\n") for l in f if l.strip()]
 
 
-def programa(lineas, columnas=3):
-    """Listado del programa en columnas (Consolas 8,5 pt)."""
-    n = math.ceil(len(lineas) / columnas)
+def programa(lineas, columnas=3, por_col=40):
+    """Listado del programa en columnas (Consolas 8,5 pt). Cada fila de la tabla tiene hasta
+    'por_col' líneas por columna y no se parte entre páginas: se lee columna por columna, fila por fila."""
     anchos = [W_TEXTO // columnas] * columnas
-    celdas = []
-    for c in range(columnas):
-        trozo = lineas[c * n:(c + 1) * n]
-        ps = "".join(para([run(l, font="Consolas", sz=17)], "left", after=0) for l in trozo) or para([])
-        celdas.append(cell(ps, anchos[c], valign="top"))
-    return table([row(celdas, split=True)], anchos) + para([], after=120)
+    filas = []
+    bloque = columnas * por_col
+    for b in range(0, len(lineas), bloque):
+        trozo_fila = lineas[b:b + bloque]
+        n = math.ceil(len(trozo_fila) / columnas)
+        celdas = []
+        for c in range(columnas):
+            trozo = trozo_fila[c * n:(c + 1) * n]
+            ps = "".join(para([run(l, font="Consolas", sz=17)], "left", after=0) for l in trozo) or para([])
+            celdas.append(cell(ps, anchos[c], valign="top"))
+        filas.append(row(celdas))
+    return table(filas, anchos) + para([], after=120)
 
 
 def imagen(im, ruta, ancho=ANCHO_CM, alto=None):

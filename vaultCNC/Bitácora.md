@@ -220,3 +220,9 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **WinUnisoft:** las tres simulan sin colisiones: 17:04, 24:32 y 22:47.
 - **Drive:** los planos y los informes están en la carpeta del alumno.
 - **Aviso:** la carpeta temporal del ejercicio anterior se había borrado y WinUnisoft estaba cerrado (reinicio). Se volvió a abrir con `winunisoft_oculto.sh`.
+
+## 2026-11-30: DPM III, broca descentrada
+- **Qué vio el usuario:** en el 3D de WinUnisoft, el agujero del ejercicio 1 era una ranura en el costado del cono.
+- **Causa:** WinUnisoft (torno) corre la broca un diámetro en X. Se confirmó con brocas de Ø6 y Ø11.
+- **Corrección:** `_DesgR = -D` en la herramienta. Los 10 ejercicios se volvieron a simular con los agujeros centrados. Los tiempos y las colisiones no cambiaron (en el 9 y el 10 sigue el aviso del G76).
+- **Informes:** el listado del programa ahora va en bloques de 40 líneas por columna que no se parten entre páginas. Se exportaron los dos TP a PDF.

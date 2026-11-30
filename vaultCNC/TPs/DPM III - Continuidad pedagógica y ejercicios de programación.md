@@ -18,6 +18,7 @@ Son dos cuadernillos del profe para 6.° año, que el alumno hace en 7°1.
 ## Cómo se arma
 - `herramientas/ejercicios_dpm3.py` escribe los 16 proyectos en `WinUnisoft/DPM3 CP` y `WinUnisoft/DPM3 EJ`. Con `--wine` también los copia a `Proyectos/DPM3CP` y `DPM3EJ`.
 - `herramientas/proyecto_wus.py` arma el `.prj` con el bruto, el cero pieza y las herramientas. Incluye la broca (Type=DRILL), que el torno de WinUnisoft acepta.
+  - **Ojo con la broca:** en el torno, WinUnisoft la corre un diámetro en X: con X0, una broca de Ø11 queda a 11 mm de radio del eje y abre una ranura de costado. Se corrige en el `.prj` con el desgaste en X `_DesgR = -D`. El programa sigue con X0 y el agujero sale centrado.
 - `herramientas/informe_dpm3.py` genera los dos informes (.docx). Cada uno tiene la consigna, el plano, los cálculos, la estrategia, el programa en tres columnas y la captura con el tiempo.
 - **Desbaste:**
   - El sobrematerial es una "caja" de 1 mm en el diámetro y 1 mm en Z.

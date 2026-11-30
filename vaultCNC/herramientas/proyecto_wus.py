@@ -40,8 +40,10 @@ def linea_herramienta(n, clave=None, broca=None):
     """Línea Tool= del .prj. broca = diámetro (herramienta axial)."""
     if broca:
         d = "Broca D%g" % broca
+        # En el torno, WinUnisoft corre la broca un diámetro en X (queda a radio D del eje).
+        # La corrección de desgaste en X (_DesgR = -D) la vuelve al eje: el programa sigue con X0.
         cuerpo = ("Quadrant=3 Type=DRILL Part_number= D=%.2f H=%.2f _D=%.2f _H=%.2f Alpha=118.00 "
-                  "_DesgR=0.00 _DesgL=0.00 Shank_D=%.2f Shank_H=40.00 color=0 " % (broca, 80, broca, 80, broca))
+                  "_DesgR=%.2f _DesgL=0.00 Shank_D=%.2f Shank_H=40.00 color=0 " % (broca, 80, broca, 80, -broca, broca))
     else:
         h = HTAS[clave]
         d = h["desc"]
