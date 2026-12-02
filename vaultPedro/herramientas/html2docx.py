@@ -104,7 +104,7 @@ def inlines(n, b=False, i=False, color=None, size=None, link=None):
 
 def strip_edges(xml):
     # quita espacios sobrantes al principio y al final de un párrafo
-    xml = re.sub(r'^(<w:r>(?:<w:rPr>.*?</w:rPr>)?<w:t xml:space="preserve">)\s+', r'\1', xml)
+    xml = re.sub(r'^(<w:r>(?:<w:rPr>(?:(?!</w:r>).)*?</w:rPr>)?<w:t xml:space="preserve">)\s+', r'\1', xml)
     xml = re.sub(r'\s+(</w:t></w:r>)$', r'\1', xml)
     xml = re.sub(r'<w:r>(<w:rPr>[^<]*(?:<[^/][^>]*/>)*</w:rPr>)?<w:t xml:space="preserve"></w:t></w:r>', '', xml)
     return xml
