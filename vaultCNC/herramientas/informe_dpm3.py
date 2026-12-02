@@ -35,28 +35,55 @@ def t(texto, **k):
     return para([run(texto, **k)], jc, after=after)
 
 
+# ------------------------------------------------------------------ estilo visual
+COLOR = "0E6655"     # verde petróleo (títulos, encabezados de tabla)
+CLARO = "D4EFE9"     # fondo suave
+ZEBRA = "F3FAF8"     # filas alternadas
+BORDE = "9FB8B2"     # bordes de tabla
+CODIGO = "F5F7F7"    # fondo del listado del programa
+
+
+def _shd(fill):
+    return '<w:shd w:val="clear" w:color="auto" w:fill="%s"/>' % fill
+
+
+def _p_extra(xml, extra):
+    """Agrega propiedades de párrafo (sombreado, bordes) antes de <w:spacing>."""
+    return xml.replace("<w:spacing", extra + "<w:spacing", 1)
+
+
+def _bordes_suaves(xml):
+    return xml.replace('w:space="0" w:color="000000"', 'w:space="0" w:color="%s"' % BORDE)
+
+
 def titulo(texto, pb=True):
-    return para([run(texto, sz=32, b=True, color="1F3864")], "left", after=160, pb=pb, keep=True)
+    p = para([run("  " + texto, sz=30, b=True, color="FFFFFF")], "left", after=200, pb=pb, keep=True, line=300)
+    return _p_extra(p, _shd(COLOR))
 
 
 def sub(texto):
-    return para([run(texto, sz=24, b=True, color="1F3864")], "left", after=80, keep=True)
+    p = para([run(texto, sz=24, b=True, color=COLOR)], "left", after=100, keep=True)
+    borde = ('<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="2" w:color="%s"/></w:pBdr>' % COLOR)
+    return _p_extra(p, borde).replace('w:before="0"', 'w:before="160"', 1)
 
 
 def vinetas(items):
-    return "".join(para([run("• " + i)], "left", after=60, ind=284) for i in items)
+    return "".join(para([run("▸ ", b=True, color=COLOR), run(i)], "left", after=60, ind=284) for i in items)
 
 
 def tabla(enc, filas, anchos, sz=20):
-    rows = [row([cell(para([run(c, sz=sz, b=True)], "center"), w) for c, w in zip(enc, anchos)], h=400)]
-    for f in filas:
-        rows.append(row([cell(para([run(str(c), sz=sz)], "center"), w) for c, w in zip(f, anchos)], h=360))
-    sh = ('<w:shd w:val="clear" w:color="auto" w:fill="F8CBAD"/>')
+    rows = [row([cell(para([run(c, sz=sz, b=True, color="FFFFFF")], "center"), w) for c, w in zip(enc, anchos)], h=420)]
+    for k, f in enumerate(filas):
+        r = row([cell(para([run(str(c), sz=sz)], "center"), w) for c, w in zip(f, anchos)], h=340)
+        if k % 2:
+            r = r.replace("</w:tcBorders>", "</w:tcBorders>" + _shd(ZEBRA))
+        rows.append(r)
     xml = table(rows, anchos)
-    # sombreado del encabezado (como en la consigna)
     primera = xml.index("<w:tr>"), xml.index("</w:tr>")
-    enc_xml = xml[primera[0]:primera[1]].replace("<w:tcBorders>", sh + "<w:tcBorders>")
-    return xml[:primera[0]] + enc_xml + xml[primera[1]:] + para([], after=120)
+    enc_xml = xml[primera[0]:primera[1]].replace("</w:tcBorders>", "</w:tcBorders>" + _shd(COLOR))
+    xml = xml[:primera[0]] + enc_xml + xml[primera[1]:]
+    xml = xml.replace("<w:trPr>", "<w:trPr><w:tblHeader/>", 1)
+    return _bordes_suaves(xml) + para([], after=120)
 
 
 def leer_nc(ruta):
@@ -76,10 +103,10 @@ def programa(lineas, columnas=3, por_col=40):
         celdas = []
         for c in range(columnas):
             trozo = trozo_fila[c * n:(c + 1) * n]
-            ps = "".join(para([run(l, font="Consolas", sz=17)], "left", after=0) for l in trozo) or para([])
+            ps = "".join(para([run(l, font="Consolas", sz=17, color="1B2631")], "left", after=0) for l in trozo) or para([])
             celdas.append(cell(ps, anchos[c], valign="top"))
-        filas.append(row(celdas))
-    return table(filas, anchos) + para([], after=120)
+        filas.append(row(celdas).replace("</w:tcBorders>", "</w:tcBorders>" + _shd(CODIGO)))
+    return _bordes_suaves(table(filas, anchos)) + para([], after=120)
 
 
 def imagen(im, ruta, ancho=ANCHO_CM, alto=None):
@@ -256,16 +283,27 @@ PROF = {1: 18, 2: 18, 3: 23, 4: 23, 5: 28, 6: 28, 7: 28, 8: 43, 9: 30, 10: 30}
 
 # ------------------------------------------------------------------ documento
 def portada(im, cap, sub_t, alumno, curso, profesor, anio):
-    c = [para([], after=600)]
-    c.append(para([run("CONTINUIDAD PEDAGÓGICA" if sub_t == "CP" else "EJERCICIOS DE PROGRAMACIÓN", sz=52)], "center", after=120))
-    c.append(para([run("DISEÑO Y PROCESAMIENTO MECÁNICO III", sz=44)], "center", after=400))
+    c = [para([], after=300)]
+    banda = [para([run("CONTINUIDAD PEDAGÓGICA" if sub_t == "CP" else "EJERCICIOS DE PROGRAMACIÓN",
+                       sz=48, b=True, color="FFFFFF")], "center", after=80),
+             para([run("Diseño y Procesamiento Mecánico III", sz=32, color=CLARO)], "center", after=0),
+             para([run("Torno CNC · Fanuc 16i-TA · WinUnisoft", sz=22, i=True, color=CLARO)], "center", after=0)]
+    celda = cell("".join(banda), W_TEXTO).replace("</w:tcBorders>", "</w:tcBorders>" + _shd(COLOR))
+    c.append(_bordes_suaves(table([row([celda], h=2600)], [W_TEXTO]).replace('w:color="%s"' % BORDE, 'w:color="%s"' % COLOR)))
+    c.append(para([], after=500))
     logo = os.path.join(cap, "logo.png")
     if os.path.exists(logo):
-        c.append(imagen(im, logo, 7))
-    c.append(para([], after=600))
-    for et, v in (("Alumno", alumno), ("Curso", curso), ("Año", anio), ("Profesor", profesor)):
-        if v:
-            c.append(para([run("%s: " % et, sz=32, b=True), run(v, sz=32)], "left", after=120))
+        c.append(imagen(im, logo, 6))
+    c.append(para([], after=500))
+    datos = [(et, v) for et, v in (("Alumno", alumno), ("Curso", curso), ("Año", anio), ("Profesor", profesor)) if v]
+    filas = []
+    for k, (et, v) in enumerate(datos):
+        ce = cell(para([run(et, sz=26, b=True, color="FFFFFF")], "left"), 2600).replace("</w:tcBorders>", "</w:tcBorders>" + _shd(COLOR))
+        cv = cell(para([run(v, sz=26)], "left"), 4400)
+        if k % 2:
+            cv = cv.replace("</w:tcBorders>", "</w:tcBorders>" + _shd(ZEBRA))
+        filas.append(row([ce, cv], h=520))
+    c.append(_bordes_suaves(table(filas, [2600, 4400])))
     return c
 
 
@@ -392,7 +430,7 @@ def empaquetar(salida, cuerpo, im, cab_texto, alumno):
     doc = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {NS}><w:body>'
            + "".join(cuerpo) + sect + "</w:body></w:document>")
     cab = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr {NS}>'
-           + para([run(cab_texto, sz=18, b=True)], "right") + "</w:hdr>")
+           + _p_extra(para([run(cab_texto, sz=18, b=True, color=COLOR)], "right"), '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="%s"/></w:pBdr>' % COLOR) + "</w:hdr>")
     vacio_h = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr {NS}>{para([])}</w:hdr>'
     campo = ('<w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>'
              '<w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'
@@ -400,9 +438,10 @@ def empaquetar(salida, cuerpo, im, cab_texto, alumno):
              '<w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>1</w:t></w:r>'
              '<w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>')
     tab = "<w:r><w:tab/></w:r>"
-    pie = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr {NS}><w:p><w:pPr><w:tabs>'
+    pie = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr {NS}><w:p><w:pPr>'
+           f'<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="{COLOR}"/></w:pBdr><w:tabs>'
            f'<w:tab w:val="center" w:pos="{W_TEXTO // 2}"/><w:tab w:val="right" w:pos="{W_TEXTO}"/></w:tabs></w:pPr>'
-           + campo + tab + run(alumno, sz=20) + tab + run("EEST3", sz=20) + "</w:p></w:ftr>")
+           + campo + tab + run(alumno, sz=20, color=COLOR) + tab + run("EEST3", sz=20, b=True, color=COLOR) + "</w:p></w:ftr>")
     vacio_f = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr {NS}>{para([])}</w:ftr>'
     styles = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles {NS}><w:docDefaults><w:rPrDefault><w:rPr>'
               '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/><w:lang w:val="es-AR"/>'
