@@ -29,7 +29,7 @@ OX = 0.5    # sobrematerial radial (1 mm en diámetro)
 OZ = 1.0    # sobrematerial en Z
 AP = 2.0    # profundidad de pasada (radial) → 4 mm en diámetro
 ANCHO_T5 = 3.0  # ancho de la cuchilla de ranurar (referencia en la esquina izquierda)
-CAMBIO = "G28 U0 W0"
+CAMBIO = "G00 X150 Z100"
 
 
 # ---------------------------------------------------------------- números
@@ -183,6 +183,14 @@ class Prog:
         self.l = ["%", "O0001", cero]
         self.tools = {}
         self.seguro = seguro
+        self.f = None
+
+    def F(self, f):
+        """' F..' solo si cambia el avance (es modal)."""
+        if f is None or self.f == f:
+            return ""
+        self.f = f
+        return " F" + f_(f)
 
     def ir(self, x, z):
         """Aproximación sin cruzar material: sube a X seguro, se mueve en Z y baja en X."""
@@ -193,6 +201,7 @@ class Prog:
 
     def herramienta(self, t, clave, vc=None, s=None, comentario=None):
         self.tools[t] = clave
+        self.f = None
         if len(self.l) > 3:
             self(CAMBIO)
         self("T%02d%02d" % (t, t))
@@ -250,7 +259,10 @@ def g90(P, pts, d_desde, d_hasta, f, z_fin, x_ini, primera=True, z_ini=2):
         return
     P("G00 X%s Z%s" % (fmt(x_ini), fmt(z_ini)))
     for i, (D, z) in enumerate(out):
-        P(("G90 X%s Z%s F%s" % (fmt(D), fmt(z), f_(f))) if i == 0 else "X%s Z%s" % (fmt(D), fmt(z)))
+        if i == 0:
+            P("G90 X%s Z%s%s" % (fmt(D), fmt(z), P.F(f)))
+        else:
+            P("X%s" % fmt(D) + ("" if z == out[i - 1][1] else " Z%s" % fmt(z)))
     return out
 
 
@@ -266,13 +278,16 @@ def g94(P, pts, z_desde, z_hasta, f, x_ini, x_min=0.0, z_ini=2):
         return
     P("G00 X%s Z%s" % (fmt(x_ini), fmt(z_ini)))
     for i, (X, zl) in enumerate(out):
-        P(("G94 X%s Z%s F%s" % (fmt(X), fmt(zl), f_(f))) if i == 0 else "X%s Z%s" % (fmt(X), fmt(zl)))
+        if i == 0:
+            P("G94 X%s Z%s%s" % (fmt(X), fmt(zl), P.F(f)))
+        else:
+            P(("" if X == out[i - 1][0] else "X%s " % fmt(X)) + "Z%s" % fmt(zl))
     return out
 
 
 def ranura_g94(P, x_ini, x_fondo, z_izq, z_der, f, primera_f=True):
-    """(se llega con P.ir: sin diagonales que crucen la pieza)"""
-    """Ranura con G94 y cuchilla de 3 mm (referencia esquina izquierda), de izquierda a derecha."""
+    """Ranura con G94 y cuchilla de 3 mm (referencia esquina izquierda), de izquierda a derecha.
+    Se llega con P.ir: sin diagonales que crucen la pieza."""
     zs, z = [], z_izq
     while z < z_der - ANCHO_T5 - 1e-9:
         zs.append(round(z, 3))
@@ -280,7 +295,7 @@ def ranura_g94(P, x_ini, x_fondo, z_izq, z_der, f, primera_f=True):
     zs.append(round(z_der - ANCHO_T5, 3))
     P.ir(x_ini, zs[0])
     for i, zz in enumerate(zs):
-        P(("G94 X%s Z%s F%s" % (fmt(x_fondo), fmt(zz), f_(f))) if i == 0 else "Z%s" % fmt(zz))
+        P(("G94 X%s Z%s%s" % (fmt(x_fondo), fmt(zz), P.F(f))) if i == 0 else "Z%s" % fmt(zz))
 
 
 def perforar_g01(P, d, prof, f, picada=6):
@@ -292,7 +307,7 @@ def perforar_g01(P, d, prof, f, picada=6):
         zn = max(zf, z - picada)
         if z < 0:
             P("G00 Z%s" % fmt(z + 1))
-        P("G01 Z%s F%s" % (fmt(zn), f_(f)))
+        P("G01 Z%s%s" % (fmt(zn), P.F(f)))
         P("G00 Z2")
         z = zn
     return zf
@@ -682,7 +697,7 @@ def generar(wine=False):
         for n, fn in ejs.items():
             P, info = fn()
             nc = P.fin()
-            nombre = "%s%02d" % (grupo.lower(), n)
+            nombre = "Ejercicio %02d" % n
             herr = {}
             for t, clave in P.tools.items():
                 herr[t] = clave

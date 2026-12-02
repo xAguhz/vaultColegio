@@ -330,8 +330,8 @@ def doc_cp(im, cap, meta, tiempos):
                        [1500, 2700, 1600, 1600, 1626]))
         c.append(sub("Cómo está programado"))
         c.append(vinetas(d["estr"]))
-        c.append(sub("Programa (cp%02d.nc)" % n))
-        c.append(programa(leer_nc(os.path.join(WUS, "DPM3 CP", "cp%02d.nc" % n))))
+        c.append(sub("Programa (archivo Ejercicio %02d.nc)" % n))
+        c.append(programa(leer_nc(os.path.join(WUS, "DPM3 CP", "Ejercicio %02d.nc" % n))))
         c.append(_simulacion(im, cap, "cp%02d" % n, tiempos))
     return c
 
@@ -378,8 +378,8 @@ def doc_ej(im, cap, meta, tiempos):
         c.append(vinetas(calculos_ej(n, m)))
         c.append(sub("Cómo está programado"))
         c.append(vinetas(EJ_ESTR[n]))
-        c.append(sub("Programa (ej%02d.nc)" % n))
-        c.append(programa(leer_nc(os.path.join(WUS, "DPM3 EJ", "ej%02d.nc" % n))))
+        c.append(sub("Programa (archivo Ejercicio %02d.nc)" % n))
+        c.append(programa(leer_nc(os.path.join(WUS, "DPM3 EJ", "Ejercicio %02d.nc" % n))))
         c.append(_simulacion(im, cap, "ej%02d" % n, tiempos))
     return c
 

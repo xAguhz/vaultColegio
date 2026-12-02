@@ -4,7 +4,7 @@
    90,
    150
   ],
-  "nombre": "cp05",
+  "nombre": "Ejercicio 05",
   "lineas": 60
  },
  "CP6": {
@@ -13,7 +13,7 @@
    150
   ],
   "g54z": 0,
-  "nombre": "cp06",
+  "nombre": "Ejercicio 06",
   "lineas": 161
  },
  "CP7": {
@@ -22,7 +22,7 @@
    150
   ],
   "g54z": null,
-  "nombre": "cp07",
+  "nombre": "Ejercicio 07",
   "lineas": 82
  },
  "CP8": {
@@ -31,7 +31,7 @@
    150
   ],
   "g54z": 0,
-  "nombre": "cp08",
+  "nombre": "Ejercicio 08",
   "lineas": 174
  },
  "CP9": {
@@ -40,7 +40,7 @@
    150
   ],
   "g54z": null,
-  "nombre": "cp09",
+  "nombre": "Ejercicio 09",
   "lineas": 78
  },
  "CP10": {
@@ -49,7 +49,7 @@
    150
   ],
   "g54z": 0,
-  "nombre": "cp10",
+  "nombre": "Ejercicio 10",
   "lineas": 174
  },
  "EJ1": {
@@ -61,7 +61,7 @@
    "T10": 4341
   },
   "broca": 11,
-  "nombre": "ej01",
+  "nombre": "Ejercicio 01",
   "lineas": 113
  },
  "EJ2": {
@@ -73,7 +73,7 @@
    "T10": 4630
   },
   "broca": 11,
-  "nombre": "ej02",
+  "nombre": "Ejercicio 02",
   "lineas": 123
  },
  "EJ3": {
@@ -85,7 +85,7 @@
    "T10": 3608
   },
   "broca": 15,
-  "nombre": "ej03",
+  "nombre": "Ejercicio 03",
   "lineas": 133
  },
  "EJ4": {
@@ -97,7 +97,7 @@
    "T10": 3608
   },
   "broca": 15,
-  "nombre": "ej04",
+  "nombre": "Ejercicio 04",
   "lineas": 133
  },
  "EJ5": {
@@ -109,7 +109,7 @@
    "T10": 3183
   },
   "broca": 16,
-  "nombre": "ej05",
+  "nombre": "Ejercicio 05",
   "lineas": 143
  },
  "EJ6": {
@@ -121,7 +121,7 @@
    "T10": 7162
   },
   "broca": 8,
-  "nombre": "ej06",
+  "nombre": "Ejercicio 06",
   "lineas": 141
  },
  "EJ7": {
@@ -133,7 +133,7 @@
    "T10": 4244
   },
   "broca": 12,
-  "nombre": "ej07",
+  "nombre": "Ejercicio 07",
   "lineas": 72
  },
  "EJ8": {
@@ -145,7 +145,7 @@
    "T10": 2785
   },
   "broca": 16,
-  "nombre": "ej08",
+  "nombre": "Ejercicio 08",
   "lineas": 74
  },
  "EJ9": {
@@ -158,7 +158,7 @@
    "T07": 1549
   },
   "broca": 13.5,
-  "nombre": "ej09",
+  "nombre": "Ejercicio 09",
   "lineas": 70
  },
  "EJ10": {
@@ -171,7 +171,7 @@
    "T07": 796
   },
   "broca": 10.5,
-  "nombre": "ej10",
+  "nombre": "Ejercicio 10",
   "lineas": 65
  }
 }

@@ -226,3 +226,10 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Causa:** WinUnisoft (torno) corre la broca un diámetro en X. Se confirmó con brocas de Ø6 y Ø11.
 - **Corrección:** `_DesgR = -D` en la herramienta. Los 10 ejercicios se volvieron a simular con los agujeros centrados. Los tiempos y las colisiones no cambiaron (en el 9 y el 10 sigue el aviso del G76).
 - **Informes:** el listado del programa ahora va en bloques de 40 líneas por columna que no se parten entre páginas. Se exportaron los dos TP a PDF.
+
+## 2026-12-01: DPM III, sin G28 y nombres claros
+- **Cambio de herramienta:** volvió a `G00 X150 Z100`. El G28 se había puesto por una lectura equivocada de las colisiones (el .ERR informa dos líneas antes) y la consigna no lo usa.
+- **Programas más limpios:** en G90/G94 solo va la coordenada que cambia, y F solo cuando cambia.
+- **Archivos renombrados:** `cpNN`/`ejNN` pasaron a `Ejercicio NN`, cada uno en la carpeta de su cuadernillo.
+- **Herramienta nueva:** `sim_lote.py`, porque los reinicios borran la carpeta temporal.
+- **Resultado:** los 16 simulan sin colisiones, salvo el aviso conocido del G76 en el 9 y el 10. Se probó también la penetración radial, una primera pasada menor, una cuchilla simétrica y otro portaherramienta, y el aviso sigue. Se volvieron a subir los informes y los PDF.

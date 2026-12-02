@@ -16,7 +16,9 @@ Son dos cuadernillos del profe para 6.° año, que el alumno hace en 7°1.
   - 7 a 10: ciclos fijos G71/G72, G70, G75, G74 y G76.
 
 ## Cómo se arma
-- `herramientas/ejercicios_dpm3.py` escribe los 16 proyectos en `WinUnisoft/DPM3 CP` y `WinUnisoft/DPM3 EJ`. Con `--wine` también los copia a `Proyectos/DPM3CP` y `DPM3EJ`.
+- `herramientas/ejercicios_dpm3.py` escribe los 16 proyectos (`Ejercicio NN`) en `WinUnisoft/DPM3 CP` y `WinUnisoft/DPM3 EJ`. Con `--wine` también los copia a `Proyectos/DPM3CP` y `DPM3EJ`.
+- `herramientas/sim_lote.py` simula varios proyectos en la pantalla oculta y guarda la captura de cada uno.
+- Cambio de herramienta con `G00 X150 Z100`, como en los TP. No se usa G28: mueve X y Z a la vez en rápido y la consigna no lo pide. En G90/G94 solo se escribe la coordenada que cambia, y el avance F solo cuando cambia.
 - `herramientas/proyecto_wus.py` arma el `.prj` con el bruto, el cero pieza y las herramientas. Incluye la broca (Type=DRILL), que el torno de WinUnisoft acepta.
   - **Ojo con la broca:** en el torno, WinUnisoft la corre un diámetro en X: con X0, una broca de Ø11 queda a 11 mm de radio del eje y abre una ranura de costado. Se corrige en el `.prj` con el desgaste en X `_DesgR = -D`. El programa sigue con X0 y el agujero sale centrado.
 - `herramientas/informe_dpm3.py` genera los dos informes (.docx). Cada uno tiene la consigna, el plano, los cálculos, la estrategia, el programa en tres columnas y la captura con el tiempo.
