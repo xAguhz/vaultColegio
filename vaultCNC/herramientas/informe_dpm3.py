@@ -379,13 +379,8 @@ def _simulacion(im, cap, nombre, tiempos):
     ruta = os.path.join(cap, nombre + ".png")
     if os.path.exists(ruta):
         c.append(imagen(im, ruta))
-    tt = tiempos.get(nombre)
-    tiempo = (" Tiempo de mecanizado: %s." % tt) if tt else ""
     if nombre in NOTA_SIM:
-        c.append(t("Simulado en WinUnisoft (Fanuc 16i-TA)." + tiempo))
         c.append(t(NOTA_SIM[nombre], i=True))
-    else:
-        c.append(t("Simulado en WinUnisoft (Fanuc 16i-TA): sin colisiones ni errores." + tiempo))
     return "".join(c)
 
 
