@@ -190,8 +190,10 @@ def main(ruta_json, carpeta):
         if s is None:
             s, esc_txt = ESCALAS[-1]
             ok, lay = distribuir(L, rmax, len(zs), len(arriba), len(abajo), s, rh)
-        rot["escala"] = esc_txt
-    print("Escala %s (%.3f)" % (esc_txt, s))
+    # El rótulo dice siempre 1:1: las cotas llevan la medida real de la pieza (Arbitrary), aunque
+    # el dibujo se agrande o achique para entrar bien en la hoja.
+    rot["escala"] = "1:1"
+    print("Escala de dibujo %s (%.3f); rótulo 1:1" % (esc_txt, s))
 
     doc = FreeCAD.newDocument(nombre)
     pieza = doc.addObject("Part::Feature", "Pieza")

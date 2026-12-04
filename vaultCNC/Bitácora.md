@@ -244,3 +244,7 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - Se regeneraron los 12 informes locales. En Drive, siete ya los habían corregido a mano sus dueños ese mismo día: se dejaron como estaban para no pisar esos cambios. Se reemplazaron los que seguían con la página (los del primer TP de 7°1 y la reina del TP en par).
 - Uno de los informes está compartido para edición con un alumno: no se reemplazó, porque el archivo nuevo no tendría ese permiso.
 
+## 2026-12-04: escala 1:1 en el rótulo de todos los planos
+- A pedido del alumno, el rótulo de los planos dice siempre **1:1**. Las cotas ya llevaban la medida real de la pieza; el dibujo se sigue agrandando (2:1) o achicando para entrar en la hoja, pero eso no figura en el rótulo.
+- Cambiaron 4 planos (los 3 del primer TP de 7°1 y el peón del TP en par); los demás ya decían 1:1. Se subieron a Drive junto con los informes del TP de 7°1. El informe del peón del TP en par no se reemplazó, porque la alumna lo había editado a mano.
+
