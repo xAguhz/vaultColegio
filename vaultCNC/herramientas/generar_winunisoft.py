@@ -467,14 +467,10 @@ class Prog:
         self.g01(x, feed=feed)
 
     def salir(self):
-        # sale siempre hacia arriba: si el material de al lado es mas bajo, no se baja hasta el
-        xl = max(self.xl_local(self.z), self.x)
-        if xl < self.xseg - 0.01:
-            if xl > self.x + 1e-6:
-                self.g01(xl)
-            self.g00(self.xseg)
-        else:
-            self.g01(self.xseg)
+        # Sale siempre hacia arriba y con G01 hasta el X seguro: entre dos valles puede quedar un
+        # anillo de centesimas que el mapa da por cortado y WinUnisoft no (la punta redondeada corta
+        # corrida hacia +Z). Un G00 ahi lo marcaba como colision; con G01 lo corta.
+        self.g01(self.xseg)
 
     def fin_herramienta(self):
         self.g00(100.0, 100.0)

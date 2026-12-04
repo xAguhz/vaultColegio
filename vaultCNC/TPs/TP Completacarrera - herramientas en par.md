@@ -63,3 +63,11 @@ Los tres se simularon en WinUnisoft, en la pantalla oculta: **sin colisiones ni 
 - Las tres piezas se regeneraron con la compensación del radio de punta y las coordenadas a 0,1 mm, igual que el TP del rey, alfil y reina.
 - El peón y el alfil tardan unos 3 minutos más, por las pasadas previas de la terminación.
 - Plano del peón: el empalme de la bola con el cono pasó de Ø6,71 en Z−7,5 a **Ø7,2 en Z−7,2**. Es el punto del mismo arco R4,5 donde las dos cotas son redondas.
+
+## La torre se reemplazó por una reina (04/12)
+- **Pedido:** la alumna pasó el plano de una reina (dibujo de otra escuela, con cotas que no cierran entre sí) para reemplazar la torre, con el plano en el formato de los demás TP.
+- **Medidas:** las cotas del dibujo no son coherentes (Ø480 arriba y Ø380 en la base, aunque la copa se ve más angosta). Por eso se midió el contorno en píxeles y se escaló con la base en **Ø26**, como el peón y el alfil. Largo **61 mm**.
+- **Perfil (de la punta a la base):** remate Ø3,5 → Ø6,5 (Z−2,5) → Ø5 (Z−4) → copa Ø16 con chaflán a Ø19 (Z−5,5) → cono a Ø12 (Z−16) → collar Ø18 (Z−18,5) → Ø13 (Z−20,5 a −21,5) → cintura Ø7 (Z−34,5) → cono a Ø16,5 (Z−50) → anillo Ø19 (Z−50 a −51,5) → cono a Ø26 (Z−55,5) → garganta en V Ø23 (Z−57) → Ø26 (Z−58,5) → base hasta Z−61.
+- **Remate:** el dibujo lo angosta hasta Ø4,5 abajo; se dejó en **Ø5** para que el rincón con la copa no quede con 0,5 mm sin cortar (queda 0,43, el redondeo del inserto).
+- **Simulación:** el primer programa daba una colisión al salir de la pasada final de la T0303 sobre el collar. Entre los dos valles quedaba un anillo de 0,05 mm que el mapa del generador daba por cortado y WinUnisoft no (la punta redondeada corta corrida hacia +Z), y el G00 de salida chocaba. **Arreglo en `salir()`:** la salida después de cada pasada es con G01 hasta el X seguro. Con eso simula **sin colisiones en 19:25 min**.
+- **Archivos:** `Piezas/tp2_reina.json`, `WinUnisoft/TP2 REINA/`, `Planos/TP2 REINA/`, `Informes/TP2 REINA/`. La torre queda en sus carpetas, fuera del TP.

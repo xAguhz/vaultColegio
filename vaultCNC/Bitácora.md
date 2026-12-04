@@ -233,3 +233,9 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Archivos renombrados:** `cpNN`/`ejNN` pasaron a `Ejercicio NN`, cada uno en la carpeta de su cuadernillo.
 - **Herramienta nueva:** `sim_lote.py`, porque los reinicios borran la carpeta temporal.
 - **Resultado:** los 16 simulan sin colisiones, salvo el aviso conocido del G76 en el 9 y el 10. Se probó también la penetración radial, una primera pasada menor, una cuchilla simétrica y otro portaherramienta, y el aviso sigue. Se volvieron a subir los informes y los PDF.
+
+## 2026-12-04: TP Completacarrera en par, la torre pasa a ser una reina
+- La alumna pasó el plano de una reina para reemplazar la torre. Las cotas del dibujo no cierran: se midió en píxeles y se escaló con base Ø26 (largo 61). Ver [[TP Completacarrera - herramientas en par]].
+- **Error encontrado:** G00 de salida contra un anillo de 0,05 mm entre dos valles (el mapa lo daba por cortado). `salir()` ahora sale siempre con G01 hasta el X seguro. Los TP ya generados no se regeneraron.
+- **Resultado:** sin colisiones en WinUnisoft (19:25 min). El plano tiene el formato de los demás y el informe se subió a Drive; la carpeta ahora se llama "Peón, Alfil y Reina". Los archivos de la torre quedaron renombrados "(reemplazada por la reina)".
+
