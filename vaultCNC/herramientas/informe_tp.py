@@ -327,74 +327,6 @@ def construir(args):
     def vcs(t):
         return next((b['vc'] for b in bloques if b['t'] == t), None)
 
-    # 6. aclaraciones
-    cuerpo.append(para([run('ACLARACIONES:', sz=48, b=True, color='ff0000')], 'left', 200, pb=True, keep=True))
-    cuerpo.append(para([run('Cuando una herramienta esté señalizada con un número entre paréntesis al lado [(3) o (4)] se refiere a su '
-                            'código de forma. Solo se emplea en las herramientas en las que este fue cambiado, de lo contrario, el '
-                            'código de forma es 3 siempre.'), brk(),
-                        run('EJ: T0404 (4) = herramienta izquierda' if par else 'EJ: T0909 (8) = herramienta neutra')], 'left', 300))
-    cuerpo.append(para([run('Las velocidades de corte se toman del catálogo Kennametal Universal con el grupo P, porque el '
-                            + pieza['material'] + ' es un acero aleado.'
-                            + ('' if par else ' En los TP anteriores se usó el grupo M (acero inoxidable).'))], 'left', 200))
-    if par:
-        cuerpo.append(para([run('Selección de herramientas: se usan las mismas herramientas en los dos sentidos (derecha e '
-                                'izquierda). La T0303 es un portaherramientas DVJN R/L 2020K16KC04 (93°, página A27) '
-                                'con inserto VNMG160404FP (página A14). La T0404 es el mismo portaherramientas en su versión izquierda '
-                                '(código de forma 4): termina las paredes que bajan de diámetro hacia la base cortando hacia +Z, donde la '
-                                'T0303 no llega porque su ángulo libre es de unos 52°. La T0101 (DCLN R/L 2020K12KC04 con CNMG120408RP) '
-                                'desbasta; no hace falta su versión izquierda (T0202) porque los valles quedan entre dos paredes y desde la '
-                                'base no se puede entrar. La T0505 es el A4SM R/L 2020K0317 (página A75), con mango de 20×20 como las '
-                                'demás, e inserto A4G0305M03U02GMN (página A73): ranura, desbasta los valles con G90 en los dos sentidos '
-                                '(el sistema A4 ranura y tornea) y tronza. GMN es la geometría para acero (página A70).'
-                                + ('' if usa4 else ' En esta pieza no hace falta la T0404: ninguna pared baja de diámetro hacia '
-                                   'la base más empinada que 46°, así que la T0303 termina todo el perfil.'))], 'left', 200))
-        cuerpo.append(para([run('Optimización de pasadas (página A7): el G90 de la T0101 baja 6 mm en diámetro por pasada (3 mm por '
-                                'lado, rango del rompevirutas RP de 1,1 a 6,4 mm) con avance de 0,4 mm/vuelta (rango de 0,2 a 0,6). '
-                                'Después la misma T0101 hace una pasada de contorno que deja 0,3 mm por lado. En los valles, la T0505 '
-                                'entra en el punto más hondo y desbasta con G90 de 3,2 mm en diámetro (1,6 mm por lado, gráfico A70). '
-                                + ('La T0303 y la T0404 sacan' if usa4 else 'La T0303 saca') +
-                                ' los 0,3 mm finales, dentro del rango de 0,3 a 2,5 mm del rompevirutas FP. '
-                                'El inserto de ranurado mide 3,05 mm de ancho y tiene radio 0,2; el programa usa ese ancho para las '
-                                'ranuras y el tronzado. El programa usa solo G00, G01, G02, G03 y G90, sin ciclos automáticos '
-                                'como G71 o G72.')], 'left', 200))
-        cuerpo.append(para([run('Compensación del radio de punta: los insertos no terminan en punta viva, tienen radio '
-                                '(0,8 mm el CNMG120408 y 0,4 mm el VNMG160404, páginas A10 y A14). Si el programa siguiera las '
-                                'cotas del plano con la punta teórica, el radio dejaría material de más en las diagonales y '
-                                'marcaría escalones en los arcos donde se juntan la T0303 y la T0404. Por eso las pasadas de '
-                                'contorno y de terminación están calculadas para que el centro del radio recorra el perfil a '
-                                'la distancia del radio, y el programa da la posición de la punta teórica según el código de '
-                                'forma de cada herramienta (3 = derecha, 4 = izquierda). Por eso, en esas pasadas, algunas '
-                                'coordenadas no coinciden con las cotas del plano: el perfil que queda en la pieza sí '
-                                'coincide. En los rincones con ángulo vivo queda el radio del inserto (0,4 mm).')], 'left', 200))
-        cuerpo.append(para([run('Coordenadas redondeadas: para que el programa sea fácil de leer y de controlar, todas las '
-                                'coordenadas están redondeadas a la décima de milímetro, y los diámetros del desbaste con G90 '
-                                'van de medio en medio milímetro. Los finales de pasada se redondean hacia el lado que no toca '
-                                'la pieza, y el ranurado y el tronzado nunca pasan del borde de la cota. La diferencia con el '
-                                'perfil exacto es menor que 0,1 mm.')], 'left', 200))
-    if not par:
-      cuerpo.append(para([run('Selección de herramientas: la T0909 es un portaherramientas neutro DVVNN (72,5°) con el mismo inserto '
-                            'VNMG160404FP de la T0303; copia el perfil en los dos sentidos, así que reemplaza a las dos herramientas '
-                            'de acabado (derecha e izquierda) y tiene más despeje en cuellos y gargantas. La T0505 (3,05 mm) ranura y '
-                            'también tronza: alcanza para piezas de hasta Ø26 y se pierde menos material que con una cuchilla de 6 mm. '
-                            'El inserto de ranurado es A4G...GMN, porque la página A70 del catálogo recomienda GMN para acero '
-                            '(GMP es para acero inoxidable).')], 'left', 200))
-    if not par:
-      cuerpo.append(para([run('Profundidades de pasada (página A7 del catálogo): el desbaste con G90 baja 2,4 mm en diámetro '
-                            '(1,2 mm por lado), dentro del rango de 1,1 a 6,4 mm del rompevirutas RP. El desbaste deja 0,6 mm '
-                            'por lado: la T0303 saca 0,3 mm y la T0909 los 0,3 mm finales, dentro del rango de 0,3 a 2,5 mm del '
-                            'rompevirutas FP. El inserto de ranurado A4G0305M03U02GMN mide 3,05 mm de ancho y tiene radio 0,2 '
-                            '(página A73); el programa usa ese ancho para las ranuras y el tronzado.')], 'left', 200))
-    if not par:
-      cuerpo.append(para([run('Coordenadas redondeadas: para que el programa sea fácil de leer y de controlar, todas las '
-                            'coordenadas están redondeadas a la décima de milímetro. Los finales de pasada se redondean hacia '
-                            'el lado que no toca la pieza, y el ranurado y el tronzado nunca pasan del borde de la cota.')],
-                          'left', 200))
-    for nom, pg in (('vel_A5_P.png', 'A5'), ('vel_A71_P.png', 'A71')):
-        if img(nom):
-            cuerpo.append(para([run(f'Velocidad de las herramientas de {"torneado" if pg == "A5" else "ranurado"} ', sz=22),
-                                run(f'(P) (PÁG {pg})', hl=True)], 'left', 60, keep=True))
-            cuerpo.append(para([im.inline(img(nom), 15.5)], 'left', 200))
-
     # 7. características de la pieza
     cuerpo.append(para([run('CARACTERÍSTICAS PIEZA:', sz=48, b=True)], 'left', 200, pb=True, keep=True))
     carac = [('Nombre', nombre), ('Material', pieza['material'] + ' (grupo P, acero aleado)'),
@@ -409,6 +341,14 @@ def construir(args):
         carac.append((f'Velocidad {t}', f'{vcs(t)} m/min (grupo P, {gr}, pág. {pg})'))
     wc = [3400, W_TEXTO - 3400]
     cuerpo.append(table([row([tc(a, wc[0], b=True, jc='left'), tc(v, wc[1], jc='left')], 400) for a, v in carac], wc))
+    cuerpo.append(para([], after=200))
+    # velocidades de corte del catálogo (antes iban en la página de aclaraciones, que se sacó)
+    for nom, pg in (('vel_A5_P.png', 'A5'), ('vel_A71_P.png', 'A71')):
+        if img(nom):
+            cuerpo.append(para([run(f'Velocidad de las herramientas de {"torneado" if pg == "A5" else "ranurado"} ', sz=22),
+                                run(f'(P) (PÁG {pg})', hl=True)], 'left', 60, keep=True))
+            cuerpo.append(para([im.inline(img(nom), 15.5)], 'left', 200))
+
 
     # 8. una sección por herramienta, en el estilo del informe original
     for k, t in enumerate(dict.fromkeys(b['t'] for b in bloques)):

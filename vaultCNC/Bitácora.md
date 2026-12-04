@@ -239,3 +239,8 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Error encontrado:** G00 de salida contra un anillo de 0,05 mm entre dos valles (el mapa lo daba por cortado). `salir()` ahora sale siempre con G01 hasta el X seguro. Los TP ya generados no se regeneraron.
 - **Resultado:** sin colisiones en WinUnisoft (19:25 min). El plano tiene el formato de los demás y el informe se subió a Drive; la carpeta ahora se llama "Peón, Alfil y Reina". Los archivos de la torre quedaron renombrados "(reemplazada por la reina)".
 
+## 2026-12-04: informes de los TP sin la página de aclaraciones
+- A pedido del alumno se sacó la página "Aclaraciones" de `informe_tp.py`. Las capturas del catálogo con las velocidades (A5 y A71) pasaron a la página "Características pieza".
+- Se regeneraron los 12 informes locales. En Drive, siete ya los habían corregido a mano sus dueños ese mismo día: se dejaron como estaban para no pisar esos cambios. Se reemplazaron los que seguían con la página (los del primer TP de 7°1 y la reina del TP en par).
+- Uno de los informes está compartido para edición con un alumno: no se reemplazó, porque el archivo nuevo no tendría ese permiso.
+
