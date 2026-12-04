@@ -248,3 +248,14 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - A pedido del alumno, el rótulo de los planos dice siempre **1:1**. Las cotas ya llevaban la medida real de la pieza; el dibujo se sigue agrandando (2:1) o achicando para entrar en la hoja, pero eso no figura en el rótulo.
 - Cambiaron 4 planos (los 3 del primer TP de 7°1 y el peón del TP en par); los demás ya decían 1:1. Se subieron a Drive junto con los informes del TP de 7°1. El informe del peón del TP en par no se reemplazó, porque la alumna lo había editado a mano.
 
+## 2026-12-04: planos en DWG y proyectos de WinUnisoft en Drive
+- A pedido del alumno se subieron a la carpeta de Drive de cada alumno el plano de cada pieza en **DWG** y un .zip con los proyectos de WinUnisoft (.prj, .nc, .txt y .wmf, una carpeta por pieza). En DPM III van los 16 ejercicios.
+- **DWG:** FreeCAD no escribe DWG sin un conversor externo. Se descargó **ODA File Converter** (AppImage, en `~/Aplicaciones/ODA`, con permiso del alumno). Nuevo `herramientas/plano_dwg.sh <carpeta del plano>`:
+  1. `plano_dxf_fc.py` (FreeCADCmd) exporta la hoja a DXF con `TechDraw.writeDXFPage` y guarda los textos del rótulo;
+  2. `rotulo_dxf.py` agrega el marco y el rótulo de la plantilla SVG, que FreeCAD no exporta (capa "Rotulo");
+  3. ODA lo pasa a DWG de AutoCAD 2018. Necesita pantalla X: usa la oculta :99.
+- **Errores en el camino:**
+  - `TechDrawGui.exportPageAsDxf` no generaba nada en modo offscreen; `TechDraw.writeDXFPage` desde FreeCADCmd sí funciona.
+  - FreeCAD escribe el DXF en UTF-8 pero el encabezado R14 declara página de códigos ANSI, y en el DWG la "Ø" salía "Ã˜". `rotulo_dxf.py` guarda el DXF en cp1252.
+- **Control:** los 12 DWG se volvieron a pasar a DXF con ODA y se dibujaron: vistas, cotas, marco y rótulo completos, sin caracteres rotos.
+
