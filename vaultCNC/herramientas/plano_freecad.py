@@ -123,6 +123,7 @@ ESCALAS = [(2, "2:1"), (1, "1:1"), (1 / 1.5, "1:1,5"), (0.5, "1:2"), (0.4, "1:2,
            (1 / 3.0, "1:3"), (0.25, "1:4"), (0.2, "1:5")]
 
 DIM_PASO = 5.5        # separación entre cotas encadenadas (mm de hoja)
+MAX_ARRIBA = 6        # diámetros apilados arriba de la vista 1 como máximo
 MAX_Y = 224.0         # límite inferior del dibujo (rótulo empieza en 227)
 
 
@@ -131,7 +132,7 @@ def distribuir(L, rmax, zs_n, n_top, n_bot, s, rh=None):
     Ls, rs = L * s, rmax * s
     punta_y = 14 + 6 * n_top + 6
     base_y = punta_y + Ls
-    fin_dim1 = base_y + 10 + 5.5 * max(n_bot - 1, 0) + (3 if n_bot else 0)
+    fin_dim1 = base_y + 10 + 6.0 * max(n_bot - 1, 0) + (3 if n_bot else 0)
     cx1 = max(58.0, 25 + rs + 24)
     # vista 3: punta a la derecha
     if rh:     # misma cuenta que la cadena real (vista 3): r_hasta + 6, o la anterior + DIM_PASO
@@ -172,6 +173,10 @@ def main(ruta_json, carpeta):
     def zmin_de(d):
         return min(abs(p["z"]) for p in perfil if abs(p["x"] - d) < 1e-6)
     arriba = [d for d in diams if zmin_de(d) < L / 2.0]
+    # con muchos diámetros la pila de arriba se amontona: van arriba los MAX_ARRIBA más cercanos
+    # a la punta y el resto abajo
+    if len(arriba) > MAX_ARRIBA:
+        arriba = sorted(arriba, key=lambda d: (zmin_de(d), d))[:MAX_ARRIBA]
     abajo = [d for d in diams if d not in arriba]
 
     rh = [max(max(t[1], t[3]) for t in tr if t[2] >= -zz - 1e-9) for zz in zs]
@@ -323,6 +328,21 @@ def linea_eje(vista, p1, p2):
     return ce
 
 
+def ancho_texto(t, alto=3.5):
+    """Ancho aproximado del texto de una cota (mm de hoja)."""
+    return len(t) * alto * 0.62
+
+
+def x_texto(largo, t, borde, alto=3.5):
+    """X del texto de una cota horizontal centrada en la vista: al centro si entra entre las
+    flechas; si no, a la derecha, afuera de todas las líneas de referencia de la pila
+    (borde = mitad del diámetro mayor de la pila, en mm de hoja)."""
+    tw = ancho_texto(t, alto)
+    if largo >= tw + 4:
+        return 0.0
+    return max(largo / 2.0, borde) + tw / 2.0 + 2.5
+
+
 def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
     zc = -L / 2.0
     # ---- ejes
@@ -350,19 +370,19 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         yl = (lay["punta_y"] - 8 - 6 * (len(arriba) - 1 - k))
         # posicion de la cota: relativa al centro de la vista, en hoja
         nueva_cota(doc, page, "DistanceX", v1, ["Vertex%d" % i1, "Vertex%d" % i2],
-                   0, (cy - yl), "\u00d8%.2w", d)
+                   x_texto(d * s, "\u00d8" + fmt(d), max(arriba) * s / 2.0), (cy - yl), "\u00d8%.2w", d)
     for k, d in enumerate(sorted(abajo)):
         z = min(zs_d[d])
         yv = y1(z)
         i1 = indice_vertice(v1, -d / 2.0, yv)
         i2 = indice_vertice(v1, d / 2.0, yv)
-        yl = lay["punta_y"] + lay["Ls"] + 10 + 5.5 * k
+        yl = lay["punta_y"] + lay["Ls"] + 10 + 6.0 * k
         nueva_cota(doc, page, "DistanceX", v1, ["Vertex%d" % i1, "Vertex%d" % i2],
-                   0, -(yl - cy), "\u00d8%.2w", d)
+                   x_texto(d * s, "\u00d8" + fmt(d), max(abajo) * s / 2.0), -(yl - cy), "\u00d8%.2w", d)
 
     # ---- vista 1: radios de los arcos (se toma el arco del lado izquierdo)
     bordes = list(v1.getVisibleEdges())
-    ultimo_R, ultimo_z = None, None
+    ultimo_R, ultimo_z, ultimo_ly = None, None, None
     for z0, r0, z1, r1, arco in tr:
         if not arco:
             continue
@@ -386,6 +406,11 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         ultimo_R, ultimo_z = arco["R"], z1
         lx = -(rmax * s + 14)
         ly = -y1(arco["pz"]) * s + 7
+        # los arcos van de la punta a la base: cada texto de radio al menos 6 mm debajo del
+        # anterior (si no, R2,5 y R6 de la bola y la cúpula quedaban encimados)
+        if ultimo_ly is not None:
+            ly = min(ly, ultimo_ly - 6.0)
+        ultimo_ly = ly
         if arco["R"] * s > 25:
             # radio grande (cóncavo): el centro cae fuera de la hoja y la cota de radio
             # trazaría la línea desde ahí; se pone texto + línea de referencia corta
@@ -426,9 +451,12 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         # radio visible hasta z: sobre el eje hay que pasar la silueta
         r_hasta = max(max(t[1], t[3]) for t in tr if t[2] >= z - 1e-9) * s
         prev = max(r_hasta + 6, prev + DIM_PASO)
-        xm = (x3(0) + x3(z)) / 2.0
+        xm = (x3(0) + x3(z)) / 2.0 * s
+        tw = ancho_texto(fmt(zz), 3.2)
+        if zz * s < tw + 4:      # no entra entre las flechas: a la derecha de la punta
+            xm = x3(0) * s + tw / 2.0 + 2.5
         nueva_cota(doc, page, "DistanceX", v3, ["Vertex%d" % itip, "Vertex%d" % i_z],
-                   xm * s, -prev, "%.2w", zz, 3.2)
+                   xm, -prev, "%.2w", zz, 3.2)
 
 
 def exportar(doc, page, carpeta, nombre):

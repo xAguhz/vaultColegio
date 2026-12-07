@@ -259,3 +259,18 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - FreeCAD escribe el DXF en UTF-8 pero el encabezado R14 declara página de códigos ANSI, y en el DWG la "Ø" salía "Ã˜". `rotulo_dxf.py` guarda el DXF en cp1252.
 - **Control:** los 12 DWG se volvieron a pasar a DXF con ODA y se dibujaron: vistas, cotas, marco y rótulo completos, sin caracteres rotos.
 
+## 2026-12-07: planos de las reinas rehechos
+- El alumno avisó que los planos de la reina salieron mal. **Comparados con los anteriores**, las fallas eran:
+  - en la reina del TP en par, 8 diámetros apilados arriba (los demás planos tienen hasta 5): en Ø6,5, Ø5 y Ø3,5 el número no entraba entre las flechas y se pisaba con las cotas vecinas;
+  - en la cadena de largos, las cotas cortas de la punta (2,5, 4 y 5,5) tenían el número encima de las flechas;
+  - en la reina del TP3, los textos R2,5 y R6 encimados y el Ø4 sin lugar.
+- **Arreglos en `plano_freecad.py`:**
+  - arriba van como máximo 6 diámetros (`MAX_ARRIBA`), los más cercanos a la punta; el resto abajo;
+  - si el número no entra, va a la derecha, afuera de todas las líneas de referencia de la pila;
+  - en la cadena, las cotas cortas llevan el número a la derecha de la punta;
+  - abajo las cotas van cada 6 mm, como arriba;
+  - los textos de radio quedan al menos 6 mm uno de otro.
+- Se rehicieron los planos (PDF y DWG) de las tres reinas y se subieron a Drive. El programa de la reina del TP en par no cambió (mismo .nc que se simuló sin colisiones). Su informe se regeneró con el plano nuevo, respetando el curso que había corregido la alumna.
+- Los informes de las otras dos reinas no se reemplazaron porque sus dueños los editaron a mano: el plano de adentro sigue siendo el anterior.
+- Nuevo `herramientas/ver_dxf.py`: dibuja un DXF en PNG para revisar los DWG sin CAD.
+
