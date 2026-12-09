@@ -301,3 +301,8 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   No cambia ninguna coordenada.
 - **Programas existentes:** se corrigieron los 13 .nc con la misma función, sin regenerarlos, para no cambiar las trayectorias ya entregadas. Se comprobó que las trayectorias son idénticas y se simularon los 13 en WinUnisoft: sin colisiones ni errores. Ya no queda ningún F repetido.
 - La reina del TP en par sale del generador igual al .nc corregido.
+- **Entregas actualizadas con el avance corregido:**
+  - los 13 informes Word locales: se reemplazó el programa línea por línea y la tabla de avances ("0,1 / 0,2");
+  - los 13 informes en Drive se editaron en el mismo documento (mismo link), sin pisar los cambios de los alumnos. Se verificó que el programa de cada uno es idéntico a su .nc y conserva la fuente;
+  - el PDF de resumen y los 4 zips se subieron de nuevo a Drive. Las versiones viejas quedaron renombradas como "(versión anterior)";
+  - en el pendrive se reemplazaron los 9 .nc y los 9 informes (Word y PDF, exportados de Drive después de la edición). Se comprobó con `cmp` y buscando "0,12".
