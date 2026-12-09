@@ -287,3 +287,17 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - `WinUnisoft/<PIEZA>/`: .nc, .prj, .txt y .wmf.
 - **Control:** los 9 PDF abren, los 9 Word están sanos y los planos y programas son idénticos a los locales (`cmp`).
 - El catálogo Kennametal se compartió en modo lectura con una alumna. El conector de Drive no deja compartir archivos que no subió él ("OAuth scopes do not allow sharing"), así que se hizo desde el navegador de la app.
+
+## 2026-12-09: un solo avance por comando en los programas
+- El alumno marcó que en los programas el avance F se repetía dentro del mismo comando. Lo correcto, como en los TP originales, es un F por comando: `G90 ... F`, y después solo `X..`; el F se vuelve a escribir solo cuando cambia.
+- **Qué pasaba:**
+  - los G90 y G94 escribían el F a mano en cada bloque, aunque fuera el mismo;
+  - cuando un valle se vaciaba hacia −Z y después hacia +Z, el segundo bloque repetía `G90` y `F`;
+  - en el ranurado del TP en par, la T0505 alternaba F.1, F.12 y F.2 entre G01 seguidos (entrada, ranura y salida).
+- **Arreglo en `generar_winunisoft.py`:** nueva pasada final `un_avance()`:
+  - cada llamada de herramienta usa un solo avance para G01, G02 y G03: el menor que tenía. En la T0505 queda F0,1, el valor de A70 para el inserto de tamaño 3;
+  - el F solo se escribe cuando cambia;
+  - un G90 o G94 que sigue a otro del mismo ciclo no repite el código G.
+  No cambia ninguna coordenada.
+- **Programas existentes:** se corrigieron los 13 .nc con la misma función, sin regenerarlos, para no cambiar las trayectorias ya entregadas. Se comprobó que las trayectorias son idénticas y se simularon los 13 en WinUnisoft: sin colisiones ni errores. Ya no queda ningún F repetido.
+- La reina del TP en par sale del generador igual al .nc corregido.

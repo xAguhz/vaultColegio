@@ -274,6 +274,7 @@ class Prog:
         self.l = []
         self.x, self.z = 100.0, 100.0
         self.f = None
+        self.ciclo_act = None
         self.tool = None
         self.ancho = 0.0
         self.porta = None
@@ -282,7 +283,20 @@ class Prog:
 
     # --- texto
     def linea(self, t):
+        # una linea que no sea continuacion de ciclo (X.. / Z..) cierra el ciclo activo
+        if not t[:1] in "XZ":
+            self.ciclo_act = None
         self.l.append(t)
+
+    def ciclo(self, g, coords, feed):
+        """Primera linea de un ciclo (G90/G94). Si la linea anterior ya era de ese
+        ciclo no se repite el codigo G, y el avance F solo se escribe si cambia
+        (un solo avance por comando, como en los programas del curso)."""
+        # el F va siempre: un_avance() lo saca despues si es el mismo que el anterior
+        pre = "" if self.ciclo_act == g else g + " "
+        self.linea(pre + coords + " F" + feed)
+        self.f = feed
+        self.ciclo_act = g
 
     def herramienta(self, num, vc, ancho=0.0, porta=None):
         # la Vc del JSON ("vc": {"1": 150, ...}) manda sobre la de por defecto
@@ -477,6 +491,69 @@ class Prog:
 
 
 # ------------------------------------------------------------------ lectura de datos
+
+def un_avance(lineas):
+    """Un solo avance por comando, como en los programas del curso:
+    - en cada llamada de herramienta, todos los G01/G02/G03 van con el mismo F
+      (el menor que traian: el de entrada, el mas conservador);
+    - el F se escribe solo cuando cambia (es modal): G90 con F, X.., X..;
+    - si un G90/G94 sigue a otro bloque del mismo ciclo, no se repite el codigo G.
+    No cambia ninguna coordenada."""
+    import re as _re
+    rf = _re.compile(r"\s*F([0-9.]+)")
+    # 1) avance de contorno de cada llamada de herramienta
+    bloques, actual = [], None
+    for i, l in enumerate(lineas):
+        if _re.match(r"T\d{4}$", l):
+            actual = {"desde": i, "fg": []}
+            bloques.append(actual)
+        elif actual is not None and _re.match(r"G0[123]\b", l):
+            m = rf.search(l)
+            if m:
+                actual["fg"].append(float(m.group(1)))
+    def fg_de(i):
+        b = None
+        for x in bloques:
+            if x["desde"] <= i:
+                b = x
+        return min(b["fg"]) if b and b["fg"] else None
+    # 2) reescritura
+    out, modal, ciclo, fciclo = [], None, None, None
+    for i, l in enumerate(lineas):
+        if _re.match(r"T\d{4}$", l):
+            modal, ciclo = None, None
+            out.append(l)
+            continue
+        g = _re.match(r"(G0[0123]|G9[04])\b", l)
+        if g is None and ciclo and l[:1] in "XZ":
+            out.append(rf.sub("", l))          # continuacion del ciclo: sin F
+            continue
+        if g is None:
+            ciclo = None
+            out.append(l)
+            continue
+        cod = g.group(1)
+        m = rf.search(l)
+        base = rf.sub("", l)
+        if cod == "G00":
+            ciclo = None
+            out.append(base)
+            continue
+        if cod in ("G90", "G94"):
+            f = m.group(1) if m else (modal.lstrip("0") if modal else None)
+            if ciclo == cod:
+                base = base[4:]                # sigue el mismo ciclo: sin repetir el G
+            ciclo = cod
+        else:
+            ciclo = None
+            fv = fg_de(i)
+            f = ("%g" % fv).lstrip("0") if fv is not None else (m.group(1) if m else None)
+        if f is not None and f != modal:
+            base += " F" + f
+            modal = f
+        out.append(base)
+    return out
+
 def leer_pieza(ruta):
     with open(ruta, encoding="utf-8") as f:
         d = json.load(f)
@@ -778,7 +855,7 @@ def generar_par(d, avisos):
     for k, (D, zf) in enumerate(pasadas):
         mapa.corte_recta(5.0, D / 2, zf, D / 2)
         if k == 0:
-            P.linea("G90 X%s Z%s F%s" % (fmt(D), fmt(zf), PAR["f1"]))
+            P.ciclo("G90", "X%s Z%s" % (fmt(D), fmt(zf)), PAR["f1"])
         elif abs(zf - zant) < 1e-9:
             P.linea("X%s" % fmt(D))
         else:
@@ -993,12 +1070,14 @@ def generar_par(d, avisos):
                 if ok and mapa.maximo(min(za_c, zb_c), max(za_c, zb_c)) > D / 2 + 0.05:
                     mapa.corte_ancho(za_c, zb_c, D / 2)
                     if primero:
-                        txt = "G90 X%s Z%s F%s" % (fmt(D), fmt(zend), PAR["f5"])
+                        txt = None
+                        P.ciclo("G90", "X%s Z%s" % (fmt(D), fmt(zend)), PAR["f5"])
                     elif zant is not None and abs(zend - zant) < 1e-9:
                         txt = "X%s" % fmt(D)
                     else:
                         txt = "X%s Z%s" % (fmt(D), fmt(zend))
-                    P.linea(txt)
+                    if txt:
+                        P.linea(txt)
                     P.camino.append(("F", 5, [(z0, xs / 2), (z0, D / 2), (zend, D / 2), (zend, xs / 2)]))
                     primero, zant = False, zend
                     P.f = PAR["f5"]
@@ -1265,13 +1344,15 @@ def generar(d, avisos):
         mapa.corte_recta(5.0, D / 2, zf, D / 2)
         txt = ""
         if primero:
-            txt = "G90 X%s Z%s F.3" % (fmt(D), fmt(zf))
+            txt = None
+            P.ciclo("G90", "X%s Z%s" % (fmt(D), fmt(zf)), ".3")
             primero = False
         elif zant is not None and abs(zf - zant) < 1e-9:
             txt = "X%s" % fmt(D)
         else:
             txt = "X%s Z%s" % (fmt(D), fmt(zf))
-        P.linea(txt)
+        if txt:
+            P.linea(txt)
         P.camino.append(("F", 1, [(5.0, D / 2), (zf, D / 2)]))
         zant = zf
     P.f = ".3"
@@ -1337,12 +1418,14 @@ def generar(d, avisos):
                     if zend < z0 - 0.3:
                         mapa.corte_ancho(zend, z0 + ANCHO_T5, D / 2)
                         if primero:
-                            txt = "G90 X%s Z%s F.1" % (fmt(D), fmt(zend))
+                            txt = None
+                            P.ciclo("G90", "X%s Z%s" % (fmt(D), fmt(zend)), ".1")
                         elif zant is not None and abs(zend - zant) < 1e-9:
                             txt = "X%s" % fmt(D)
                         else:
                             txt = "X%s Z%s" % (fmt(D), fmt(zend))
-                        P.linea(txt)
+                        if txt:
+                            P.linea(txt)
                         P.camino.append(("F", 5, [(z0, xs / 2), (z0, D / 2), (zend, D / 2), (zend, xs / 2)]))
                         primero, zant = False, zend
                         P.f = ".1"
@@ -1360,8 +1443,10 @@ def generar(d, avisos):
             while True:
                 zc = max(zc, z_parte)
                 mapa.corte_ancho(zc, base["z"], base["x"] / 2)
-                P.linea(("G94 X%s Z%s F.1" if primero else "Z%s") %
-                        ((fmt(base["x"]), fmt(zc)) if primero else (fmt(zc),)))
+                if primero:
+                    P.ciclo("G94", "X%s Z%s" % (fmt(base["x"]), fmt(zc)), ".1")
+                else:
+                    P.linea("Z%s" % fmt(zc))
                 P.camino.append(("F", 5, [(zs, xseg / 2), (zs, base["x"] / 2),
                                           (zc, base["x"] / 2), (zc, xseg / 2)]))
                 primero = False
@@ -1749,6 +1834,7 @@ def main():
         print("ERROR en el perfil: %s" % e)
         return 2
 
+    P.l = un_avance(P.l)
     texto = "\r\n".join(P.l) + "\r\n"
     ruta_nc = os.path.join(args.salida, nombre + ".nc")
     with open(ruta_nc, "wb") as f:
