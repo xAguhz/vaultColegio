@@ -274,3 +274,16 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - Los informes de las otras dos reinas no se reemplazaron porque sus dueños los editaron a mano: el plano de adentro sigue siendo el anterior.
 - Nuevo `herramientas/ver_dxf.py`: dibuja un DXF en PNG para revisar los DWG sin CAD.
 
+
+## 2026-12-08: resumen del TP de 7°1 para otra persona
+- A pedido del alumno, la carpeta de Drive del primer TP de 7°1 se compartió en modo lectura con otra persona, junto con un **resumen en PDF** (3 páginas): datos de partida, cómo está armado el programa, qué hace cada código (G00, G01, G02, G03, G90, G96, M3, M30, T, F, X/Z, R), el programa del peón por partes, por qué se eligió cada herramienta (T0101, T0303, T0909, T0505, con la página del catálogo) y qué cambia entre las tres piezas.
+- El PDF quedó en `Informes/TP71 RESUMEN/` (local, no se sube). El script que lo generó (reportlab) estaba en la carpeta temporal y se perdió con un reinicio: si hace falta otro resumen, hay que rehacerlo.
+- Antes de armarlo se revisaron los radios contra los programas reales (faltaba el R3,5 de la base de la torre).
+
+## 2026-12-09: TP en pendrive y catálogo compartido
+- Se copiaron a un pendrive los TP de tres alumnos (TP en par, TP3 y TP4), en la carpeta "TP CNC - Piezas de ajedrez", una carpeta por alumno con:
+  - `Informes/`: Word y PDF exportados **desde Drive**, para llevar las correcciones que hicieron los alumnos a mano;
+  - `Planos/`: PDF y DWG;
+  - `WinUnisoft/<PIEZA>/`: .nc, .prj, .txt y .wmf.
+- **Control:** los 9 PDF abren, los 9 Word están sanos y los planos y programas son idénticos a los locales (`cmp`).
+- El catálogo Kennametal se compartió en modo lectura con una alumna. El conector de Drive no deja compartir archivos que no subió él ("OAuth scopes do not allow sharing"), así que se hizo desde el navegador de la app.
