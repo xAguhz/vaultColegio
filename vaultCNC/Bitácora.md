@@ -306,3 +306,13 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - los 13 informes en Drive se editaron en el mismo documento (mismo link), sin pisar los cambios de los alumnos. Se verificó que el programa de cada uno es idéntico a su .nc y conserva la fuente;
   - el PDF de resumen y los 4 zips se subieron de nuevo a Drive. Las versiones viejas quedaron renombradas como "(versión anterior)";
   - en el pendrive se reemplazaron los 9 .nc y los 9 informes (Word y PDF, exportados de Drive después de la edición). Se comprobó con `cmp` y buscando "0,12".
+
+## 2026-12-09: plano de referencia en la hoja de proceso
+- A pedido del alumno, la tabla de la hoja de proceso tiene una fila nueva entre "DISEÑO Y PROCESAMIENTO MECÁNICO" y "MATERIAL SAE 4140", con el plano acotado de la pieza.
+- Se reusa la misma imagen de la carátula (recorte de la vista lateral del plano de FreeCAD), así cada informe muestra su propia pieza.
+- **Tamaño:** 150 pt de alto (5,29 cm), centrado. Se probó achicarlo para que la hoja de proceso entrara en una página, pero a 75 pt la operación 5 igual se pasaba y las cotas no se leían. El alumno eligió 150 pt: las operaciones 4 y 5 pasan a la página siguiente.
+- **Dónde se aplicó:**
+  - los 12 informes en Drive, en el mismo documento. La fila nueva copia la combinación de 4 columnas; la imagen se toma del `contentUri` de la carátula del mismo documento, así no hay que subir nada aparte;
+  - los 13 Word locales (`Informes/`), con un script que copia la fila de DPM y le pone la imagen `rIdImg1`;
+  - `informe_tp.py`: los informes nuevos ya salen con la fila (`fila_plano`).
+- **Control:** se exportaron los 12 PDF del Drive y en todos el plano corresponde a la pieza del TEMA. Los 13 Word tienen la fila con la imagen y abren sin errores.

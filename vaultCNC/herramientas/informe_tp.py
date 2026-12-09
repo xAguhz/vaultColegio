@@ -254,9 +254,12 @@ def construir(args):
         ps = ''.join(para([run(l, sz=sz)], jc='center') for l in t.split('\n'))
         return cell(ps, W_TEXTO, 'center', span=4)
     cuerpo.append(para([], pb=True))
+    # plano de referencia entre DPM y MATERIAL: la misma vista de la carátula, 150 pt (5,29 cm) de alto
+    fila_plano = [row([cell(para([im.inline(vista, 12.0, 5.29)], 'center', 120), W_TEXTO, 'center', span=4)])] if vista else []
     cuerpo.append(table([
         row([tc4('ESCUELA DE EDUCACIÓN SECUNDARIA TÉCNICA N°3', 24)]),
         row([tc4('DISEÑO Y PROCESAMIENTO MECÁNICO', 24)]),
+        *fila_plano,
         row([tc4('MATERIAL ' + pieza['material'])]),
         row([tc('ESTUDIANTE', w4[0]), tc(args.alumno, w4[1]), tc('REVISADO POR', w4[2]), tc('', w4[3])]),
         row([tc('TEMA', w4[0]), tc('TRABAJO PRÁCTICO: ' + nombre, w4[1]), tc('FECHA PRESENTACIÓN', w4[2]), tc(args.fecha, w4[3])]),
