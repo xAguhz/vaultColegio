@@ -22,33 +22,40 @@ El croquis no es simétrico respecto del eje. Para cada diámetro se promediaron
 | T | Portaherramienta | Inserto | Vc | Uso |
 |---|---|---|---|---|
 | T0101 | DCLN R 2020K12KC04 (A22) | CNMG120408RP KU30T (A10) | 150 | Refrentado, G90 y pasada de contorno |
-| T0505 | **A4SM R 2020K0317** (A75), mango 20×20 | A4G0305M03U02GMN KU30T (A73) | 120 | Ranura a medida, valles con G90 en los dos sentidos y tronzado |
+| T0505 | **A4SM R 2020K0317** (A75), mango 20×20 | A4G0305M03U02GMN KU30T (A73) | 120 | Ranura a medida, valles con G94 y tronzado |
 | T0303 | DVJN R 2020K16KC04 (A27) | VNMG160404FP KU10T (A14) | 200 | Acabado del perfil cortando hacia −Z |
 | T0404 | **DVJN L** 2020K16KC04: la misma herramienta, invertida | VNMG160404FP | 200 | Acabado de las paredes que bajan de diámetro hacia la base, cortando hacia +Z |
 
 - **Herramienta invertida en WinUnisoft:** igual que T0909/T1010 en los TP originales, la línea de la T4 es una copia de la T3 con `Quadrant=2` y código de forma 4.
 - **Por qué no hay T0202 (DCLN L):** los valles quedan entre dos paredes, y desde la base no se puede entrar a desbastar.
-- **Por qué no hay T0606:** el inserto A4 ranura y tornea en los dos sentidos, así que la misma T0505 hace el G90 hacia −Z y hacia +Z.
+- **Por qué no hay T0606:** el inserto A4 ranura y tornea en los dos sentidos, así que la misma T0505 vacía los valles hacia −Z y hacia +Z.
 
 ## Programa optimizado
-Solo con los códigos de los TP originales: G00, G01, G02, G03, G90, G96 y M3/M30. No se usan G71 ni G72.
+Solo con los códigos de los TP originales: G00, G01, G02, G03, G90, G94, G96 y M3/M30. No se usan G71 ni G72.
 - **T0101:**
   - **Primera pasada de G90:** Ø27,2. Deja 0,6 mm por lado sobre la base.
   - **Pasadas siguientes:** bajan **6 mm en diámetro** (3 mm por lado), con F0,4. El rompevirutas RP admite de 1,1 a 6,4 mm de profundidad y avances de 0,2 a 0,6.
   - **Contorno:** después la T0101 copia el perfil y deja 0,3 mm por lado. Se omiten los tramos donde su filo secundario (5°) tocaría material.
 - **T0505:**
   - Las ranuras rectas se hacen a medida: entra una vez y corre por el fondo.
-  - En cada valle, entra en el punto **más hondo** y desde ahí hace G90 de 3,2 mm en diámetro **hacia −Z y hacia +Z**.
+  - En cada valle hace **G94** (ciclo de refrentado: entra en X y vuelve en Z), una entrada cada 2,5 mm hacia −Z y hacia +Z desde el punto más hondo. Saca el mismo material que el G90 que había antes.
 - **T0303 y T0404:** sacan los 0,3 mm finales. La T0404 también termina el tramo de cuello pegado a la pared, adonde el porta de la T0303 no entra.
 - **Control de profundidad:** el generador mide el espesor que corta cada herramienta, perpendicular a la pasada.
 
 | Pieza | Profundidad máxima medida | Tiempo en WinUnisoft |
 |---|---|---|
-| Peón | T0101 3,2 · T0303 2,1 · T0404 1,9 mm | **13:38** (el TP anterior: 25:35) |
-| Alfil | T0101 3,0 · T0303 3,3 (rincón del collarín) mm | **13:35** (antes: 29:32) |
-| Torre | T0101 2,6 · T0303 1,6 · T0404 1,6 mm | **10:33** (antes: 18:23) |
+| Peón | T0101 3,2 · T0303 2,1 · T0404 1,9 mm | **8:16** (el TP anterior: 25:35) |
+| Alfil | T0101 3,0 · T0303 3,3 (rincón del collarín) mm | **8:59** (antes: 29:32) |
+| Torre | T0101 2,6 · T0303 1,6 · T0404 1,6 mm | **7:33** (antes: 18:23) |
 
 Los tres se simularon en WinUnisoft, en la pantalla oculta: **sin colisiones ni errores**, y la forma final coincide con el plano.
+
+Tiempos con las correcciones del profesor (G94 en los valles, 10/12). Reina: **13:03**.
+
+## Correcciones del profesor (10/12)
+- **Valles con G94** en lugar de G90 (ver arriba).
+- **Cambio de herramienta:** `G00 Z100`, sin X100. La herramienta ya está en el X seguro y se aleja solo en Z.
+- **G00 antes y después de cada ciclo:** cada G90 y G94 tiene antes un `G00 X.. Z..` al punto de partida y otro después, con las dos coordenadas. El ciclo vuelve solo al punto de partida, así que la trayectoria no cambia.
 
 ## Archivos
 - **Piezas:** `Piezas/tp2_*.json`, con `"estrategia": "par"`. Quedan solo locales porque llevan el rótulo.

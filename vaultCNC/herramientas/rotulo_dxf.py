@@ -93,6 +93,50 @@ def entidades(lineas, letras, handle0):
     return out, h
 
 
+def ejes_trazo_punto(L, handle):
+    """FreeCAD exporta los ejes (líneas cosméticas) como LINE continuas. Se define el tipo de
+    línea CENTER (trazo y punto, en mm de hoja) y se les pone a los ejes: en la vista 1 el
+    vertical más largo, en la vista 3 el horizontal más largo y en la vista 2 los dos.
+    Devuelve el próximo handle libre."""
+    tab = next(k for k in range(len(L) - 1) if L[k].strip() == "2" and L[k + 1].strip() == "LTYPE"
+               and L[k - 1].strip() == "TABLE")
+    fin = next(k for k in range(tab, len(L)) if L[k].strip() == "ENDTAB") - 1
+    reg = ["  0", "LTYPE", "  5", "%X" % handle, "330", L[tab + 3].strip(), "100", "AcDbSymbolTableRecord",
+           "100", "AcDbLinetypeTableRecord", "  2", "CENTER", " 70", "0", "  3", "Eje ____ . ____ . ____",
+           " 72", "65", " 73", "4", " 40", "12.0"]
+    for v in (8.0, -1.5, 1.0, -1.5):
+        reg += [" 49", "%.1f" % v, " 74", "0"]
+    L[fin:fin] = reg
+    i = next(k for k in range(len(L)) if L[k].strip() == "ENTITIES" and L[k - 1].strip() == "2")
+    lineas = []          # (capa, horizontal?, largo, indice de la linea de capa)
+    k = i
+    while k < len(L) - 1:
+        if L[k].strip() == "0" and L[k + 1].strip() == "LINE":
+            j, d, icapa = k + 2, {}, None
+            while not (L[j].strip() == "0"):
+                c, v = L[j].strip(), L[j + 1].strip()
+                d.setdefault(c, v)
+                if c == "8":
+                    icapa = j + 1
+                j += 2
+            capa = d.get("8", "")
+            if capa.startswith("Vista") and icapa:
+                x1, y1, x2, y2 = (float(d[c]) for c in ("10", "20", "11", "21"))
+                if abs(y1 - y2) < 1e-6 or abs(x1 - x2) < 1e-6:
+                    lineas.append((capa, abs(y1 - y2) < 1e-6, abs(x2 - x1) + abs(y2 - y1), icapa))
+            k = j
+        else:
+            k += 1
+    elegidas = []
+    for capa, horiz in (("Vista1", False), ("Vista3", True), ("Vista2", True), ("Vista2", False)):
+        c = [t for t in lineas if t[0] == capa and t[1] == horiz]
+        if c:
+            elegidas.append(max(c, key=lambda t: t[2])[3])
+    for idx in sorted(elegidas, reverse=True):
+        L[idx + 1:idx + 1] = ["  6", "CENTER"]
+    return handle + 1
+
+
 def main(ruta):
     with open(ruta + ".json", encoding="utf-8") as f:
         datos = json.load(f)
@@ -102,6 +146,9 @@ def main(ruta):
     handles = [int(L[k + 1].strip(), 16) for k in range(len(L) - 1)
                if L[k].strip() == "5" and re.fullmatch(r"[0-9A-Fa-f]+", L[k + 1].strip())]
     h0 = max(handles + [0]) + 1
+    i = next(k for k in range(len(L)) if L[k].strip() == "ENTITIES" and L[k - 1].strip() == "2")
+    fin = next(k for k in range(i, len(L)) if L[k].strip() == "ENDSEC" and L[k - 1].strip() == "0") - 1
+    h0 = ejes_trazo_punto(L, h0)
     i = next(k for k in range(len(L)) if L[k].strip() == "ENTITIES" and L[k - 1].strip() == "2")
     fin = next(k for k in range(i, len(L)) if L[k].strip() == "ENDSEC" and L[k - 1].strip() == "0") - 1
     nuevas, h = entidades(lineas, letras, h0)

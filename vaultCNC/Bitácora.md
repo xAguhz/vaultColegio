@@ -327,3 +327,25 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Drive:** los dos informes se editaron en el mismo documento (mismo link), sin pisar lo que cambió el alumno hoy (fecha de la carátula, títulos). Se cambiaron el programa, la hoja de proceso, el tiempo y las 10 imágenes que dependen de la pieza. Para las imágenes se subieron dos Docs temporales y se usó su `contentUri`. Los planos y el zip viejos quedaron como "(versión anterior)".
 - **Pendrive:** se reemplazaron los planos, los programas y los informes exportados del Drive.
 - Después se corrigieron en Drive los títulos y las carátulas de los dos informes, que habían quedado cruzados (el documento con el alfil se llamaba "REINA" y al revés). Se volvieron a copiar al pendrive. Se mandaron a la papelera los dos Docs temporales y los cinco archivos "(versión anterior)", con permiso del alumno.
+
+## 2026-12-10: correcciones del profesor (G94, posicionamiento, redondeos, cotas y ejes)
+- **G94 en el ranurado:** todos los G90 de la T0505 pasaron a G94, con plunges cada 2,5 mm. Se quita el mismo material (diferencia 0,000 mm). El G90 queda solo en el desbaste de la T0101.
+- **Posicionamiento:** nueva pasada `posicionar_ciclos()` en `generar_winunisoft.py`:
+  - `G00 X100 Z100` pasa a `G00 Z100`;
+  - cada bloque G90 o G94 tiene antes y después un `G00 X.. Z..` al punto de inicio del ciclo. Si ya había un G00 al lado, se completa la coordenada que faltaba.
+  Se aplicó a los 13 .nc sin regenerarlos, para no cambiar las trayectorias. Solo el rey del TP3 se regeneró, porque cambió el perfil.
+- **Redondeos (solo el rey del TP3):** R1 en las aristas vivas exteriores y bola R2,5 en la punta. En el JSON, los arcos chicos llevan `"empalme": true`. El plano acota la arista viva (intersección virtual), no pone cota R a los empalmes y el rótulo dice "Redondeos R1".
+- **Cotas:** texto de 2,5 mm (`ALTO_COTA`), paso de cadena de 5 mm (`DIM_PASO`). Cada texto de cadena va centrado en el hueco más ancho entre las líneas de referencia anteriores, como en los planos originales.
+- **Ejes:** en el DXF y el DWG los ejes de las tres vistas usan el tipo de línea CENTER (trazo y punto), en `rotulo_dxf.py`.
+- **FreeCAD en segundo plano:** `plano.sh` corre FreeCAD con xcb en el display virtual `:99` (Xvfb), así no aparece en la pantalla. El modo `offscreen` se cuelga en FreeCAD 1.1.4. La carpeta de salida tiene que estar dentro del home, porque el flatpak no ve `/tmp`.
+- **Trayectorias:** `simular_nc.py --dibujo` solo escribe SVG, así que los PNG estaban viejos. Se volvieron a dibujar los 13 con `dibujar_png` del generador.
+- **Tiempos nuevos (WinUnisoft, sin colisiones):**
+  - TP en par: peón 8:16, alfil 8:59, reina 13:03, torre 7:33;
+  - TP3: alfil 17:27, reina 17:41, rey 19:28;
+  - TP4: alfil 18:30, reina 17:00, rey 14:24;
+  - TP7.1: alfil 2:59, peón 2:42, torre 2:16.
+- **Entregas:**
+  - 13 planos (PDF y DWG) y 13 informes Word locales regenerados;
+  - 12 informes de Drive editados en el mismo documento (mismo link): programa, hoja de proceso, tiempo, nota del avance de la T0505 e imágenes que dependen del programa o del plano. El TP3 y la reina y el rey del TP4 necesitaban una tercera columna para el programa; se agregó en la tabla. Se verificó que el programa de cada Doc es idéntico a su .nc;
+  - 4 zips nuevos en Drive; los viejos quedaron como "(versión anterior)";
+  - pendrive: 9 .nc, 9 planos y 9 informes (Word y PDF exportados de Drive), verificados con `cmp`.

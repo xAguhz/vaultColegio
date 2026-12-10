@@ -38,6 +38,7 @@ M30                (fin)
 - Cada herramienta nueva repite `G96 S.. M3`, porque cambia la Vc.
 - El avance `F` se escribe la primera vez que se corta y queda activo. En los TP es en mm/vuelta.
 - Antes de cambiar de herramienta se retira a `G00 X100 Z100` (posición segura). La carpeta usa también `G00 Z100`.
+- En los TP de ajedrez el profesor pidió `G00 Z100` solo (sin X100) para el cambio de herramienta, y un `G00 X.. Z..` antes y después de cada ciclo G90/G94.
 - Punto de aproximación típico: `X` apenas mayor que el bruto y `Z5` (5 mm antes de la cara). En los TP con bruto Ø42: `G00 X50 Z5`.
 - **Cero pieza** en la punta (Z0). El bruto largo se agarra en el plato; el tronzado corta en `Z = -(largo + 6)`.
 - Los programas de la carpeta digital (ejercicios) usan G10 para el cero; los TP usan G54 con el valor guardado en el `.prj`.

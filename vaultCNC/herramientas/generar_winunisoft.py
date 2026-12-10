@@ -492,6 +492,115 @@ class Prog:
 
 # ------------------------------------------------------------------ lectura de datos
 
+def g94_ranurado(lineas, ancho=ANCHO_T5, paso=2.5):
+    """Cambia los G90 de la cuchilla de ranurar (T0505) por G94, como pide el curso:
+    la cuchilla entra en X (radial) y no tornea a lo largo de Z.
+    Cada G90 X(D) Z(zend) que salia del punto de partida (xs, z0) saca el rectangulo
+    [z0, zend] x [D, xs]. Se reemplaza por entradas G94 cada `paso` mm (menos que el ancho)
+    desde z0 hacia zend; en cada entrada baja hasta el D mas hondo de los G90 que llegaban
+    hasta esa Z. Tambien entra en cada zend, asi no queda ningun escalon sin sacar. El
+    regreso del G94 (en Z, hacia z0) va por dentro del rectangulo de ese mismo G90.
+    El material que se saca es el mismo; cambia el orden y la direccion del corte."""
+    import re as _re
+    num = lambda c, l: (lambda m: float(m.group(1)) if m else None)(_re.search(c + r"(-?[0-9.]+)", l))
+    def f1(v):
+        t = ("%.1f" % v).rstrip("0").rstrip(".")
+        return "0" if t in ("-0", "") else t
+    out, i, n = [], 0, len(lineas)
+    t5, x, z, fplunge, enciclo = False, None, None, None, False
+    while i < n:
+        l = lineas[i]
+        if _re.match(r"T\d{4}$", l):
+            t5, fplunge = (l == "T0505"), None
+        if t5 and l.startswith("G90"):
+            x0, z0 = x, z
+            pases, D, ze = [], None, None
+            while i < n and (lineas[i].startswith("G90") or (lineas[i][:1] in "XZ")):
+                d2, z2 = num("X", lineas[i]), num("Z", lineas[i])
+                D = d2 if d2 is not None else D
+                ze = z2 if z2 is not None else ze
+                pases.append((D, ze))
+                i += 1
+            nuevas = []
+            for sentido in (-1, 1):
+                ps = [(d, abs(zz - z0)) for d, zz in pases if (zz - z0) * sentido > 1e-9]
+                if not ps:
+                    continue
+                alc = sorted({round(a, 3) for _, a in ps})
+                pos, k = set(alc), 1
+                while k * paso < alc[-1] - 1e-9:
+                    pos.add(round(k * paso, 3))
+                    k += 1
+                for p in sorted(pos):
+                    dd = min(d for d, a in ps if a >= p - 1e-9)
+                    nuevas.append((dd, z0 + sentido * p))
+            for k, (dd, zz) in enumerate(nuevas):
+                nuevas[k] = "G94 X%s Z%s" % (f1(dd), f1(zz)) + (" F%s" % fplunge if fplunge else "")
+            out.extend(nuevas)
+            x, z, enciclo = x0, z0, True    # el ciclo vuelve al punto de partida
+            continue
+        g = _re.match(r"(G0[0123])\b", l)
+        if l.startswith("G9"):
+            enciclo = True             # otro ciclo: la herramienta vuelve a su punto de partida
+        elif g:
+            enciclo = False
+        if (g or (l[:1] in "XZ")) and not (enciclo and not g):
+            xv, zv = num("X", l), num("Z", l)
+            x = xv if xv is not None else x
+            z = zv if zv is not None else z
+            if t5 and g and g.group(1) == "G01" and fplunge is None:
+                m = _re.search(r"F([0-9.]+)", l)
+                if m:
+                    fplunge = m.group(1)
+        out.append(l)
+        i += 1
+    return out
+
+
+def posicionar_ciclos(lineas):
+    """Correcciones del profesor:
+    - el cambio de herramienta se aleja solo en Z: G00 Z100 (sin X100);
+    - antes y despues de cada ciclo G90/G94 va un G00 con X y Z (el punto de partida
+      del ciclo). Si ya habia un G00, se le completa la coordenada que faltaba.
+    No cambia ninguna trayectoria: el ciclo vuelve solo a su punto de partida."""
+    import re as _re
+    num = lambda c, l: (lambda m: float(m.group(1)) if m else None)(_re.search(c + r"(-?[0-9.]+)", l))
+    def g00(x, z):
+        return "G00 X%s Z%s" % (fmt(x), fmt(z))
+    out, x, z, i, n = [], None, None, 0, len(lineas)
+    while i < n:
+        l = lineas[i]
+        if l == "G00 X100 Z100":
+            l = "G00 Z100"
+            if x is None:
+                x = 100.0
+        if l.startswith(("G90", "G94")):
+            # G00 antes: completa el anterior o agrega uno
+            if out and out[-1].startswith("G00"):
+                out[-1] = g00(x, z)
+            else:
+                out.append(g00(x, z))
+            while i < n and (lineas[i].startswith(("G90", "G94")) or lineas[i][:1] in "XZ"):
+                out.append(lineas[i]); i += 1
+            # G00 despues: completa el siguiente o agrega uno
+            if i < n and lineas[i].startswith("G00") and lineas[i] != "G00 X100 Z100":
+                xv, zv = num("X", lineas[i]), num("Z", lineas[i])
+                x = xv if xv is not None else x
+                z = zv if zv is not None else z
+                out.append(g00(x, z)); i += 1
+            else:
+                out.append(g00(x, z))
+            continue
+        if _re.match(r"G0[0123]\b", l) or l[:1] in "XZ":
+            xv, zv = num("X", l), num("Z", l)
+            x = xv if xv is not None else x
+            z = zv if zv is not None else z
+        if _re.match(r"T\d{4}$", l) and x is None:
+            x, z = 100.0, 100.0
+        out.append(l); i += 1
+    return out
+
+
 def un_avance(lineas):
     """Un solo avance por comando, como en los programas del curso:
     - en cada llamada de herramienta, todos los G01/G02/G03 van con el mismo F
@@ -1834,7 +1943,7 @@ def main():
         print("ERROR en el perfil: %s" % e)
         return 2
 
-    P.l = un_avance(P.l)
+    P.l = posicionar_ciclos(un_avance(g94_ranurado(P.l)))
     texto = "\r\n".join(P.l) + "\r\n"
     ruta_nc = os.path.join(args.salida, nombre + ".nc")
     with open(ruta_nc, "wb") as f:

@@ -3,7 +3,7 @@ tipo: índice
 materia: Diseño y Procesamiento Mecánico (CNC)
 curso: 6° 1° Electromecánica — EEST N°3, Padua
 ciclo: 2025
-actualizado: 2026-11-24
+actualizado: 2026-12-09
 tags: [moc, cnc, torno]
 ---
 
@@ -13,6 +13,13 @@ Vault de estudio de **Diseño y Procesamiento Mecánico (CNC)** de la EEST N°3.
 
 > [!info] La idea de la materia
 > Una pieza de torno se hace en cuatro pasos que siempre se repiten: **plano → hoja de proceso → programa → simulación**. Todo lo que hay acá sirve para que cada paso salga bien a la primera.
+
+## Estado actual (2026-12-09)
+- **Hecho:** piezas de ajedrez (peón, alfil, torre, reina, rey) en 3 tandas de TP (7°1, TP en par, TP3/TP4) y los ejercicios de DPM III. Cada pieza tiene JSON, plano (PDF y DWG), proyecto WinUnisoft e informe (ver `Piezas/`, `Planos/`, `WinUnisoft/`, `Informes/`).
+- **Último trabajo:** copia de los TP en pendrive y catálogo Kennametal compartido (detalle en [[Bitácora]], entrada 2026-12-09).
+- **Cuidado:** muchos informes de Drive los corrigieron los alumnos a mano. No reemplazarlos al regenerar; avisar antes.
+- **Pendiente:** confirmar el material y el modelo del torno (ver abajo). No hay otro TP en curso.
+- Para el detalle de cualquier decisión, buscar en la [[Bitácora]] con `rg` (está en orden cronológico).
 
 ## Mapa de notas
 

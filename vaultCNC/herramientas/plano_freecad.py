@@ -55,8 +55,26 @@ def tramos(perfil):
                 vz, vr = lado * nz * -1.0, lado * nr * -1.0
                 n = 1.0
             pz, pr = cz + R * vz / n, cr + R * vr / n
-            arco = dict(R=R, cz=cz, cr=cr, pz=pz, pr=pr)
+            arco = dict(R=R, cz=cz, cr=cr, pz=pz, pr=pr, empalme=bool(b["arco"].get("empalme")))
         out.append((z0, r0, z1, r1, arco))
+    return out
+
+
+def perfil_sin_empalmes(perfil):
+    """El perfil con los empalmes (arcos con "empalme": true) cambiados por la arista viva:
+    la intersección de los tramos rectos de antes y de después."""
+    out = []
+    for i, p in enumerate(perfil):
+        if "arco" in p and p["arco"].get("empalme") and out and i + 1 < len(perfil):
+            a, b = out[-2], out[-1]          # recta que llega al empalme
+            c, d = p, perfil[i + 1]          # recta que sale
+            x1, z1, x2, z2, x3, z3, x4, z4 = a["x"], a["z"], b["x"], b["z"], c["x"], c["z"], d["x"], d["z"]
+            den = (x1 - x2) * (z3 - z4) - (z1 - z2) * (x3 - x4)
+            if abs(den) > 1e-12:
+                t = ((x1 - x3) * (z3 - z4) - (z1 - z3) * (x3 - x4)) / den
+                out[-1] = {"x": round(x1 + t * (x2 - x1), 4), "z": round(z1 + t * (z2 - z1), 4)}
+                continue
+        out.append(p)
     return out
 
 
@@ -122,7 +140,8 @@ def parsear_escala(txt):
 ESCALAS = [(2, "2:1"), (1, "1:1"), (1 / 1.5, "1:1,5"), (0.5, "1:2"), (0.4, "1:2,5"),
            (1 / 3.0, "1:3"), (0.25, "1:4"), (0.2, "1:5")]
 
-DIM_PASO = 5.5        # separación entre cotas encadenadas (mm de hoja)
+DIM_PASO = 5.0        # separación entre cotas encadenadas (mm de hoja)
+ALTO_COTA = 2.5       # altura del texto de las cotas (como el plano original del curso)
 MAX_ARRIBA = 6        # diámetros apilados arriba de la vista 1 como máximo
 MAX_Y = 224.0         # límite inferior del dibujo (rótulo empieza en 227)
 
@@ -166,12 +185,14 @@ def main(ruta_json, carpeta):
     rmax = radio_maximo(tr)
     os.makedirs(carpeta, exist_ok=True)
 
-    # cotas: diámetros y cadena de longitudes
-    zs = sorted({round(abs(p["z"]), 4) for p in perfil if abs(p["z"]) > 1e-9})
-    diams = sorted({round(p["x"], 4) for p in perfil if p["x"] > 1e-9})
+    # cotas: diámetros y cadena de longitudes. Los redondeos chicos ("empalme": true en el arco)
+    # no se acotan: se acota la arista viva y va una nota en el rótulo ("Redondeos no indicados R1")
+    pc = perfil_sin_empalmes(perfil)
+    zs = sorted({round(abs(p["z"]), 4) for p in pc if abs(p["z"]) > 1e-9})
+    diams = sorted({round(p["x"], 4) for p in pc if p["x"] > 1e-9})
     # clasificación arriba/abajo: según la zona de la pieza donde aparece cada diámetro
     def zmin_de(d):
-        return min(abs(p["z"]) for p in perfil if abs(p["x"] - d) < 1e-6)
+        return min(abs(p["z"]) for p in pc if abs(p["x"] - d) < 1e-6)
     arriba = [d for d in diams if zmin_de(d) < L / 2.0]
     # con muchos diámetros la pila de arriba se amontona: van arriba los MAX_ARRIBA más cercanos
     # a la punta y el resto abajo
@@ -370,7 +391,8 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         yl = (lay["punta_y"] - 8 - 6 * (len(arriba) - 1 - k))
         # posicion de la cota: relativa al centro de la vista, en hoja
         nueva_cota(doc, page, "DistanceX", v1, ["Vertex%d" % i1, "Vertex%d" % i2],
-                   x_texto(d * s, "\u00d8" + fmt(d), max(arriba) * s / 2.0), (cy - yl), "\u00d8%.2w", d)
+                   x_texto(d * s, "\u00d8" + fmt(d), max(arriba) * s / 2.0, ALTO_COTA), (cy - yl), "\u00d8%.2w", d,
+                   ALTO_COTA)
     for k, d in enumerate(sorted(abajo)):
         z = min(zs_d[d])
         yv = y1(z)
@@ -378,13 +400,14 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         i2 = indice_vertice(v1, d / 2.0, yv)
         yl = lay["punta_y"] + lay["Ls"] + 10 + 6.0 * k
         nueva_cota(doc, page, "DistanceX", v1, ["Vertex%d" % i1, "Vertex%d" % i2],
-                   x_texto(d * s, "\u00d8" + fmt(d), max(abajo) * s / 2.0), -(yl - cy), "\u00d8%.2w", d)
+                   x_texto(d * s, "\u00d8" + fmt(d), max(abajo) * s / 2.0, ALTO_COTA), -(yl - cy), "\u00d8%.2w", d,
+                   ALTO_COTA)
 
     # ---- vista 1: radios de los arcos (se toma el arco del lado izquierdo)
     bordes = list(v1.getVisibleEdges())
     ultimo_R, ultimo_z, ultimo_ly = None, None, None
     for z0, r0, z1, r1, arco in tr:
-        if not arco:
+        if not arco or arco.get("empalme"):
             continue
         p0, p1 = (-r0 * s, y1(z0) * s), (-r1 * s, y1(z1) * s)
         hallado = None
@@ -430,7 +453,7 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
             ce = v1.getCosmeticEdge(tag)
             ce.Format = {'style': 1, 'weight': 0.25, 'color': (0.0, 0.0, 0.0, 1.0), 'visible': True}
             continue
-        nueva_cota(doc, page, "Radius", v1, ["Edge%d" % hallado], lx, ly, "R%.2w", arco["R"])
+        nueva_cota(doc, page, "Radius", v1, ["Edge%d" % hallado], lx, ly, "R%.2w", arco["R"], 3.0)
 
     # ---- vista 3: cadena de longitudes desde la punta (x = z - zc, hacia la derecha la punta)
     def x3(z):
@@ -452,11 +475,19 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         r_hasta = max(max(t[1], t[3]) for t in tr if t[2] >= z - 1e-9) * s
         prev = max(r_hasta + 6, prev + DIM_PASO)
         xm = (x3(0) + x3(z)) / 2.0 * s
-        tw = ancho_texto(fmt(zz), 3.2)
+        tw = ancho_texto(fmt(zz), ALTO_COTA)
         if zz * s < tw + 4:      # no entra entre las flechas: a la derecha de la punta
             xm = x3(0) * s + tw / 2.0 + 2.5
+        else:
+            # el texto va en el hueco mas ancho entre las lineas de referencia de las cotas
+            # anteriores (su punta pasa un poco por debajo de su cota y tocaba este texto)
+            xs = sorted({x3(-q) * s for q in zs[:k + 1]} | {x3(0) * s})
+            huecos = [(b - a, (a + b) / 2.0) for a, b in zip(xs, xs[1:])]
+            ancho, centro = max(huecos)
+            if ancho >= tw + 2:
+                xm = centro
         nueva_cota(doc, page, "DistanceX", v3, ["Vertex%d" % itip, "Vertex%d" % i_z],
-                   xm, -prev, "%.2w", zz, 3.2)
+                   xm, -prev, "%.2w", zz, ALTO_COTA)
 
 
 def exportar(doc, page, carpeta, nombre):
