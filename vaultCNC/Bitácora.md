@@ -316,3 +316,13 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - los 13 Word locales (`Informes/`), con un script que copia la fila de DPM y le pone la imagen `rIdImg1`;
   - `informe_tp.py`: los informes nuevos ya salen con la fila (`fila_plano`).
 - **Control:** se exportaron los 12 PDF del Drive y en todos el plano corresponde a la pieza del TEMA. Los 13 Word tienen la fila con la imagen y abren sin errores.
+
+## 2026-12-10: base común en el TP de rey, alfil y reina (segundo alumno)
+- El alumno pidió que las tres piezas del segundo TP Completacarrera tengan la misma base, como en un croquis a mano.
+- **Base común** (la del rey): disco Ø26 × 3,5, garganta R3 (6 mm, fondo Ø20) y disco Ø26 × 3,5.
+  - Alfil: la ranura recta de 3,5 mm se cambió por la garganta R3. Largo 74 (antes 76,5).
+  - Reina: la base Ø20 con anillo R3 se cambió por la base común, con empalme R8 desde el vástago Ø10. El vástago termina en Z-54, como el del alfil. Largo 75 (antes 78).
+  - Rey: sin cambios.
+- Se regeneraron con el generador actual (salida de pasada con G01 y un avance por comando) los programas, los planos (PDF y DWG), las capturas por operación y los informes de alfil y reina. WinUnisoft: sin colisiones; alfil 28:18, reina 22:48.
+- **Drive:** los dos informes se editaron en el mismo documento (mismo link), sin pisar lo que cambió el alumno hoy (fecha de la carátula, títulos). Se cambiaron el programa, la hoja de proceso, el tiempo y las 10 imágenes que dependen de la pieza. Para las imágenes se subieron dos Docs temporales y se usó su `contentUri`. Los planos y el zip viejos quedaron como "(versión anterior)".
+- **Pendrive:** se reemplazaron los planos, los programas y los informes exportados del Drive.
