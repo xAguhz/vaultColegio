@@ -22,7 +22,7 @@ El croquis no es simétrico respecto del eje. Para cada diámetro se promediaron
 | T | Portaherramienta | Inserto | Vc | Uso |
 |---|---|---|---|---|
 | T0101 | DCLN R 2020K12KC04 (A22) | CNMG120408RP KU30T (A10) | 150 | Refrentado, G90 y pasada de contorno |
-| T0505 | **A4SM R 2020K0317** (A75), mango 20×20 | A4G0305M03U02GMN KU30T (A73) | 120 | Ranura a medida, valles con G94 y tronzado |
+| T0505 | **A4SM R 2020K0317** (A75), mango 20×20 | A4G0305M03U02GMN KU30T (A73) | 120 | Ranura a medida, valles con bajadas verticales y tronzado |
 | T0303 | DVJN R 2020K16KC04 (A27) | VNMG160404FP KU10T (A14) | 200 | Acabado del perfil cortando hacia −Z |
 | T0404 | **DVJN L** 2020K16KC04: la misma herramienta, invertida | VNMG160404FP | 200 | Acabado de las paredes que bajan de diámetro hacia la base, cortando hacia +Z |
 
@@ -37,8 +37,10 @@ Solo con los códigos de los TP originales: G00, G01, G02, G03, G90, G94, G96 y 
   - **Pasadas siguientes:** bajan **6 mm en diámetro** (3 mm por lado), con F0,4. El rompevirutas RP admite de 1,1 a 6,4 mm de profundidad y avances de 0,2 a 0,6.
   - **Contorno:** después la T0101 copia el perfil y deja 0,3 mm por lado. Se omiten los tramos donde su filo secundario (5°) tocaría material.
 - **T0505:**
-  - Las ranuras rectas se hacen a medida: entra una vez y corre por el fondo.
-  - En cada valle hace **G94** (ciclo de refrentado: entra en X y vuelve en Z), una entrada cada 2,5 mm hacia −Z y hacia +Z desde el punto más hondo. Saca el mismo material que el G90 que había antes.
+  - **Solo corta en X (bajadas verticales), nunca torneando en Z.** Desde el 11/12 vale para las ranuras rectas y los valles.
+  - Cada bajada usa hasta el 80 % del largo útil de la cuchilla (17 mm del A4SM ..K0317, o sea 13,6 mm de radio) y no baja más de lo necesario.
+  - Las bajadas se separan 2,9 mm como máximo (ancho 3,05 menos 0,15 de solape), repartidas parejas, y una cae en el punto más hondo del valle. Se agrega otra solo si queda un escalón de más de 2,2 mm para el acabado.
+  - Con `"ranurado": "g90"` (TP2) cada bajada es `G01 X..` y sale con `G00`. Sin ese campo, cada bajada es un `G94 X.. Z..` con la misma Z de partida, así que el ciclo no corta en Z.
 - **T0303 y T0404:** sacan los 0,3 mm finales. La T0404 también termina el tramo de cuello pegado a la pared, adonde el porta de la T0303 no entra.
 - **Control de profundidad:** el generador mide el espesor que corta cada herramienta, perpendicular a la pasada.
 

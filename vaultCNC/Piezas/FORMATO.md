@@ -33,4 +33,4 @@ Reglas del perfil:
 - El último punto es la base (`z = -largo`), normalmente sobre el diámetro de la base; el tronzado cierra hasta X0.
 
 Campos opcionales:
-- `"ranurado": "g90"` deja los ciclos G90 de la cuchilla de ranurar (T0505). Sin este campo, el generador los pasa a G94 (entradas radiales). El TP2 lo usa.
+- `"ranurado": "g90"`: en la estrategia `par`, las bajadas verticales de la cuchilla de ranurar (T0505) se escriben con `G01` (sin G94). Sin este campo, cada bajada es un `G94` con la misma Z de partida. El TP2 lo usa.

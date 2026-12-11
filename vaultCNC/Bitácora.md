@@ -369,3 +369,18 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Tiempos (WinUnisoft, ranurado G90, sin colisiones):** peón 13:22, alfil 15:04, reina 19:31. Capturas por operación nuevas para peón y alfil.
 - **Drive:** informes de peón y alfil editados en el mismo documento: hoja de proceso, programa, características, tiempo e imágenes (carátula, operaciones, trayectoria, simulación, plano). En el alfil se agregó la fila de la operación 4 (T0404), la fila "Velocidad T0404", la sección de la herramienta T0404 y el nombre de la rómbica ultrafina (T0303, T0404). La reina solo cambió el tiempo. Planos nuevos (PDF y DWG) del peón, alfil y reina, y zip nuevo; los anteriores quedaron como "(versión anterior)". Programas de los Docs verificados contra los .nc en el PDF exportado.
 - **Informes Word locales:** peón y alfil regenerados.
+
+## 2026-12-11: ranurado de la T0505 solo con bajadas verticales
+- **Pedido:** al ranurar, la T0505 solo come en vertical (en X), nunca en Z. Cada bajada usa hasta el 80 % del largo útil de la herramienta sin bajar de más, con la menor cantidad de pasadas.
+- **Generador (`generar_par`):** se sacaron los G90 de la T0505, que torneaban los valles hacia −Z y +Z. Ahora cada valle y cada ranura recta se hace con bajadas:
+  - largo útil: 17 mm (A4SM ..K0317), o sea 13,6 mm de radio por bajada; si hace falta más, se divide en varias;
+  - separación máxima de 2,9 mm (ancho 3,05 menos 0,15 de solape), repartida pareja, con una bajada en el punto más hondo;
+  - cada bajada llega a la profundidad del perfil bajo la cuchilla más el sobremetal del acabado.
+  - Con `"ranurado": "g90"` (TP2) las bajadas son `G01`; sin ese campo son `G94` con la misma Z de partida.
+- **Error encontrado:** en las paredes inclinadas las bajadas dejan escalones. En la torre la T0404 llegaba a 2,54 mm, más de lo que admite la FP (2,5). Un primer arreglo agregaba bajadas cada 0,1 mm, y se descartó. Quedó así: se agrega una bajada solo si el escalón supera 2,2 mm, a 1 mm o más de las otras. Resultado: el acabado corta como máximo 2,08 mm y el sobrante y el exceso son iguales a los de antes.
+- **TP2 regenerado** (peón, alfil, reina, torre).
+  - WinUnisoft, sin colisiones: peón 7:54 (antes 13:22), alfil 9:30 (15:04), reina 10:03 (19:31).
+  - Desaparecieron los avisos de "G00 baja X con Z<0".
+- **Pendiente:**
+  - informes Word, Docs de Drive, zip y pendrive del TP2 todavía tienen la versión con G90;
+  - TP3/TP4 (con G94) y TP7.1 (otra estrategia) no se regeneraron.
