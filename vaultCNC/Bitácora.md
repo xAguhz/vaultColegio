@@ -433,3 +433,12 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Control:** un script lee los ejes (tipo `IRAM_04_1`) del DXF y compara las coordenadas. Los 13 planos dan una sola X vertical y una sola Y horizontal.
 - **Error encontrado: ventanas en la pantalla del usuario.** El shell trae `DISPLAY=:0` y `plano_dwg.sh` usaba `${DISPLAY:-:99}`, así que el ODA File Converter se abría en la pantalla real. Ahora usa `PLANO_DISPLAY` (por defecto `:99`). Además, `plano.sh` falla sin avisar si se corre con `HOME=/home/chagus`.
 - **Entregado:** informes y Docs del peón y la reina (TP2) y del rey (TP3), planos en Drive y mails a los tres alumnos. Los otros 6 planos ya cumplían la regla y no cambiaron.
+
+## 2026-12-11: TP3, alfil y rey con la base de la reina
+- **Pedido:** las piezas del TP3 tienen que tener la misma base que la reina del mismo TP.
+- **Base de la reina:** cono que abre desde el cuello hasta Ø26, 6 mm a Ø26, ranura R2,5 y 6,5 mm a Ø26 hasta el final.
+- **Cómo se aplicó:** se dejó la parte de arriba de cada pieza hasta el cuello y se reemplazó el resto por esa base. El cono mantiene la misma pendiente que en la reina (radio que crece 0,5 mm por cada mm de largo), así que su largo depende del Ø del cuello.
+  - Alfil (cuello Ø14): largo 83 mm (antes 73 mm). Tiempo 13:20 (antes 13:41).
+  - Rey (cuello Ø13): largo 84 mm (antes 88 mm). Tiempo 11:12 (antes 12:01).
+- **Control:** el generador dio 0 errores y 0 avisos. En WinUnisoft no hubo colisiones. Los planos quedaron a escala 1:1 con los ejes alineados en las tres vistas. Se volvieron a capturar los esquemas de proceso.
+- **Entregado:** informes y Docs actualizados (tabla de operaciones, programa, imágenes, tiempo y largo), planos y proyecto de WinUnisoft en Drive y mail al alumno.
