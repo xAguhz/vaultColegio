@@ -18,7 +18,7 @@ flatpak run --command=FreeCADCmd --filesystem="$TMP" --env=DXF_LOG="$TMP/log.txt
 if ! grep -q '^ok' "$TMP/log.txt" 2>/dev/null; then cat "$TMP/log.txt"; exit 1; fi
 python3 "$AQUI/rotulo_dxf.py" "$DXF"
 rm -f "$DXF.json"
-DISPLAY="${DISPLAY:-:99}" "$ODA" "$TMP/in" "$TMP/out" "ACAD2018" "DWG" "0" "1" "*.dxf" >/dev/null 2>&1
+DISPLAY="${PLANO_DISPLAY:-:99}" "$ODA" "$TMP/in" "$TMP/out" "ACAD2018" "DWG" "0" "1" "*.dxf" >/dev/null 2>&1
 cp "$DXF" "$CARP/"
 cp "$TMP/out/$NOM plano.dwg" "$CARP/"
 echo "DWG: $CARP/$NOM plano.dwg"

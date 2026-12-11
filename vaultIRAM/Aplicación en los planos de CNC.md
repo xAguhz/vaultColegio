@@ -16,3 +16,10 @@ Desde el 2026-12-11 los planos de los TP de torno (`vaultCNC/herramientas`) cump
 - Contornos en 0,7 (grupo 0,7, para formatos grandes) con cotas en 0,25: no respetaba la relación 1:2.
 - Líneas internas del rótulo en 0,7 (la IRAM 4508 pide 0,35 o menos).
 - En el DXF el eje era un tipo propio 8 / 1,5 / 1 / 1,5 y las vistas no tenían espesor.
+
+## Vistas alineadas
+Las tres vistas comparten los ejes de simetría:
+- la vista parada y la frontal tienen el mismo eje vertical;
+- la frontal y la recostada tienen el mismo eje horizontal.
+
+Si la cadena de largos no entra debajo de la vista recostada, el generador la pone arriba de la pieza para no bajar la escala.

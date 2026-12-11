@@ -423,3 +423,13 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Planos:** regenerados con IRAM 4502. `plano_dwg.sh` necesita `HOME=/home/chagus` para encontrar el ODA File Converter; sin eso deja el DWG viejo sin avisar.
 - **Entregado:** informes Word, Docs de Drive (proceso, programa, tiempo, imágenes y largo de la pieza), zip y planos en Drive.
 - **Error encontrado:** el script que actualiza los Docs no toca la fila "Largo de la pieza"; se corrigió a mano.
+
+## 2026-12-11: ejes alineados en las tres vistas del plano
+- **Pedido:** los ejes de simetría tienen que coincidir en las tres vistas. El eje vertical de la vista parada sigue en la frontal, y el eje horizontal de la frontal sigue en la recostada.
+- **Error encontrado:** la vista 1 (parada) y la 2 (frontal) ya compartían la X, pero la 2 se bajaba si las cotas de abajo de la vista 1 no dejaban lugar, y quedaba a otra altura que la 3 (recostada). Pasaba en el peón y la reina del TP2 y en el rey del TP3 (hasta 16 mm de diferencia).
+- **Generador (`distribuir` en `plano_freecad.py`):** la vista 2 y la 3 van siempre a la misma altura.
+  - Primero prueba con la cadena de largos debajo de la vista 3.
+  - Si no entra, pone la cadena arriba de la vista 3 (lado libre de la hoja), para no achicar la escala. Así quedaron la reina del TP2 y el rey del TP3, a 1:1.
+- **Control:** un script lee los ejes (tipo `IRAM_04_1`) del DXF y compara las coordenadas. Los 13 planos dan una sola X vertical y una sola Y horizontal.
+- **Error encontrado: ventanas en la pantalla del usuario.** El shell trae `DISPLAY=:0` y `plano_dwg.sh` usaba `${DISPLAY:-:99}`, así que el ODA File Converter se abría en la pantalla real. Ahora usa `PLANO_DISPLAY` (por defecto `:99`). Además, `plano.sh` falla sin avisar si se corre con `HOME=/home/chagus`.
+- **Entregado:** informes y Docs del peón y la reina (TP2) y del rey (TP3), planos en Drive y mails a los tres alumnos. Los otros 6 planos ya cumplían la regla y no cambiaron.

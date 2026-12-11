@@ -161,16 +161,25 @@ def distribuir(L, rmax, zs_n, n_top, n_bot, s, rh=None):
         cadena = prev + 4.0
     else:
         cadena = 8 + rs * 0.5 + DIM_PASO * zs_n
-    y3 = MAX_Y - cadena
-    y2 = max(y3, fin_dim1 + 8 + rs)
     punta_x3 = 190.0
-    ok = (Ls <= 92 and
-          y2 + rs <= MAX_Y - 4 and
-          y3 - rs >= 14 and
-          punta_x3 - Ls > cx1 + rs + 8 and
-          punta_y > 14)
+    base = (Ls <= 92 and punta_x3 - Ls > cx1 + rs + 8 and punta_y > 14)
+    # Vista 2 (frontal) y vista 3 (recostada) comparten el eje horizontal, igual que la
+    # vista 1 (parada) y la 2 comparten el vertical (las tres vistas alineadas).
+    # 1) cadena de largos debajo de la vista 3: el eje queda lo mas abajo posible.
+    y3 = MAX_Y - cadena
+    arriba3 = False
+    ok = base and y3 >= fin_dim1 + 8 + rs and y3 - rs >= 14
+    if not ok:
+        # 2) cadena arriba de la vista 3 (lado libre de la hoja): el eje baja hasta donde termina
+        #    la vista 1 con sus cotas; la cadena no puede tocar las cotas de la vista 1 (texto a
+        #    la derecha de los diametros, ~22 mm desde la silueta)
+        y3 = fin_dim1 + 8 + rs
+        arriba3 = True
+        ok = (base and y3 + rs <= MAX_Y - 4 and y3 - cadena >= 14 and
+              punta_x3 - Ls > cx1 + rs + 22)
+    y2 = y3
     return ok, dict(punta_y=punta_y, cx1=cx1, y1=punta_y + Ls / 2.0, y2=y2, y3=y3,
-                    x3=punta_x3 - Ls / 2.0, punta_x3=punta_x3, Ls=Ls, rs=rs)
+                    x3=punta_x3 - Ls / 2.0, punta_x3=punta_x3, Ls=Ls, rs=rs, arriba3=arriba3)
 
 
 # ---------------------------------------------------------------- principal
@@ -480,11 +489,12 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
         cands = [(q.y, i) for i, q in enumerate(v3.getVisibleVertexes()) if abs(q.x - x3(z) * s) < 0.05]
         if not cands:
             continue
-        i_z = max(cands)[1]
+        lado = min if lay.get("arriba3") else max   # vertice del lado de la cadena
+        i_z = lado(cands)[1]
         # vertice de la punta: sobre el eje si es una bola; si la cara es plana (torre) no hay
         # vertice en el eje, se toma cualquiera en Z0 (la cota DistanceX solo mira la X)
         tips = [(q.y, i) for i, q in enumerate(v3.getVisibleVertexes()) if abs(q.x - x3(0) * s) < 0.05]
-        itip = max(tips)[1] if tips else indice_vertice(v3, x3(0), 0)
+        itip = lado(tips)[1] if tips else indice_vertice(v3, x3(0), 0)
         # radio visible hasta z: sobre el eje hay que pasar la silueta
         r_hasta = max(max(t[1], t[3]) for t in tr if t[2] >= z - 1e-9) * s
         prev = max(r_hasta + 6, prev + DIM_PASO)
@@ -501,7 +511,7 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
             if ancho >= tw + 2:
                 xm = centro
         nueva_cota(doc, page, "DistanceX", v3, ["Vertex%d" % itip, "Vertex%d" % i_z],
-                   xm, -prev, "%.2w", zz, ALTO_COTA)
+                   xm, prev if lay.get("arriba3") else -prev, "%.2w", zz, ALTO_COTA)
 
 
 def exportar(doc, page, carpeta, nombre):
