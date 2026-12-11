@@ -1943,7 +1943,10 @@ def main():
         print("ERROR en el perfil: %s" % e)
         return 2
 
-    P.l = posicionar_ciclos(un_avance(g94_ranurado(P.l)))
+    # "ranurado": "g90" en la pieza deja los G90 de la T0505 (sin pasarlos a G94)
+    if d.get("ranurado", "g94").lower() != "g90":
+        P.l = g94_ranurado(P.l)
+    P.l = posicionar_ciclos(un_avance(P.l))
     texto = "\r\n".join(P.l) + "\r\n"
     ruta_nc = os.path.join(args.salida, nombre + ".nc")
     with open(ruta_nc, "wb") as f:

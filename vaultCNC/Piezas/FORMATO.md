@@ -31,3 +31,6 @@ Reglas del perfil:
 - Un tramo es recto salvo que el punto de llegada tenga `arco`: `r` = radio y `g` = la G que usaría el programa **recorriendo de la punta hacia la base** (G03 = antihorario, G02 = horario, mirando con el radio hacia arriba y +Z a la derecha).
 - Puede haber tramos verticales (mismo `z`, distinto `x`): son escalones.
 - El último punto es la base (`z = -largo`), normalmente sobre el diámetro de la base; el tronzado cierra hasta X0.
+
+Campos opcionales:
+- `"ranurado": "g90"` deja los ciclos G90 de la cuchilla de ranurar (T0505). Sin este campo, el generador los pasa a G94 (entradas radiales). El TP2 lo usa.

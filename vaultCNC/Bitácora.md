@@ -349,3 +349,11 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - 12 informes de Drive editados en el mismo documento (mismo link): programa, hoja de proceso, tiempo, nota del avance de la T0505 e imágenes que dependen del programa o del plano. El TP3 y la reina y el rey del TP4 necesitaban una tercera columna para el programa; se agregó en la tabla. Se verificó que el programa de cada Doc es idéntico a su .nc;
   - 4 zips nuevos en Drive; los viejos quedaron como "(versión anterior)";
   - pendrive: 9 .nc, 9 planos y 9 informes (Word y PDF exportados de Drive), verificados con `cmp`.
+
+## 2026-12-10: TP2 vuelve al ranurado con G90
+- **Pedido:** el TP2 (el del peón, el alfil, la reina y la torre en par) no tiene que llevar G94. Se volvió al G90 de la T0505 en los 4 programas.
+- **Cómo:** se tomaron los .nc de antes del cambio a G94 y se les aplicó solo `posicionar_ciclos()`. Así siguen los otros cambios del profesor (`G00 Z100` y un `G00 X.. Z..` antes y después de cada ciclo). Contra la versión con G94, solo cambian los bloques de ranurado y el F que se vuelve a escribir después del G90 F.2.
+- **Generador:** nuevo campo opcional `"ranurado": "g90"` en la pieza (documentado en `Piezas/FORMATO.md`); las 4 piezas del TP2 lo tienen. Ojo: el generador actual no reproduce línea por línea los .nc commiteados (algunas salidas `G01 X.. / G00 X33` las une en un `G01 X33`), por eso los programas no se regeneraron.
+- **Trayectorias:** redibujadas con `dibujar_png` para los 4 programas.
+- **Drive:** los 3 informes del TP2 se editaron en el mismo documento: programa, CICLO G90-G01, avance 0,1 / 0,2 de la T0505 (hoja de proceso, características y nota) e imagen de la trayectoria. Se verificó que el programa de cada Doc es idéntico a su .nc. Zip nuevo de WinUnisoft; el anterior quedó como "(versión anterior)".
+- **Pendiente:** el tiempo de mecanizado de los 3 informes sigue con el valor de la versión con G94 (peón 8:16, alfil 8:59, reina 13:03). Para simular en WinUnisoft en la pantalla oculta falta instalar Xvfb en esta compu. Los informes Word locales del TP2 tampoco se regeneraron.
