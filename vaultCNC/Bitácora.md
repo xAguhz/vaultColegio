@@ -413,3 +413,13 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - se regeneraron los 13 planos (TP2, TP3, TP4 y TP7.1).
 - **Entregado:** informes Word, Docs de Drive, zips y planos en Drive, y mails a los tres alumnos.
 - **Pendiente:** la estrategia genérica del TP7.1 no tiene todavía la regla de bajadas verticales; el pendrive no está actualizado.
+
+## 2026-12-11: TP2, peón y alfil con la base de la reina
+- **Pedido:** las tres piezas del TP2 llevan la misma base que la reina.
+- **Base de la reina** (desde el cuello hacia el plato): Ø16,5 → escalón a Ø19 de 1,5 mm → cono hasta Ø26 en 4 mm → ranura en V hasta Ø23 (1,5 + 1,5 mm) → Ø26 de 2,5 mm. Largo de la base: 11 mm.
+- **Peón y alfil:** se conservó la parte de arriba hasta el cuello. El arco que bajaba hasta Ø26 se cambió por un cuarto de círculo G02 desde el cuello hasta Ø16,5 (peón R4, alfil R3,25), y desde ahí sigue la base de la reina.
+  - Largos: peón 36 → 36,5 mm; alfil 45 → 43,25 mm.
+- **Resultado en WinUnisoft, sin colisiones:** peón 13:22 → 15:09, alfil 15:04 → 16:13. Tardan más porque la base tiene más detalle que el arco anterior.
+- **Planos:** regenerados con IRAM 4502. `plano_dwg.sh` necesita `HOME=/home/chagus` para encontrar el ODA File Converter; sin eso deja el DWG viejo sin avisar.
+- **Entregado:** informes Word, Docs de Drive (proceso, programa, tiempo, imágenes y largo de la pieza), zip y planos en Drive.
+- **Error encontrado:** el script que actualiza los Docs no toca la fila "Largo de la pieza"; se corrigió a mano.
