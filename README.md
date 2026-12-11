@@ -14,6 +14,7 @@ Notas del colegio en Obsidian, publicadas como página web: **https://xaguhz.git
 | `vaultOficinaIA/` | Oficina de agentes de IA: un orquestador (Opus) que reparte trabajo a cinco agentes (Sonnet); costos, uso y errores. No se publica en la página todavía |
 | `vaultMHS/` | Model Hardware Standard (IA y hardware), investigado a partir de un video |
 | `vaultCNC/` | Torno CNC (Diseño y Procesamiento Mecánico): códigos G/M, ciclos, TP de piezas de ajedrez y generadores de plano FreeCAD y proyecto WinUnisoft |
+| `vaultIRAM/` | Norma IRAM 4502 de líneas (tipos, espesores, trazos y reglas) y cómo se aplica en los planos. No se publica en la página todavía |
 | `vaultRed/` | El método detrás de todos los vaults: notas, enlaces, herramientas, conectores y trabajo con IA |
 
 **Toda la red en una página:** https://xaguhz.github.io/vaultColegio/red/ (grafo interactivo de todos los vaults, con modo presentación).

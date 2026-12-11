@@ -384,3 +384,32 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Pendiente:**
   - informes Word, Docs de Drive, zip y pendrive del TP2 todavía tienen la versión con G90;
   - TP3/TP4 (con G94) y TP7.1 (otra estrategia) no se regeneraron.
+
+## 2026-12-11: corrección del ranurado y planos según IRAM 4502
+- **Corrección del pedido:** las bajadas verticales de la T0505 son solo para el TP3 y el TP4. El TP2 vuelve al ranurado con G90, igual a la versión ya entregada.
+  - El generador elige con el campo `ranurado`: con `g90` usa el código anterior sin cambios; sin el campo hace las bajadas con G94.
+  - Los .nc del TP2 se regeneraron y son idénticos a los de la versión entregada.
+- **TP3 y TP4 con bajadas verticales:**
+  - el refinado agrega una bajada solo si el escalón para el acabado supera 1,8 mm, a 0,4 mm o más de las otras y si reduce el escalón en 0,4 mm o más;
+  - los bordes del valle se estiran hasta donde el escalón baja de 0,8 mm, y se redondean hacia afuera;
+  - acabado máximo medido: 2,25 mm (T0303, rey TP3); queda una franja de 0,25 mm de ancho a 2,65 mm en la cara del collar del rey, aceptada.
+- **Error encontrado: G94 con F0,12 muy lento en WinUnisoft.** Con F0,12 los tiempos se duplicaban (27 a 41 min). Con pruebas aisladas, 5 G94 tardaban 1:39 y 5 G01 0:14. Con F0,1 (también la regla de un avance por herramienta) los tiempos quedaron así, sin colisiones:
+
+  | Pieza | Antes (G90) | Ahora |
+  |---|---|---|
+  | TP3 alfil | 17:27 | 13:41 |
+  | TP3 reina | 17:41 | 10:34 |
+  | TP3 rey | 19:28 | 12:01 |
+  | TP4 alfil | 18:30 | 13:48 |
+  | TP4 reina | 17:00 | 13:29 |
+  | TP4 rey | 14:24 | 11:14 |
+
+- **Error encontrado en `fusionar`:** dos mitades de un semicírculo se unían en un solo arco con cuerda 2R, que no cierra. Ahora no se unen si la cuerda llega a 2R.
+- **Planos según IRAM 4502** (referencia en `vaultIRAM`):
+  - FreeCAD 26 usaba el estándar de líneas ASME y el eje salía 6/3/3/3. Se pasó al estándar ISO 128-20: eje 04.1 de raya larga y punto (6 / 0,75 / punto / 0,75 mm);
+  - grupo de líneas 0,5: contornos 0,5, cotas y ejes 0,25 (antes contornos 0,7);
+  - rótulo: recuadro y contorno 0,7, líneas internas 0,35;
+  - DXF/DWG: tipo de línea `IRAM_04_1` en los ejes y espesores con el código 370;
+  - se regeneraron los 13 planos (TP2, TP3, TP4 y TP7.1).
+- **Entregado:** informes Word, Docs de Drive, zips y planos en Drive, y mails a los tres alumnos.
+- **Pendiente:** la estrategia genérica del TP7.1 no tiene todavía la regla de bajadas verticales; el pendrive no está actualizado.

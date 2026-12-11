@@ -37,10 +37,10 @@ Solo con los códigos de los TP originales: G00, G01, G02, G03, G90, G94, G96 y 
   - **Pasadas siguientes:** bajan **6 mm en diámetro** (3 mm por lado), con F0,4. El rompevirutas RP admite de 1,1 a 6,4 mm de profundidad y avances de 0,2 a 0,6.
   - **Contorno:** después la T0101 copia el perfil y deja 0,3 mm por lado. Se omiten los tramos donde su filo secundario (5°) tocaría material.
 - **T0505:**
-  - **Solo corta en X (bajadas verticales), nunca torneando en Z.** Desde el 11/12 vale para las ranuras rectas y los valles.
+  - **Con el campo `"ranurado": "g90"` (TP2):** ranuras y valles con ciclos G90, como en la versión entregada.
+  - **Sin ese campo (TP3 y TP4): solo corta en X (bajadas verticales), nunca torneando en Z.** Cada bajada es un `G94 X.. Z..` con la misma Z de partida, con F0,1.
   - Cada bajada usa hasta el 80 % del largo útil de la cuchilla (17 mm del A4SM ..K0317, o sea 13,6 mm de radio) y no baja más de lo necesario.
-  - Las bajadas se separan 2,9 mm como máximo (ancho 3,05 menos 0,15 de solape), repartidas parejas, y una cae en el punto más hondo del valle. Se agrega otra solo si queda un escalón de más de 2,2 mm para el acabado.
-  - Con `"ranurado": "g90"` (TP2) cada bajada es `G01 X..` y sale con `G00`. Sin ese campo, cada bajada es un `G94 X.. Z..` con la misma Z de partida, así que el ciclo no corta en Z.
+  - Las bajadas se separan 2,9 mm como máximo (ancho 3,05 menos 0,15 de solape), repartidas parejas, y una cae en el punto más hondo del valle. Se agregan bajadas solo donde quedaría un escalón de más de 1,8 mm para el acabado.
 - **T0303 y T0404:** sacan los 0,3 mm finales. La T0404 también termina el tramo de cuello pegado a la pared, adonde el porta de la T0303 no entra.
 - **Control de profundidad:** el generador mide el espesor que corta cada herramienta, perpendicular a la pasada.
 

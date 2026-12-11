@@ -174,7 +174,19 @@ def distribuir(L, rmax, zs_n, n_top, n_bot, s, rh=None):
 
 
 # ---------------------------------------------------------------- principal
+def lineas_iram():
+    """IRAM 4502-20/24 (= ISO 128-20/24): tipos de linea del estandar ISO de TechDraw.
+    Sin esto FreeCAD 26 usa ASME y el eje sale 6/3/3/3 (raya, trazo corto) en vez de 04.1
+    (raya larga 24d, hueco 3d, punto, hueco 3d). Indice de la lista ordenada de LineGroup:
+    0 ANSI, 1 ASME, 2 ISO."""
+    try:
+        FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/TechDraw/Standards").SetInt("LineStandard", 2)
+    except Exception:
+        pass
+
+
 def main(ruta_json, carpeta):
+    lineas_iram()
     with open(ruta_json, encoding="utf-8") as f:
         P = json.load(f)
     rot = dict(P.get("rotulo", {}))
@@ -261,7 +273,7 @@ def main(ruta_json, carpeta):
     for v in (v1, v2, v3):
         try:
             vp = v.ViewObject
-            vp.LineWidth = 0.7
+            vp.LineWidth = 0.5      # IRAM 4502-24, grupo 0,5: 01.2 continua gruesa (contornos visibles)
             vp.FaceColor = (1.0, 1.0, 1.0, 1.0)
         except Exception:
             pass
@@ -345,7 +357,8 @@ def nueva_cota(doc, page, tipo, vista, refs, x, y, formato, valor=None, fuente=3
 def linea_eje(vista, p1, p2):
     tag = vista.makeCosmeticLine(V(p1[0], p1[1], 0), V(p2[0], p2[1], 0))
     ce = vista.getCosmeticEdge(tag)
-    # 'style' sirve en FreeCAD 1.0; desde 26.x manda 'lineNumber' (4 = trazo y punto en la lista de líneas de FreeCAD)
+    # IRAM 4502-24: eje = 04.1, raya larga y punto, fina (0,25 en el grupo 0,5). 'style' sirve en FreeCAD 1.0;
+    # desde 26.x manda 'lineNumber' (4 = LongDashedDotted del estandar ISO, ver lineas_iram())
     ce.Format = {'style': 4, 'weight': 0.25, 'color': (0.0, 0.0, 0.0, 1.0), 'visible': True, 'lineNumber': 4}
     return ce
 

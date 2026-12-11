@@ -93,6 +93,13 @@ def entidades(lineas, letras, handle0):
     return out, h
 
 
+# IRAM 4502-24, grupo de lineas 0,5 (mm): gruesa 0,5 y fina 0,25 (codigo 370 en centesimas de mm)
+GRUESA, FINA = 50, 25
+# 04.1 raya larga y punto con d = 0,25: raya 24d, hueco 3d, punto, hueco 3d (ISO 128-20, tabla 3)
+TIPO_EJE = "IRAM_04_1"
+PATRON_EJE = (6.0, -0.75, 0.0, -0.75)
+
+
 def ejes_trazo_punto(L, handle):
     """FreeCAD exporta los ejes (líneas cosméticas) como LINE continuas. Se define el tipo de
     línea CENTER (trazo y punto, en mm de hoja) y se les pone a los ejes: en la vista 1 el
@@ -102,10 +109,10 @@ def ejes_trazo_punto(L, handle):
                and L[k - 1].strip() == "TABLE")
     fin = next(k for k in range(tab, len(L)) if L[k].strip() == "ENDTAB") - 1
     reg = ["  0", "LTYPE", "  5", "%X" % handle, "330", L[tab + 3].strip(), "100", "AcDbSymbolTableRecord",
-           "100", "AcDbLinetypeTableRecord", "  2", "CENTER", " 70", "0", "  3", "Eje ____ . ____ . ____",
-           " 72", "65", " 73", "4", " 40", "12.0"]
-    for v in (8.0, -1.5, 1.0, -1.5):
-        reg += [" 49", "%.1f" % v, " 74", "0"]
+           "100", "AcDbLinetypeTableRecord", "  2", TIPO_EJE, " 70", "0", "  3", "IRAM 4502 04.1 raya larga y punto",
+           " 72", "65", " 73", "4", " 40", "%.3f" % sum(abs(v) for v in PATRON_EJE)]
+    for v in PATRON_EJE:
+        reg += [" 49", "%.3f" % v, " 74", "0"]
     L[fin:fin] = reg
     i = next(k for k in range(len(L)) if L[k].strip() == "ENTITIES" and L[k - 1].strip() == "2")
     lineas = []          # (capa, horizontal?, largo, indice de la linea de capa)
@@ -132,9 +139,40 @@ def ejes_trazo_punto(L, handle):
         c = [t for t in lineas if t[0] == capa and t[1] == horiz]
         if c:
             elegidas.append(max(c, key=lambda t: t[2])[3])
-    for idx in sorted(elegidas, reverse=True):
-        L[idx + 1:idx + 1] = ["  6", "CENTER"]
+    # espesores IRAM 4502-24 (grupo 0,5): ejes 04.1 finos, contornos visibles 01.2 gruesos, cotas finas
+    ejes = set(elegidas)
+    for idx in sorted(set(t[3] for t in lineas) | ejes | set(otras_vista(L, i)) | set(cotas(L, i)), reverse=True):
+        capa = L[idx].strip()
+        ancho = FINA if (idx in ejes or capa.startswith("Cota")) else GRUESA
+        nuevo = ["370", str(ancho)] + (["  6", TIPO_EJE] if idx in ejes else [])
+        L[idx + 1:idx + 1] = nuevo
     return handle + 1
+
+
+def _entidades(L, i, cond):
+    """Indices de la linea con el nombre de capa (codigo 8) de las entidades que cumplen cond(tipo, capa)."""
+    out, k = [], i
+    while k < len(L) - 1:
+        if L[k].strip() == "0" and L[k + 1].strip() not in ("SECTION", "ENDSEC", "EOF"):
+            t, j, icapa = L[k + 1].strip(), k + 2, None
+            while j < len(L) - 1 and L[j].strip() != "0":
+                if L[j].strip() == "8" and icapa is None:
+                    icapa = j + 1
+                j += 2
+            if icapa and cond(t, L[icapa].strip()):
+                out.append(icapa)
+            k = j
+        else:
+            k += 1
+    return out
+
+
+def otras_vista(L, i):
+    return _entidades(L, i, lambda t, c: c.startswith("Vista") and t in ("ARC", "CIRCLE", "SPLINE", "LINE", "ELLIPSE", "LWPOLYLINE"))
+
+
+def cotas(L, i):
+    return _entidades(L, i, lambda t, c: c.startswith("Cota") and t == "DIMENSION")
 
 
 def main(ruta):

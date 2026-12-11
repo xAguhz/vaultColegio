@@ -36,7 +36,9 @@ PASO_T5 = 2.5        # paso de T0505 al limpiar la base (menor que el ancho: sol
 PROF_T5 = 17.0       # largo util (profundidad maxima) de la T0505: A4SM ..K0317 (A75)
 BAJADA_MAX_T5 = 0.8 * PROF_T5   # cada bajada usa hasta el 80 % del largo util (radial)
 PASO_BAJADA = 2.9    # separacion entre bajadas: ancho 3,05 menos 0,15 de solape
-RESTO_MAX_T5 = 2.2   # escalon radial que puede quedar para el acabado (FP: pasada previa + final)
+BORDE_VALLE_T5 = 0.8 # el valle de bajadas se estira hasta donde el escalon baja de esto
+SEP_MIN_T5 = 0.4    # separacion minima entre bajadas extra (paredes empinadas)
+RESTO_MAX_T5 = 1.8   # escalon radial que puede quedar para el acabado (FP: pasada previa + final)
 # angulo libre del porta respecto de Z. T0303: el prj dice 30 pero los originales bajan 45 grados
 # con ella. T0909 es neutro (DVVNN, acercamiento 72.5): mismo angulo a los dos lados.
 ANG_PORTA = {3: 46.0, 9: 72.5}
@@ -1099,125 +1101,240 @@ def generar_par(d, avisos):
     P.fin_herramienta()
 
     # ------------------------------------------------ T0505: ranuras a medida y valles
-    # Consigna: la T0505 solo corta en X (bajadas verticales), nunca torneando en Z.
-    # Cada bajada usa hasta el 80 % del largo util de la cuchilla (PROF_T5) y no baja mas
-    # de lo necesario; las bajadas se separan lo maximo posible (PASO_BAJADA) para hacer
-    # la menor cantidad de pasadas.
-    sem_r = oc / 2
-    w = ANCHO_T5
-    usar_g94 = d.get("ranurado", "g94").lower() != "g90"
-    P.herramienta(5, 120, w)
-
-    def bajada(z0, xd, xs):
-        """Una bajada vertical en Z = z0 hasta el diametro xd, saliendo a xs."""
-        P.g00(z=z0)
-        hondo = xs
-        while hondo > xd + 1e-9:
-            hondo = max(xd, round(hondo - 2 * BAJADA_MAX_T5, 1))
-            if usar_g94:
-                P.ciclo("G94", "X%s Z%s" % (fmt(hondo), fmt(z0)), PAR["f5p"])
-                P.camino.append(("F", 5, [(z0, xs / 2), (z0, hondo / 2)]))
-                P.m.corte_ancho(z0, z0 + w, hondo / 2)
-                P.linea("G00 X%s Z%s" % (fmt(xs), fmt(z0)))   # cierra el ciclo (posicionar_ciclos)
-                P.x, P.z = xs, z0
-            else:
-                P.g01(hondo, feed=PAR["f5p"])
-                P.m.corte_ancho(z0, z0 + w, hondo / 2)
-                P.linea("G00 X%s" % fmt(xs))
-                P.camino.append(("R", 5, [(z0, hondo / 2), (z0, xs / 2)]))
-                P.x = xs
-
-    def repartir(lo, hi):
-        """Posiciones de bajada (lado -Z de la cuchilla) que cubren [lo, hi + w] con pocas pasadas."""
-        if hi < lo + 1e-9:
-            return [round(hi, 1)]
-        n = int(math.ceil((hi - lo) / PASO_BAJADA - 1e-9)) + 1
-        paso = (hi - lo) / (n - 1)
-        return [round(hi - k * paso, 1) for k in range(n)]
-
-    def prof(z0):          # radio minimo al que puede bajar la cuchilla en [z0, z0 + w]
-        return max(pmax[i] for i in mapa.celdas(z0, z0 + w)) + sem_r
-
-    tramos = []            # (zona [lo, hi + w], [(z0, xd)])
-    for g in ranuras:
-        hi = math.floor((g["za"] - w) * 10 + 1e-6) / 10
-        if hi < g["zb"] - 1e-9:
-            hi = round(g["za"] - w, 3)
-        tramos.append((g["zb"], g["za"], [(z0, g["x"]) for z0 in repartir(g["zb"], hi)]))
-    # valles: material que el acabado no puede sacar en una pasada (FP <= 2,5 mm)
-    valles, en = [], None
-    for i, z in enumerate(mapa.z):
-        if z > 0 or z < -largo:
-            continue
-        if mapa.R[i] - (pmax[i] + sem_r) > UMBRAL_VALLE:
-            if en is None:
-                en = [z, z]
-            en[1] = z
-        elif en is not None:
+    # "ranurado": "g90" (TP2): ranura a medida y valles con G90, como se entrego.
+    # Si no: solo bajadas verticales (G94 de una sola Z), consigna del 11/12.
+    if d.get("ranurado", "g94").lower() == "g90":
+        sem_r = oc / 2
+        P.herramienta(5, 120, ANCHO_T5)
+        for g in ranuras:
+            z1 = math.floor((g["za"] - ANCHO_T5) * 10 + 1e-6) / 10    # redondo, sin pasar el borde
+            if z1 < g["zb"] - 1e-9:
+                z1 = round(g["za"] - ANCHO_T5, 3)
+            xs = round(min(2 * mapa.maximo(g["zb"], g["za"]) + 1.0, xseg), 1)
+            P.g00(xseg, z1)
+            if xs < xseg - 0.01:
+                P.g00(xs)
+            P.g01(g["x"], feed=PAR["f5p"])
+            if g["zb"] < z1 - 1e-9:
+                P.g01(z=g["zb"], feed=PAR["f5"])
+            P.g01(xs, feed=PAR["f5"])
+            mapa.corte_ancho(g["zb"], g["za"], g["x"] / 2)
+            P.g00(xseg)
+        # valles: material que el acabado no puede sacar en una pasada (FP <= 2,5 mm)
+        valles, en = [], None
+        for i, z in enumerate(mapa.z):
+            if z > 0 or z < -largo:
+                continue
+            if mapa.R[i] - (pmax[i] + sem_r) > UMBRAL_VALLE:
+                if en is None:
+                    en = [z, z]
+                en[1] = z
+            elif en is not None:
+                valles.append(en)
+                en = None
+        if en is not None:
             valles.append(en)
-            en = None
-    if en is not None:
-        valles.append(en)
-    valles = [v for v in valles if v[0] - v[1] > 0.4]
-    for za, zb in valles:
-        lo, hi = max(zb, -largo), za - w
-        lo = math.ceil(lo * 10 - 1e-6) / 10
-        hi = math.floor(hi * 10 + 1e-6) / 10
-        cand = [round(lo + k * 0.1, 1) for k in range(int(max(0.0, hi - lo) / 0.1 + 1e-6) + 1)] or [round(za - w, 1)]
-        zh = min(cand, key=lambda z: (prof(z), -z))       # bajada al punto mas hondo
-        pos = repartir(lo, hi) if hi > lo + 1e-9 else [zh]
-        if min(prof(z) for z in pos) > prof(zh) + 0.05:
-            # ninguna bajada llega al fondo: la mas cercana se corre al punto mas hondo,
-            # si las separaciones siguen sin pasar PASO_BAJADA; si no, se reparte a cada lado
-            k = min(range(len(pos)), key=lambda j: abs(pos[j] - zh))
-            prueba = sorted(set(pos[:k] + [zh] + pos[k + 1:]), reverse=True)
-            if all(a - b <= PASO_BAJADA + 1e-9 for a, b in zip(prueba, prueba[1:])):
-                pos = prueba
-            else:
-                pos = {zh}
-                if hi > zh + 1e-9:
-                    pos.update(repartir(zh, hi))
-                if lo < zh - 1e-9:
-                    pos.update(repartir(lo, zh))
-        # si entre bajadas queda un escalon que el acabado no puede sacar (> RESTO_MAX_T5),
-        # se agrega la bajada que mas lo reduce (pocas: solo donde hace falta)
-        pos = set(pos)
-        celdas_v = list(mapa.celdas(zb, za))
-        xdz = lambda z0: math.ceil(2 * prof(z0) * 10 - 1e-6) / 10
-        for _ in range(6):
-            R = {i: mapa.R[i] for i in celdas_v}
-            for z0 in pos:
-                for i in mapa.celdas(z0, z0 + w):
-                    if i in R:
-                        R[i] = min(R[i], xdz(z0) / 2)
-            peor = max(celdas_v, key=lambda i: R[i] - pmax[i] - sem_r)
-            if R[peor] - pmax[peor] - sem_r <= RESTO_MAX_T5:
-                break
-            zc = mapa.z[peor]
-            opc = [z for z in cand if z <= zc + 1e-9 <= z + w + 2e-9
-                   and min(abs(z - q) for q in pos) >= 1.0 - 1e-9]
-            if not opc:
-                break
-            mejor = min(opc, key=lambda z: (xdz(z), -z))
-            if xdz(mejor) / 2 >= R[peor] - 0.8:
-                break
-            pos.add(mejor)
-        pos = sorted(pos, reverse=True)
-        tramos.append((min(zb, min(pos)), max(za, max(pos) + w),
-                       [(z0, math.ceil(2 * prof(z0) * 10 - 1e-6) / 10) for z0 in pos]))
-    for zlo, zhi, bajadas in tramos:
-        xtop = 2 * mapa.maximo(zlo, zhi)
-        xs = round(min(xtop + 1.0, xseg), 1)
-        bajadas = [(z0, xd) for z0, xd in bajadas if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05]
-        if not bajadas:
-            continue
-        P.g00(xseg, bajadas[0][0])
-        if xs < xseg - 0.01:
-            P.g00(xs)
-        for z0, xd in bajadas:
-            if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05:
-                bajada(z0, xd, xs)
-        P.g00(xseg)
+        valles = [v for v in valles if v[0] - v[1] > 0.4]
+        w = ANCHO_T5
+        mg = DZ          # la cuchilla frena casi contra la pared (sin franja alta para el acabado)
+
+        def prof(z0):          # radio minimo al que puede bajar la cuchilla en [z0, z0 + w]
+            return max(pmax[i] for i in mapa.celdas(z0, z0 + w)) + sem_r
+
+        for za, zb in valles:
+            # entrada en el punto mas hondo del valle (la cuchilla ocupa [z0, z0 + w])
+            lo, hi = max(zb, -largo), za - w
+            lo = math.ceil(lo * 10 - 1e-6) / 10          # entradas en Z redondos (cada 0,1 mm)
+            cand = [round(lo + k * 0.1, 1) for k in range(int(max(0.0, hi - lo) / 0.1 + 1e-6) + 1)] or [round(za - w, 3)]
+            z0 = min(cand, key=lambda z: (prof(z), -z))
+            xd0 = math.ceil(2 * prof(z0) * 10 - 1e-6) / 10
+            xtop = 2 * mapa.maximo(min(zb, z0), max(za, z0 + w))
+            xs = round(min(xtop + 1.0, xseg), 3)
+            P.g00(xseg, z0)
+            if xs < xseg - 0.01:
+                P.g00(xs)
+            P.g01(xd0, feed=PAR["f5p"])
+            mapa.corte_ancho(z0, z0 + w, xd0 / 2)
+            P.g01(xs, feed=PAR["f5"])
+            P.x, P.z = xs, z0
+            for sentido in (-1, 1):          # G90 hacia -Z y despues hacia +Z (el A4 tornea en los dos)
+                D = round(xtop - PAR["paso5"], 1)
+                primero, zant = True, None
+                while True:
+                    D = max(D, xd0)
+                    if sentido < 0:          # avanza hacia -Z hasta que la pieza sube
+                        zend = zb
+                        for k, z in enumerate(mapa.z):
+                            if z >= z0 or z < -largo:
+                                continue
+                            if pmax[k] + sem_r > D / 2 + 1e-9:
+                                zend = z + mg
+                                break
+                        zend = math.ceil(max(zend, -largo) * 10 - 1e-6) / 10
+                        ok = zend < z0 - 0.3
+                        za_c, zb_c = zend, z0 + w
+                    else:                    # avanza hacia +Z: el lado derecho de la cuchilla frena antes
+                        zr = za
+                        for k in range(len(mapa.z) - 1, -1, -1):
+                            z = mapa.z[k]
+                            if z <= z0 + w or z > 0:
+                                continue
+                            if pmax[k] + sem_r > D / 2 + 1e-9:
+                                zr = z - mg
+                                break
+                        zend = math.floor((min(zr, 0.0) - w) * 10 + 1e-6) / 10
+                        ok = zend > z0 + 0.3
+                        za_c, zb_c = z0, zend + w
+                    if ok and mapa.maximo(min(za_c, zb_c), max(za_c, zb_c)) > D / 2 + 0.05:
+                        mapa.corte_ancho(za_c, zb_c, D / 2)
+                        if primero:
+                            txt = None
+                            P.ciclo("G90", "X%s Z%s" % (fmt(D), fmt(zend)), PAR["f5"])
+                        elif zant is not None and abs(zend - zant) < 1e-9:
+                            txt = "X%s" % fmt(D)
+                        else:
+                            txt = "X%s Z%s" % (fmt(D), fmt(zend))
+                        if txt:
+                            P.linea(txt)
+                        P.camino.append(("F", 5, [(z0, xs / 2), (z0, D / 2), (zend, D / 2), (zend, xs / 2)]))
+                        primero, zant = False, zend
+                        P.f = PAR["f5"]
+                    if D <= xd0 + 1e-9:
+                        break
+                    D = round(D - PAR["paso5"], 1)
+            P.g00(xseg)
+    else:
+        # Consigna: la T0505 solo corta en X (bajadas verticales), nunca torneando en Z.
+        # Cada bajada usa hasta el 80 % del largo util de la cuchilla (PROF_T5) y no baja mas
+        # de lo necesario; las bajadas se separan lo maximo posible (PASO_BAJADA) para hacer
+        # la menor cantidad de pasadas.
+        sem_r = oc / 2
+        w = ANCHO_T5
+        usar_g94 = d.get("ranurado", "g94").lower() != "g90"
+        P.herramienta(5, 120, w)
+
+        def bajada(z0, xd, xs):
+            """Una bajada vertical en Z = z0 hasta el diametro xd, saliendo a xs."""
+            P.g00(z=z0)
+            hondo = xs
+            while hondo > xd + 1e-9:
+                hondo = max(xd, round(hondo - 2 * BAJADA_MAX_T5, 1))
+                if usar_g94:
+                    P.ciclo("G94", "X%s Z%s" % (fmt(hondo), fmt(z0)), ".1")   # un solo avance en la T0505 (A70)
+                    P.camino.append(("F", 5, [(z0, xs / 2), (z0, hondo / 2)]))
+                    P.m.corte_ancho(z0, z0 + w, hondo / 2)
+                    P.linea("G00 X%s Z%s" % (fmt(xs), fmt(z0)))   # cierra el ciclo (posicionar_ciclos)
+                    P.x, P.z = xs, z0
+                else:
+                    P.g01(hondo, feed=PAR["f5p"])
+                    P.m.corte_ancho(z0, z0 + w, hondo / 2)
+                    P.linea("G00 X%s" % fmt(xs))
+                    P.camino.append(("R", 5, [(z0, hondo / 2), (z0, xs / 2)]))
+                    P.x = xs
+
+        def repartir(lo, hi):
+            """Posiciones de bajada (lado -Z de la cuchilla) que cubren [lo, hi + w] con pocas pasadas."""
+            if hi < lo + 1e-9:
+                return [round(hi, 1)]
+            n = int(math.ceil((hi - lo) / PASO_BAJADA - 1e-9)) + 1
+            paso = (hi - lo) / (n - 1)
+            return [round(hi - k * paso, 1) for k in range(n)]
+
+        def prof(z0):          # radio minimo al que puede bajar la cuchilla en [z0, z0 + w]
+            return max(pmax[i] for i in mapa.celdas(z0, z0 + w)) + sem_r
+
+        tramos = []            # (zona [lo, hi + w], [(z0, xd)])
+        for g in ranuras:
+            hi = math.floor((g["za"] - w) * 10 + 1e-6) / 10
+            if hi < g["zb"] - 1e-9:
+                hi = round(g["za"] - w, 3)
+            tramos.append((g["zb"], g["za"], [(z0, g["x"]) for z0 in repartir(g["zb"], hi)]))
+        # valles: material que el acabado no puede sacar en una pasada (FP <= 2,5 mm)
+        valles, en = [], None
+        for i, z in enumerate(mapa.z):
+            if z > 0 or z < -largo:
+                continue
+            if mapa.R[i] - (pmax[i] + sem_r) > UMBRAL_VALLE:
+                if en is None:
+                    en = [z, z]
+                en[1] = z
+            elif en is not None:
+                valles.append(en)
+                en = None
+        if en is not None:
+            valles.append(en)
+        valles = [v for v in valles if v[0] - v[1] > 0.4]
+
+        def exc(z):
+            i = mapa.i(z)
+            return mapa.R[i] - (pmax[i] + sem_r)
+        for v in valles:       # los bordes se estiran mientras quede un escalon apreciable
+            while v[0] + DZ <= 0 and exc(v[0] + DZ) > BORDE_VALLE_T5:
+                v[0] = round(v[0] + DZ, 3)
+            while v[1] - DZ >= -largo and exc(v[1] - DZ) > BORDE_VALLE_T5:
+                v[1] = round(v[1] - DZ, 3)
+        for za, zb in valles:
+            lo, hi = max(zb, -largo), za - w
+            # redondeo hacia afuera: las bajadas de los extremos cubren todo el valle
+            # (prof() mira todo el ancho de la cuchilla, asi que no se pasa del perfil)
+            lo = max(math.floor(lo * 10 + 1e-6) / 10, math.ceil(-largo * 10 - 1e-6) / 10)
+            hi = math.ceil(hi * 10 - 1e-6) / 10
+            cand = [round(lo + k * 0.1, 1) for k in range(int(max(0.0, hi - lo) / 0.1 + 1e-6) + 1)] or [round(za - w, 1)]
+            zh = min(cand, key=lambda z: (prof(z), -z))       # bajada al punto mas hondo
+            pos = repartir(lo, hi) if hi > lo + 1e-9 else [zh]
+            if min(prof(z) for z in pos) > prof(zh) + 0.05:
+                # ninguna bajada llega al fondo: la mas cercana se corre al punto mas hondo,
+                # si las separaciones siguen sin pasar PASO_BAJADA; si no, se reparte a cada lado
+                k = min(range(len(pos)), key=lambda j: abs(pos[j] - zh))
+                prueba = sorted(set(pos[:k] + [zh] + pos[k + 1:]), reverse=True)
+                if all(a - b <= PASO_BAJADA + 1e-9 for a, b in zip(prueba, prueba[1:])):
+                    pos = prueba
+                else:
+                    pos = {zh}
+                    if hi > zh + 1e-9:
+                        pos.update(repartir(zh, hi))
+                    if lo < zh - 1e-9:
+                        pos.update(repartir(lo, zh))
+            # si entre bajadas queda un escalon que el acabado no puede sacar (> RESTO_MAX_T5),
+            # se agrega la bajada que mas lo reduce (pocas: solo donde hace falta)
+            pos = set(pos)
+            celdas_v = list(mapa.celdas(zb, za))
+            xdz = lambda z0: math.ceil(2 * prof(z0) * 10 - 1e-6) / 10
+            sin_arreglo = set()
+            for _ in range(40):
+                R = {i: mapa.R[i] for i in celdas_v}
+                for z0 in pos:
+                    for i in mapa.celdas(z0, z0 + w):
+                        if i in R:
+                            R[i] = min(R[i], xdz(z0) / 2)
+                malos = [i for i in celdas_v if i not in sin_arreglo and R[i] - pmax[i] - sem_r > RESTO_MAX_T5]
+                if not malos:
+                    break
+                peor = max(malos, key=lambda i: R[i] - pmax[i] - sem_r)
+                zc = mapa.z[peor]
+                opc = [z for z in cand if z <= zc + 1e-9 <= z + w + 2e-9
+                       and min(abs(z - q) for q in pos) >= SEP_MIN_T5 - 1e-9]
+                mejor = min(opc, key=lambda z: (xdz(z), -z)) if opc else None
+                if mejor is None or xdz(mejor) / 2 > R[peor] - 0.4:
+                    sin_arreglo.add(peor)
+                    continue
+                pos.add(mejor)
+            pos = sorted(pos, reverse=True)
+            tramos.append((min(zb, min(pos)), max(za, max(pos) + w),
+                           [(z0, math.ceil(2 * prof(z0) * 10 - 1e-6) / 10) for z0 in pos]))
+        for zlo, zhi, bajadas in tramos:
+            xtop = 2 * mapa.maximo(zlo, zhi)
+            xs = round(min(xtop + 1.0, xseg), 1)
+            bajadas = [(z0, xd) for z0, xd in bajadas if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05]
+            if not bajadas:
+                continue
+            P.g00(xseg, bajadas[0][0])
+            if xs < xseg - 0.01:
+                P.g00(xs)
+            for z0, xd in bajadas:
+                if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05:
+                    bajada(z0, xd, xs)
+            P.g00(xseg)
     P.fin_herramienta()
 
     # ------------------------------------------------ grupos de acabado
@@ -1238,7 +1355,9 @@ def generar_par(d, avisos):
         for q in orden:
             a = fus[-1] if fus else None
             if (a is not None and a.R and q.R and a.g == q.g and abs(a.R - q.R) < 1e-6
-                    and abs(a.zc - q.zc) < 0.01 and abs(a.rc - q.rc) < 0.01):
+                    and abs(a.zc - q.zc) < 0.01 and abs(a.rc - q.rc) < 0.01
+                    and math.hypot((q.p1[0] - a.p0[0]) / 2, q.p1[1] - a.p0[1]) < 2 * a.R - 1e-3):
+                # (un semicirculo no se une en un solo arco: la cuerda es 2R y no cierra)
                 fus[-1] = Prim(a.p0, q.p1, a.R, a.g)
             else:
                 fus.append(q)
@@ -1623,7 +1742,9 @@ def generar(d, avisos):
         for q in orden:
             a = fus[-1] if fus else None
             if (a is not None and a.R and q.R and a.g == q.g and abs(a.R - q.R) < 1e-6
-                    and abs(a.zc - q.zc) < 0.01 and abs(a.rc - q.rc) < 0.01):
+                    and abs(a.zc - q.zc) < 0.01 and abs(a.rc - q.rc) < 0.01
+                    and math.hypot((q.p1[0] - a.p0[0]) / 2, q.p1[1] - a.p0[1]) < 2 * a.R - 1e-3):
+                # (un semicirculo no se une en un solo arco: la cuerda es 2R y no cierra)
                 fus[-1] = Prim(a.p0, q.p1, a.R, a.g)
             else:
                 fus.append(q)
