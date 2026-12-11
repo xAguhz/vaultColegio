@@ -345,7 +345,8 @@ def nueva_cota(doc, page, tipo, vista, refs, x, y, formato, valor=None, fuente=3
 def linea_eje(vista, p1, p2):
     tag = vista.makeCosmeticLine(V(p1[0], p1[1], 0), V(p2[0], p2[1], 0))
     ce = vista.getCosmeticEdge(tag)
-    ce.Format = {'style': 4, 'weight': 0.25, 'color': (0.0, 0.0, 0.0, 1.0), 'visible': True}
+    # 'style' sirve en FreeCAD 1.0; desde 26.x manda 'lineNumber' (4 = trazo y punto en la lista de líneas de FreeCAD)
+    ce.Format = {'style': 4, 'weight': 0.25, 'color': (0.0, 0.0, 0.0, 1.0), 'visible': True, 'lineNumber': 4}
     return ce
 
 
