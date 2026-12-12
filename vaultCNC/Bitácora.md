@@ -442,3 +442,27 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - Rey (cuello Ø13): largo 84 mm (antes 88 mm). Tiempo 11:12 (antes 12:01).
 - **Control:** el generador dio 0 errores y 0 avisos. En WinUnisoft no hubo colisiones. Los planos quedaron a escala 1:1 con los ejes alineados en las tres vistas. Se volvieron a capturar los esquemas de proceso.
 - **Entregado:** informes y Docs actualizados (tabla de operaciones, programa, imágenes, tiempo y largo), planos y proyecto de WinUnisoft en Drive y mail al alumno.
+
+## 2026-12-11: menos bajadas de la T0505 (TP3 y TP4)
+- **Pedido:** aprovechar mejor las herramientas para hacer menos movimientos, sobre todo las bajadas de la T0505 (cúpula y anillo del alfil, base, ranura R2,5).
+- **Error encontrado en el contorno de la T0101:** el cálculo se repetía con todos los obstáculos juntos, y en cada vuelta recortaba un poco más el comienzo de los tramos hasta descartarlos enteros. Por eso la T0101 nunca cortaba la cúpula del alfil y la dejaba para la T0505. Ahora cada tramo busca el primer punto desde el que puede seguir hasta el final, también justo después de cada escalón del G90.
+- **Bajadas de la T0505 (modo G94):** antes se repartían a lo largo de cada valle y después se agregaban bajadas de a una cada 0,4 mm donde quedaba un escalón. Ahora:
+  - cada bajada posible (cada 0,1 mm) arregla las celdas de su ancho que deja con 1,7 mm o menos para el acabado;
+  - se elige la menor cantidad de bajadas con programación dinámica, y a igual cantidad, las más parejas;
+  - después se separan lo más posible sin perder lo que arreglan, y se cierran las rendijas de menos de 0,3 mm.
+  - Ejemplo: la ranura R2,5 de la base pasó de 4 bajadas a 2.
+- **Error de criterio que se corrigió:** se probó dejar hasta 4 mm en las paredes inclinadas para que la T0303/T0404 lo sacara con una pasada previa. Había menos bajadas, pero en WinUnisoft tardaba más: cada pasada de la T0303 sobre el perfil cuesta cerca de 2 minutos (reina del TP3: T0505 2:43 → 1:56, pero T0303 2:16 → 4:14). Por eso el límite es 1,7 mm: con el semiacabado da 2,0 mm, una sola pasada de la FP.
+- **TP2 sin cambios:** con las cajas G90, el contorno nuevo de la T0101 sumaba tiempo (alfil 16:13 → 17:22), porque las cajas pasan igual por esas paredes. En modo G90 el generador hace lo mismo que antes, y los tres programas salen idénticos a los entregados.
+- **Resultado en WinUnisoft, sin colisiones:**
+
+  | Pieza | Líneas T0505 antes | Ahora | Tiempo antes | Ahora |
+  |---|---|---|---|---|
+  | TP3 alfil | 110 | 74 | 13:20 | 11:11 |
+  | TP3 reina | 95 | 77 | 10:34 | 9:55 |
+  | TP3 rey | 95 | 86 | 11:12 | 10:01 |
+  | TP4 alfil | 131 | 89 | 13:48 | 11:37 |
+  | TP4 reina | 116 | 80 | 13:29 | 12:08 |
+  | TP4 rey | 101 | 77 | 11:14 | 9:24 |
+
+- **Control:** el generador da 0 errores y 0 avisos en las 6 piezas; la terminación nunca pasa 1,9 mm de profundidad.
+- **Entregado:** informes Word regenerados; Docs de Drive editados en el mismo documento (tabla de operaciones, programa, imágenes de operaciones, trayectoria y simulación, tiempo). El programa de cada Doc se verificó contra su .nc. Zips nuevos de WinUnisoft del TP3 y del TP4; los anteriores quedaron como "(versión anterior)". Los planos no cambian.
