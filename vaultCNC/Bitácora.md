@@ -465,4 +465,4 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   | TP4 rey | 101 | 77 | 11:14 | 9:24 |
 
 - **Control:** el generador da 0 errores y 0 avisos en las 6 piezas; la terminación nunca pasa 1,9 mm de profundidad.
-- **Entregado:** informes Word regenerados; Docs de Drive editados en el mismo documento (tabla de operaciones, programa, imágenes de operaciones, trayectoria y simulación, tiempo). El programa de cada Doc se verificó contra su .nc. Zips nuevos de WinUnisoft del TP3 y del TP4; los anteriores quedaron como "(versión anterior)". Los planos no cambian.
+- **Entregado:** informes Word regenerados; Docs de Drive editados en el mismo documento (tabla de operaciones, programa, imágenes de operaciones, trayectoria y simulación, tiempo). El programa de cada Doc se verificó contra su .nc. Zips nuevos de WinUnisoft del TP3 y del TP4; los anteriores quedaron como "(versión anterior)". Los planos no cambian. Mails a los dos alumnos con el zip de WinUnisoft y planos y los informes en Word y PDF.
