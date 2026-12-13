@@ -476,3 +476,11 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Control:** el generador da 0 errores y 0 avisos; los avisos de posible choque del porta son los mismos que antes (modelo aproximado). El programa de cada Doc se verificó contra su .nc.
 - **Error encontrado:** `sim_lote.py` abrió los proyectos pero la simulación no arrancó (tiempo 0:00); hubo que pulsar Marcha otra vez después de abrir.
 - **Entregado:** informes Word, Docs de Drive editados en el mismo documento, zip de WinUnisoft y planos nuevos en Drive (los anteriores quedaron como "versión anterior") y mail al alumno.
+
+## 2026-12-13: TP3, la ranura de la base pasa a ser una panza hacia afuera
+- **Pedido:** en la base de las tres piezas, en vez del radio hacia adentro (un hueco), hacer el radio hacia afuera, como una panza.
+- **Cambio:** el arco de la base pasó de R2,5 G02 (cóncavo, ranura) a R3 G03 (convexo) entre los mismos puntos a Ø26. El diámetro máximo queda en 28,7 mm (flecha 1,34 mm), dentro de la barra de Ø30. El resto de la base común no cambia.
+- **Desbaste:** como la pieza ahora llega a Ø28,7, la primera pasada G90 baja a X29,9 en todo el largo y las siguientes siguen como antes.
+- **Resultado en WinUnisoft, sin colisiones:** alfil 11:44 → 12:05, reina 10:18 → 10:52, rey 10:24 → 10:55.
+- **Control:** el generador da 0 errores y 0 avisos; el plano acota R3 a escala 1:1; el programa de cada Doc se verificó contra su .nc (23 imágenes por Doc).
+- **Entregado:** informes Word, Docs de Drive editados en el mismo documento, zip de WinUnisoft y planos nuevos en Drive (los anteriores quedaron como "versión anterior").
