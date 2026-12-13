@@ -820,7 +820,26 @@ def compensar(grupo, extra, rn, codigo, antes=None, despues=None):
                     sg = -1 if e["g"] == "G02" else 1
                     t2 = (-math.sin(a) * sg, math.cos(a) * sg)
                 cruz = t1[0] * t2[1] - t1[1] * t2[0]
-                if cruz > 0:      # esquina convexa: el centro del radio la rodea con un arco
+                I = None
+                if cruz > 0:      # esquina convexa: en punta, prolongando las tangentes (sin arco)
+                    p, q2 = prev["p1"], e["p0"]
+                    den = t1[0] * t2[1] - t1[1] * t2[0]
+                    if abs(den) > 1e-9:
+                        u = ((q2[0] - p[0]) * t2[1] - (q2[1] - p[1]) * t2[0]) / den
+                        L1 = math.hypot(*t1) or 1.0
+                        if 0 <= u * L1 <= 4 * d:
+                            I = (p[0] + u * t1[0], p[1] + u * t1[1])
+                if I is not None:
+                    if prev["tipo"] == "L":
+                        prev["p1"] = I
+                    else:
+                        out.append({"tipo": "L", "p0": prev["p1"], "p1": I})
+                    if e["tipo"] == "L":
+                        e = dict(e)
+                        e["p0"] = I
+                    else:
+                        out.append({"tipo": "L", "p0": I, "p1": e["p0"]})
+                elif cruz > 0:    # esquina muy aguda: el centro del radio la rodea con un arco
                     a0 = math.atan2(prev["p1"][1] - q[1], prev["p1"][0] - q[0])
                     a1 = math.atan2(e["p0"][1] - q[1], e["p0"][0] - q[0])
                     da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi

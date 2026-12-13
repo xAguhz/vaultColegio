@@ -484,3 +484,14 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 - **Resultado en WinUnisoft, sin colisiones:** alfil 11:44 → 12:05, reina 10:18 → 10:52, rey 10:24 → 10:55.
 - **Control:** el generador da 0 errores y 0 avisos; el plano acota R3 a escala 1:1; el programa de cada Doc se verificó contra su .nc (23 imágenes por Doc).
 - **Entregado:** informes Word, Docs de Drive editados en el mismo documento, zip de WinUnisoft y planos nuevos en Drive (los anteriores quedaron como "versión anterior").
+
+## 2026-12-13: esquinas convexas en punta, sin arco de compensación (TP2, TP3 y TP4)
+- **Pedido:** sacar los arcos chicos (R0,7 en semiterminación, R0,4 en terminación) que el generador agregaba alrededor de las esquinas vivas convexas. No se dieron en clase, así que el programa no debe usarlos.
+- **Cambio en `generar_winunisoft.py`:** en `compensar()`, cada esquina convexa ahora se arma prolongando las dos tangentes hasta que se cruzan (método convencional, todo con G01). El arco solo queda para esquinas muy agudas, donde el cruce queda a más de 4 veces el desplazamiento; en estas 9 piezas no aparece ninguno.
+- **Sin cambios:** la geometría de las piezas y los planos. Los radios propios de cada pieza siguen en el programa con el desplazamiento de la punta (por ejemplo R4 → R4,4 en semiterminación).
+- **Control:** el sobrante y el exceso quedan iguales en TP2 y TP3, y mejoran en TP4 (exceso del alfil 0,20 → 0,05 mm).
+- **Resultado en WinUnisoft, 0 colisiones:**
+  - TP2: peón 15:09 → 15:15, alfil 16:13 → 16:16, reina 19:31 → 19:34.
+  - TP3: alfil 12:05 → 12:07, reina 10:52 → 10:53, rey 10:55 → 10:56.
+  - TP4: alfil 11:37 → 11:45, reina 12:08 → 12:11, rey 9:24 → 9:27.
+- **Entregado:** informes Word y Docs de Drive (programa, trayectoria y tiempo, verificados contra cada .nc). Zip de WinUnisoft nuevo en Drive; el anterior quedó como "versión anterior".
