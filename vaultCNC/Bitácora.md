@@ -466,3 +466,13 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
 
 - **Control:** el generador da 0 errores y 0 avisos en las 6 piezas; la terminación nunca pasa 1,9 mm de profundidad.
 - **Entregado:** informes Word regenerados; Docs de Drive editados en el mismo documento (tabla de operaciones, programa, imágenes de operaciones, trayectoria y simulación, tiempo). El programa de cada Doc se verificó contra su .nc. Zips nuevos de WinUnisoft del TP3 y del TP4; los anteriores quedaron como "(versión anterior)". Los planos no cambian. Mails a los dos alumnos con el zip de WinUnisoft y planos y los informes en Word y PDF.
+
+## 2026-12-12: TP3, misma base en las tres piezas con chaflán
+- **Pedido:** las tres piezas del TP3 tienen que tener exactamente la misma base, con algún radio o diagonal más.
+- **Diferencia que había:** el alfil tenía el cuello Ø14 y la reina y el rey Ø13, así que el cono del alfil salía 1 mm más corto.
+- **Base común** (desde el cuello hacia el plato): cuello Ø13 → cono hasta Ø26 en 13 mm → 6 mm a Ø26 → ranura R2,5 → 5 mm a Ø26 → chaflán nuevo de 1,5 × 45° (Ø26 a Ø23). Largo de la base: 30,5 mm.
+- **Alfil:** el arco debajo del anillo pasó de R3 (a Ø14) a R3,5 (a Ø13). Largo 83 → 84 mm. Reina (77,5 mm) y rey (84 mm) no cambian de largo.
+- **Resultado en WinUnisoft, sin colisiones:** alfil 11:11 → 11:44, reina 9:55 → 10:18, rey 10:01 → 10:24. El chaflán agrega una pasada de semiacabado corta de la T0303 sobre la ranura y el chaflán.
+- **Control:** el generador da 0 errores y 0 avisos; los avisos de posible choque del porta son los mismos que antes (modelo aproximado). El programa de cada Doc se verificó contra su .nc.
+- **Error encontrado:** `sim_lote.py` abrió los proyectos pero la simulación no arrancó (tiempo 0:00); hubo que pulsar Marcha otra vez después de abrir.
+- **Entregado:** informes Word, Docs de Drive editados en el mismo documento, zip de WinUnisoft y planos nuevos en Drive (los anteriores quedaron como "versión anterior") y mail al alumno.
