@@ -41,6 +41,7 @@ RESTO_MAX_T5 = 1.7   # escalon radial que puede quedar para el acabado: con el s
                      # da hasta 2,0 mm, una sola pasada de la FP. Una pasada previa de la T0303 cuesta
                      # cerca de 2 min en WinUnisoft, mas que las bajadas que ahorraria.
 PASO_MIN_T5 = 1.5    # separacion minima entre bajadas de la T0505 (sin bajadas casi en el mismo lugar)
+LAT_MAX_T5 = 1.0     # lo que una linea del G94 puede comer de costado al volver en Z (mm de radio)
 RESTO_LIM_T5 = 2.5   # radio que puede quedar al acabado donde las bajadas se separan (FP: hasta 2,5)
 TOL_HONDA_T5 = 0.3   # donde ninguna bajada llega al limite, vale una hasta 0,3 mm menos honda que la mejor
 # angulo libre del porta respecto de Z. T0303: el prj dice 30 pero los originales bajan 45 grados
@@ -1559,19 +1560,67 @@ def generar_par(d, avisos):
             else:
                 nuevos.append((z0, z0 + w, [(z0, xd)]))
         tramos += nuevos
+        # Como en la carpeta del curso: las bajadas seguidas van en un solo G94 (la primera
+        # linea con G94 y las demas solo con X/Z), con un G00 antes y otro despues de la tanda.
+        # Cada linea del G94 vuelve en Z hasta la Z de partida a su profundidad, asi que una
+        # bajada se suma a la tanda solo si ese retorno no corta por debajo de la pieza (deja el
+        # sobremetal del acabado) y no come de costado mas de LAT_MAX_T5.
+        def rapido(x=None, z=None):
+            x1 = P.x if x is None else redondo(x)
+            z1 = P.z if z is None else redondo(z)
+            p = P._coords(x1, z1)
+            if not p:
+                return
+            P._revisar_rapido(P.x, P.z, x1, z1)
+            P.linea("G00 " + " ".join(p))
+            P.camino.append(("R", 5, [(P.z, P.x / 2), (z1, x1 / 2)]))
+            P.x, P.z = x1, z1
+
+        def encadenable(zs, z0, xd):
+            za, zb = min(z0, zs), max(z0, zs) + w
+            for c in mapa.celdas(za, zb):
+                if xd / 2 < pmax[c] + sem_r - 1e-6:
+                    return False
+                if not (z0 - 1e-9 <= mapa.z[c] <= z0 + w + 1e-9) and mapa.R[c] - xd / 2 > LAT_MAX_T5 + 1e-9:
+                    return False
+            return True
+
         for zlo, zhi, bajadas in tramos:
-            xtop = 2 * mapa.maximo(zlo, zhi)
+            # el G00 baja hasta 1 mm por encima del material, con 0,5 mm de margen en Z a cada lado
+            xtop = 2 * mapa.maximo(zlo - 0.5, zhi + 0.5)
             xs = round(min(xtop + 1.0, xseg), 1)
-            bajadas = [(z0, xd) for z0, xd in bajadas if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05]
+            bajadas = sorted([(z0, xd) for z0, xd in bajadas if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05],
+                             key=lambda q: -q[0])
             if not bajadas:
                 continue
-            P.g00(xseg, bajadas[0][0])
-            if xs < xseg - 0.01:
-                P.g00(xs)
+            zs, x_ant = None, None
             for z0, xd in bajadas:
-                if 2 * mapa.maximo(z0, z0 + w) > xd + 0.05:
-                    bajada(z0, xd, xs)
-            P.g00(xseg)
+                if 2 * mapa.maximo(z0, z0 + w) <= xd + 0.05:
+                    continue
+                if zs is None or not encadenable(zs, z0, xd):
+                    if zs is not None:
+                        P.linea("G00 X%s Z%s" % (fmt(xs), fmt(zs)))    # cierra la tanda anterior
+                    zs = z0
+                    if abs(P.x - xseg) > 1e-6 and abs(P.x - xs) > 1e-6:
+                        rapido(x=xseg)
+                    rapido(z=zs)
+                    rapido(x=xs)
+                hondo = xs
+                while hondo > xd + 1e-9:
+                    hondo = max(xd, round(hondo - 2 * BAJADA_MAX_T5, 1))
+                    # en la tanda, la X que no cambia no se repite (como en la carpeta)
+                    if P.ciclo_act == "G94" and abs(hondo - x_ant) < 1e-9:
+                        P.ciclo("G94", "Z%s" % fmt(z0), ".1")
+                    else:
+                        P.ciclo("G94", "X%s Z%s" % (fmt(hondo), fmt(z0)), ".1")
+                    x_ant = hondo
+                    P.camino.append(("R", 5, [(zs, xs / 2), (z0, xs / 2)]))
+                    P.camino.append(("F", 5, [(z0, xs / 2), (z0, hondo / 2), (zs, hondo / 2)]))
+                    P.camino.append(("R", 5, [(zs, hondo / 2), (zs, xs / 2)]))
+                    P.m.corte_ancho(min(z0, zs), max(z0, zs) + w, hondo / 2)
+                P.x, P.z = xs, zs
+            P.linea("G00 X%s Z%s" % (fmt(xs), fmt(zs)))
+            rapido(x=xseg)
     P.fin_herramienta()
 
     # ------------------------------------------------ grupos de acabado
