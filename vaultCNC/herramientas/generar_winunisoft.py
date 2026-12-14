@@ -16,6 +16,7 @@ Orden del programa (SAE 4140):
   T0505 tronzado en Z-(largo+3)
 """
 import argparse
+import itertools
 import json
 import math
 import os
@@ -39,6 +40,8 @@ PASO_BAJADA = 2.9    # separacion entre bajadas: ancho 3,05 menos 0,15 de solape
 RESTO_MAX_T5 = 1.7   # escalon radial que puede quedar para el acabado: con el semiacabado (0,3)
                      # da hasta 2,0 mm, una sola pasada de la FP. Una pasada previa de la T0303 cuesta
                      # cerca de 2 min en WinUnisoft, mas que las bajadas que ahorraria.
+PASO_MIN_T5 = 1.5    # separacion minima entre bajadas de la T0505 (sin bajadas casi en el mismo lugar)
+RESTO_LIM_T5 = 2.5   # radio que puede quedar al acabado donde las bajadas se separan (FP: hasta 2,5)
 TOL_HONDA_T5 = 0.3   # donde ninguna bajada llega al limite, vale una hasta 0,3 mm menos honda que la mejor
 # angulo libre del porta respecto de Z. T0303: el prj dice 30 pero los originales bajan 45 grados
 # con ella. T0909 es neutro (DVVNN, acercamiento 72.5): mismo angulo a los dos lados.
@@ -805,7 +808,7 @@ def _cortes(a, b):
 
 ANG_BAJADA_T1 = 50.0      # sin compensacion: bajadas mas empinadas no las contornea la T0101
 TOL_GUBIA = 0.04          # sin compensacion: lo que puede morder el solape entre T0303 y T0404
-COMPENSAR_PUNTA = False   # False: se programan los radios del plano tal cual (punta teorica sobre el contorno)
+COMPENSAR_PUNTA = True    # False: se programan los radios del plano tal cual (punta teorica sobre el contorno)
 
 
 def compensar(grupo, extra, rn, codigo, antes=None, despues=None):
@@ -1478,6 +1481,75 @@ def generar_par(d, avisos):
                     pos[n + 1] = (zb2, xb)
                 elif abs(math.ceil(2 * prof(za2) * 10 - 1e-6) / 10 - xa) < 1e-6:
                     pos[n] = (za2, xa)
+        # Bajadas casi en el mismo lugar (escalonado de una pared o un radio empinado): cada grupo
+        # de bajadas a menos de PASO_MIN_T5 se vuelve a elegir con bajadas separadas al menos
+        # PASO_MIN_T5 (tambien de las vecinas), las menos posibles, sin dejar al acabado mas de
+        # RESTO_LIM_T5 de radio donde antes quedaba menos.
+        pos.sort(key=lambda q: -q[0])
+        grupos_b, act = [], []
+        for q in pos:
+            if act and act[-1][0] - q[0] < PASO_MIN_T5 - 1e-9:
+                act.append(q)
+            else:
+                if act:
+                    grupos_b.append(act)
+                act = [q]
+        if act:
+            grupos_b.append(act)
+        win_de = {round(c[0], 1): c[2] for c in cands}
+
+        def cubre(z0):
+            z0 = round(z0, 1)
+            return win_de[z0] if z0 in win_de else set(i for i in mapa.celdas(z0, z0 + w) if i in R)
+
+        pos = []
+        for ig, gb in enumerate(grupos_b):
+            if len(gb) == 1:
+                if not pos or pos[-1][0] - gb[0][0] >= PASO_MIN_T5 - 1e-9:
+                    pos += gb
+                    continue
+            zhi, zlo = gb[0][0], gb[-1][0]
+            techo = min(zhi + PASO_MIN_T5, pos[-1][0] - PASO_MIN_T5) if pos else zhi + PASO_MIN_T5
+            piso = grupos_b[ig + 1][0][0] + PASO_MIN_T5 if ig + 1 < len(grupos_b) else zlo - PASO_MIN_T5
+            piso = min(piso, zlo)
+            celdas_g = [c for c in mapa.celdas(zlo, zhi + w) if c in R]
+            ant = [(z0, xd, cubre(z0)) for z0, xd in pos[-1:]]
+
+            def radios(sel):
+                res = {}
+                for c in celdas_g:
+                    r = R[c]
+                    for z0, xd, win in list(sel) + ant:
+                        if c in win:
+                            r = min(r, xd / 2)
+                    res[c] = r
+                return res
+
+            r_orig = radios([(z0, xd, cubre(z0)) for z0, xd in gb])
+            tope = {c: max(pmax[c] + sem_r + RESTO_LIM_T5, r_orig[c]) for c in celdas_g}
+            opc_g = sorted([c for c in cands if piso - 1e-9 <= c[0] <= techo + 1e-9], key=lambda c: -c[0])
+            nmax = int((techo - piso) / PASO_MIN_T5 + 1e-9) + 1
+            elegido = None
+            for n in range(1, min(nmax, len(gb)) + 1):
+                mejores = []
+                for comb in itertools.combinations(opc_g, n):
+                    if any(comb[i][0] - comb[i + 1][0] < PASO_MIN_T5 - 1e-9 for i in range(n - 1)):
+                        continue
+                    rr = radios(comb)
+                    exc = max(rr[c] - tope[c] for c in celdas_g)
+                    peor = max(rr[c] - pmax[c] - sem_r for c in celdas_g)
+                    mejores.append((max(exc, 0.0), peor, sum(c[1] for c in comb), comb))
+                if not mejores:
+                    break
+                m = min(mejores, key=lambda t: t[:3])
+                if m[0] <= 1e-9:
+                    elegido = m
+                    break
+            if elegido:
+                pos += [(c[0], c[1]) for c in elegido[3]]
+            else:
+                pos += gb
+        pos.sort(key=lambda q: -q[0])
         # bajadas seguidas (separadas menos que el ancho mas 1 mm) van en un mismo tramo
         nuevos = []
         for z0, xd in pos:

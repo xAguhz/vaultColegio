@@ -512,3 +512,16 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - TP4: alfil 11:45 → 11:59, reina 12:11 → 11:49, rey 9:27 → 9:02.
 - **Error de proceso:** un reinicio de la PC borró los scripts temporales a mitad de la carga en Drive. El rey del TP4 y la verificación se rehicieron con scripts nuevos.
 - **Entregado:** informes Word regenerados; los 9 Docs de Drive editados en el mismo documento (fila nueva de la operación 5, programa, imágenes de operaciones, trayectoria y simulación, tiempo), con programa, tabla y tiempo verificados contra cada Word y cada .nc. Zips nuevos de WinUnisoft en Drive; los anteriores y los Docs temporales de imágenes se mandaron a la papelera. Mails a los tres alumnos.
+
+## 2026-12-14: radios lisos y bajadas separadas (TP2, TP3 y TP4)
+- **Pedido:** había muchas bajadas casi en el mismo lugar, y una parte del radio no salía lisa. Se podía volver a la compensación de la punta que hacía el generador (sin G41/G42).
+- **Causa del radio no liso:** sin compensación, la plaquita real (r 0,4) corre el corte 0,4 mm en Z. En las ranuras semicirculares del TP4 (R3), la T0303 y la T0404 terminan cada una media ranura, y en el fondo quedaba una franja plana de casi 1 mm. En WinUnisoft se veían como rayas en la ranura.
+- **Cambios en `generar_winunisoft.py`:**
+  - `COMPENSAR_PUNTA = True`: la punta vuelve a ir corrida el radio de la plaquita (por ejemplo, R3 de una ranura → R2,6). Las esquinas vivas siguen en punta con G01, sin arcos chicos. Ya no hace falta la segunda pasada de la T0303: quedan 5 operaciones.
+  - T0505: las bajadas a menos de 1,5 mm entre sí (`PASO_MIN_T5`) se vuelven a elegir. Quedan las menos posibles, separadas al menos 1,5 mm, y el acabado recibe como máximo 2,5 mm de radio (`RESTO_LIM_T5`, el máximo de la plaquita FP). Ejemplo: en el R7 del alfil del TP4, Z-58,8 / -59,6 / -60,4 / -60,9 pasan a Z-59,1 / -60,6 / -62,1.
+- **Resultado:** el TP2, la reina y el rey del TP3 vuelven a tener el mismo programa que el 2026-12-13. Cambian el alfil del TP3 y las tres piezas del TP4. Exceso radial ≤ 0,07 mm. 0 colisiones en WinUnisoft.
+- **Tiempos en WinUnisoft:**
+  - TP2: peón 15:41 → 15:15, alfil 18:49 → 16:16, reina 24:44 → 19:34.
+  - TP3: alfil 12:51 → 12:31, reina 12:33 → 10:53, rey 11:46 → 10:56.
+  - TP4: alfil 11:59 → 12:47, reina 11:49 → 12:06, rey 9:02 → 9:22.
+- **Pendiente:** informes Word, Docs de Drive, zips y mails todavía tienen la versión sin compensación.
