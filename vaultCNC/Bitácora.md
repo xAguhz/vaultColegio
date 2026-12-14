@@ -525,3 +525,26 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - TP3: alfil 12:51 → 12:31, reina 12:33 → 10:53, rey 11:46 → 10:56.
   - TP4: alfil 11:59 → 12:47, reina 11:49 → 12:06, rey 9:02 → 9:22.
 - **Pendiente:** informes Word, Docs de Drive, zips y mails todavía tienen la versión sin compensación.
+
+## 2026-12-14: avance y ranurado como en la carpeta del curso (TP3 y TP4)
+
+Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado con la T0505) y se copió su forma de programar.
+
+- **Avance (F):** va una sola vez por herramienta, en el primer bloque de avance (sea G01, G90 o G94). No se repite al cambiar de G94 a G01; se vuelve a escribir solo con otra herramienta o con otro valor de avance.
+- **Ranurado T0505:** las bajadas seguidas van en un solo G94: la primera línea con `G94 X.. Z.. F.1` y las demás solo con la coordenada que cambia (`Z-38.6`, o `X13.6 Z-56.5`). Hay un G00 con X y Z antes y después de cada tanda, no entre bajadas.
+- Cada línea del G94 vuelve en Z hasta la Z de partida. Por eso una bajada entra en la tanda solo si ese retorno no corta debajo del perfil (deja el sobremetal del acabado) y no come de costado más de 1 mm de radio (`LAT_MAX_T5`). Si no, se abre otra tanda.
+- El G00 de aproximación de cada tanda baja hasta 1 mm por encima del material en una zona 0,5 mm más ancha que la tanda. Sin ese margen, el TP3 alfil daba una colisión en WinUnisoft.
+- TP2 no cambia: su ranurado es con G90 y ya tenía el avance una vez por herramienta.
+
+**Verificación:** las 9 piezas sin errores en el autocontrol y sin colisiones en WinUnisoft. Las medidas siguen iguales contra el plano (sobrante máximo 0,29 mm en esquinas internas por el radio de punta).
+
+**Tiempos de WinUnisoft:** suben mucho, porque cada línea del G94 vuelve en Z con avance F0,1 y porque WinUnisoft alarga los ciclos G94 con F.
+
+| Pieza | Antes | Ahora |
+|---|---|---|
+| TP3 alfil | 12:31 | 1:01:13 |
+| TP3 reina | 10:53 | 54:05 |
+| TP3 rey | 10:56 | 57:33 |
+| TP4 alfil | 12:47 | 56:15 |
+| TP4 reina | 12:06 | 50:49 |
+| TP4 rey | 9:22 | 42:22 |
