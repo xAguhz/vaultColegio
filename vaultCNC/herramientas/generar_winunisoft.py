@@ -78,6 +78,9 @@ class Prim:
         self.R = R
         self.g = g
         self.herr = None
+        if R and abs(p1[0] - p0[0]) < 1e-9 and abs(p1[1] - p0[1]) < 1e-9:
+            self.R = R = None     # arco de largo cero (al partir cerca de un extremo)
+            self.g = g = None
         if R:
             z0, r0, z1, r1 = p0[1], p0[0] / 2, p1[1], p1[0] / 2
             dz, dr = z1 - z0, r1 - r0
@@ -447,7 +450,10 @@ class Prog:
             if abs(p1[0] - p0[0]) < 1e-9 and abs(p1[1] - p0[1]) < 1e-9:
                 return
             c = math.hypot((p1[0] - p0[0]) / 2, p1[1] - p0[1])
-            R = max(redondo(prim.R), math.ceil((c / 2 - 1e-9) / PASO_NC) * PASO_NC)
+            if not COMPENSAR_PUNTA and prim.R >= c / 2 - 1e-9:
+                R = round(prim.R, 3)       # el radio del plano, tal cual (p. ej. R3.25)
+            else:
+                R = max(redondo(prim.R), math.ceil((c / 2 - 1e-9) / PASO_NC) * PASO_NC)
             prim = Prim(p0, p1, round(R, 6), prim.g)
         f = self._pone_f(feed) if feed else ""
         self.linea("%s X%s Z%s R%s%s" % (prim.g, fmt(prim.p1[0]), fmt(prim.p1[1]),
@@ -491,6 +497,13 @@ class Prog:
         # Sale siempre hacia arriba y con G01 hasta el X seguro: entre dos valles puede quedar un
         # anillo de centesimas que el mapa da por cortado y WinUnisoft no (la punta redondeada corta
         # corrida hacia +Z). Un G00 ahi lo marcaba como colision; con G01 lo corta.
+        if not COMPENSAR_PUNTA:
+            # G01 solo hasta pasar el material de alrededor (+1 mm), y de ahi G00
+            xl = redondo(2 * self.m.maximo(self.z - 8.0, self.z + 8.0) + 4.0)   # el porta ocupa varios mm
+            if self.x < xl < self.xseg - 0.5:
+                self.g01(xl)
+                self.g00(self.xseg)
+                return
         self.g01(self.xseg)
 
     def fin_herramienta(self):
@@ -790,7 +803,24 @@ def _cortes(a, b):
     return [(mz - h * dr / D, mr + h * dz / D), (mz + h * dr / D, mr - h * dz / D)]
 
 
+ANG_BAJADA_T1 = 50.0      # sin compensacion: bajadas mas empinadas no las contornea la T0101
+TOL_GUBIA = 0.04          # sin compensacion: lo que puede morder el solape entre T0303 y T0404
+COMPENSAR_PUNTA = False   # False: se programan los radios del plano tal cual (punta teorica sobre el contorno)
+
+
 def compensar(grupo, extra, rn, codigo, antes=None, despues=None):
+    """Sin compensacion de punta: la punta teorica recorre el contorno del plano, y el sobremetal
+    se deja corriendo la pasada en X (2*extra en diametro), asi los radios quedan iguales al plano."""
+    if COMPENSAR_PUNTA:
+        return _compensar(grupo, extra, rn, codigo, antes, despues)
+    res = []
+    for s in _compensar(grupo, 0.0, 0.0, codigo, antes, despues):
+        dx = round(2 * extra, 3)
+        res.append(Prim((round(s.p0[0] + dx, 3), s.p0[1]), (round(s.p1[0] + dx, 3), s.p1[1]), s.R, s.g))
+    return res
+
+
+def _compensar(grupo, extra, rn, codigo, antes=None, despues=None):
     """Trayectoria de la punta teórica para seguir el grupo (en orden de perfil) con un inserto de
     radio rn, dejando 'extra' mm de sobremetal (normal al perfil). antes/despues: tramos vecinos
     del perfil que hace otra herramienta; si el rincón con ellos es cóncavo, se recorta contra
@@ -919,7 +949,7 @@ def ranuras_rectas(per):
 
 def generar_par(d, avisos):
     global PASO_NC
-    PASO_NC = 0.1
+    PASO_NC = 0.1 if COMPENSAR_PUNTA else 0.05   # sin compensacion: las cotas del plano (p. ej. Z-32.25)
     NARIZ.clear()
     NARIZ.update({1: (R_PUNTA[1], R_PUNTA[1]), 3: (R_PUNTA[3], R_PUNTA[3]), 4: (R_PUNTA[4], -R_PUNTA[4])})
     bd, bl = float(d["bruto"]["d"]), float(d["bruto"]["l"])
@@ -936,7 +966,8 @@ def generar_par(d, avisos):
             continue
         segs += partir_en_apice(p)
     ranuras = ranuras_rectas(per)
-    lim3 = ANG_PORTA[3]
+    # sin compensacion de punta, cualquier bajada hacia -Z la hace la T0404 (la T0303 la morderia)
+    lim3 = ANG_PORTA[3] if COMPENSAR_PUNTA else 0.0
     for s in segs:
         s.rev = False
         zlo, zhi = min(s.p0[1], s.p1[1]), max(s.p0[1], s.p1[1])
@@ -1105,6 +1136,9 @@ def generar_par(d, avisos):
             piezas.append(pz)
             for i in mapa.celdas(pz.p0[1], pz.p1[1]):
                 obst[i] = min(obst[i], pmax[i] + oc / 2)
+    if not COMPENSAR_PUNTA:   # sin compensacion, las bajadas muy empinadas no las contornea la T0101
+        piezas = [None if (pz is not None and pz.dx < -1e-9 and pz.angulo_bajada() > ANG_BAJADA_T1) else pz
+                  for pz in piezas]
     grupos_c, act = [], []
     for s, pz in zip(segs, piezas):
         if pz is not None and (not act or (abs(act[-1].p1[0] - pz.p0[0]) < 1e-6 and abs(act[-1].p1[1] - pz.p0[1]) < 1e-6)):
@@ -1159,7 +1193,15 @@ def generar_par(d, avisos):
         return antes, despues
 
     for g in grupos_c:
-        orden = sin_gubias(compensar(g, oc / 2, R_PUNTA[1], 3, *vecinos(g)), R_PUNTA[1], R_PUNTA[1])
+        ex = oc / 2
+        if not COMPENSAR_PUNTA:
+            # en las bajadas la punta de R0,8 morderia: se sube la pasada lo justo (sobremetal en X)
+            for s in g:
+                if s.dx < -1e-9:
+                    t = math.radians(s.angulo_bajada())
+                    ex = max(ex, R_PUNTA[1] * (1 - math.cos(t) + math.sin(t)) / math.cos(t) + 0.1)
+            ex = math.ceil(ex * 10 - 1e-6) / 10
+        orden = sin_gubias(compensar(g, ex, R_PUNTA[1], 3, *vecinos(g)), R_PUNTA[1], R_PUNTA[1])
         if not orden:
             continue
         a = orden[0].p0
@@ -1501,6 +1543,18 @@ def generar_par(d, avisos):
 
     def pasada(orden, feed, codigo=3):
         """orden en sentido del perfil; la T0404 (codigo 4) lo recorre al reves (hacia +Z)."""
+        if not COMPENSAR_PUNTA:
+            # sin compensacion, en cumbres y valles queda un filo entre la T0303 y la T0404:
+            # cada pasada sigue sobre el tramo vecino y sin_gubias la corta donde morderia
+            cerca = lambda p, q: abs(p[0] - q[0]) < 1e-6 and abs(p[1] - q[1]) < 1e-6
+            ant = next((s for s in segs if cerca(s.p1, orden[0].p0) and s.herr in (3, 4)), None)
+            sig = next((s for s in segs if cerca(s.p0, orden[-1].p1) and s.herr in (3, 4)), None)
+            L = 2 * R_PUNTA[3]     # solo un pedazo corto del vecino: lo justo para tapar el filo
+            if ant is not None and ant.largo() > L:
+                ant = ant.cortar(1.0 - L / ant.largo())[1]
+            if sig is not None and sig.largo() > L:
+                sig = sig.cortar(L / sig.largo())[0]
+            orden = ([ant] if ant is not None else []) + list(orden) + ([sig] if sig is not None else [])
         orden = fusionar(orden)
         rn = R_PUNTA.get(4 if codigo == 4 else 3, 0.4)
         recorridos = []
@@ -1509,7 +1563,7 @@ def generar_par(d, avisos):
             recorridos.append(compensar(orden, math.ceil(max(0.3, e - 2.2) * 10 - 1e-6) / 10, rn, codigo, *vecinos(orden)))
         recorridos.append(compensar(orden, 0.0, rn, codigo, *vecinos(orden)))
         for rec in recorridos:
-            rec = sin_gubias(rec, rn, rn if codigo == 3 else -rn)
+            rec = sin_gubias(rec, rn, rn if codigo == 3 else -rn, 0.01 if COMPENSAR_PUNTA else TOL_GUBIA)
             if not rec:
                 continue
             if codigo == 4:
@@ -1560,12 +1614,15 @@ def generar_par(d, avisos):
     for g in grupos(lambda s: s.herr == 4):
         i_fin = segs.index(g[-1]) + 1
         orden = list(g)          # en orden de perfil; pasada() lo recorre hacia +Z
-        if i_fin in a_cubrir:
+        if i_fin in a_cubrir and COMPENSAR_PUNTA:
             s = segs[i_fin]
             t = min(1.0, a_cubrir[i_fin] + 0.5 / max(s.largo(), 1e-9))
             orden.append(s.cortar(t)[0] if t < 1.0 else s)
             del a_cubrir[i_fin]
         trabajos.append(orden)
+    pend = dict(a_cubrir) if not COMPENSAR_PUNTA else {}
+    if not COMPENSAR_PUNTA:
+        a_cubrir = {}
     for i, t in a_cubrir.items():
         s = segs[i]
         aviso(avisos, "La T0303 no alcanza el comienzo de X%s Z%s y no hay pared para la T0404"
@@ -1575,6 +1632,24 @@ def generar_par(d, avisos):
         for orden in reversed(trabajos):
             pasada(orden, ff, 4)
         P.fin_herramienta()
+
+    # ------------------------------------------------ T0303 otra vez: lo que no alcanzaba al principio
+    # (sin compensacion). Ya sin el material que saco la T0404, el porta entra.
+    if pend:
+        hechos = []
+        for i, t in sorted(pend.items()):
+            s = segs[i]
+            tramo = s if t >= 1.0 - 1e-9 else s.cortar(min(1.0, t + 0.5 / max(s.largo(), 1e-9)))[0]
+            t0 = inicio_libre(tramo, True, tg3, TOL_PORTA[3])
+            if t0 is None:
+                aviso(avisos, "La T0303 no alcanza el comienzo de X%s Z%s" % (fmt(s.p0[0]), fmt(s.p0[1])))
+                continue
+            hechos.append(tramo if t0 < 1e-9 else tramo.cortar(t0)[1])
+        if hechos:
+            P.herramienta(3, 200, 0.0, ANG_PORTA[3])
+            for tramo in hechos:
+                pasada([tramo], ff)
+            P.fin_herramienta()
 
     # ------------------------------------------------ T0505 tronzado
     P.herramienta(5, 120, ANCHO_T5)

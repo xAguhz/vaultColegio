@@ -495,3 +495,20 @@ El orquestador bajó del Drive los .zip de WinUnisoft, confirmó que son texto p
   - TP3: alfil 12:05 → 12:07, reina 10:52 → 10:53, rey 10:55 → 10:56.
   - TP4: alfil 11:37 → 11:45, reina 12:08 → 12:11, rey 9:24 → 9:27.
 - **Entregado:** informes Word y Docs de Drive (programa, trayectoria y tiempo, verificados contra cada .nc). Zip de WinUnisoft nuevo en Drive; el anterior quedó como "versión anterior".
+
+## 2026-12-14: radios del plano sin compensación del radio de punta (TP2, TP3 y TP4)
+- **Pedido:** programar los radios tal como están en el plano, con la punta teórica sobre el contorno y sin compensación del radio de la plaquita, porque no se dio en clase. Se hizo aunque deja un error de forma de unos 0,2 mm en las paredes inclinadas y los radios (propio del método).
+- **Cambios en `generar_winunisoft.py`** (`COMPENSAR_PUNTA = False`):
+  - los radios salen iguales al plano (R4, R4,5, R3,25, R17, etc.) y las coordenadas se redondean a 0,05 mm para que valores como Z-32,25 o R3,25 queden exactos;
+  - la T0101 no sigue las bajadas de más de 50° y deja sobrante extra en ellas;
+  - las pasadas de la T0303 se solapan como máximo 0,8 mm con los tramos vecinos (con más solape había mordidas de hasta 2,7 mm);
+  - lo que la T0303 no alcanza antes de la T0404 se termina con una segunda pasada de la T0303 después de la T0404, por eso hay una operación más (6 en total; el rey del TP4 sigue con 5);
+  - las salidas hacen un G01 corto y después G00, con margen de ±8 mm en Z y +4 mm en Ø (con menos margen hubo una colisión en la reina del TP2).
+- **`esquemas_wus.py`:** el clic de "Cambio Hta." estaba en la casilla de "Colisión" (y 1044 → 1057). Se volvieron a capturar los esquemas de todas las operaciones.
+- **Control:** exceso radial ≤ 0,05 mm en las 9 piezas; ningún ciclo G90/G94 sin el G00 X Z antes y después; 0 colisiones en WinUnisoft.
+- **Tiempos en WinUnisoft:**
+  - TP2: peón 15:15 → 15:41, alfil 16:16 → 18:49, reina 19:34 → 24:44.
+  - TP3: alfil 12:07 → 12:51, reina 10:53 → 12:33, rey 10:56 → 11:46.
+  - TP4: alfil 11:45 → 11:59, reina 12:11 → 11:49, rey 9:27 → 9:02.
+- **Error de proceso:** un reinicio de la PC borró los scripts temporales a mitad de la carga en Drive. El rey del TP4 y la verificación se rehicieron con scripts nuevos.
+- **Entregado:** informes Word regenerados; los 9 Docs de Drive editados en el mismo documento (fila nueva de la operación 5, programa, imágenes de operaciones, trayectoria y simulación, tiempo), con programa, tabla y tiempo verificados contra cada Word y cada .nc. Zips nuevos de WinUnisoft en Drive; los anteriores y los Docs temporales de imágenes se mandaron a la papelera. Mails a los tres alumnos.

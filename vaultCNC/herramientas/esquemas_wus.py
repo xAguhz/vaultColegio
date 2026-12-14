@@ -17,7 +17,7 @@ _argv, sys.argv = sys.argv, ["x"]
 import wusctl as w  # noqa: E402
 sys.argv = _argv
 
-CAMBIO_HTA = (1460, 1044)          # casilla "Cambio Hta." (coordenadas de pantalla, escritorio virtual)
+CAMBIO_HTA = (1460, 1057)          # casilla "Cambio Hta." (coordenadas de pantalla, escritorio virtual)
 VISTA = (905, 105, 1790, 985)      # vista de corte (derecha)
 
 
