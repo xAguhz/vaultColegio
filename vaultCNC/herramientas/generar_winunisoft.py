@@ -48,6 +48,9 @@ TOL_HONDA_T5 = 0.3   # donde ninguna bajada llega al limite, vale una hasta 0,3 
 # con ella. T0909 es neutro (DVVNN, acercamiento 72.5): mismo angulo a los dos lados.
 ANG_PORTA = {3: 46.0, 9: 72.5}
 TOL_PORTA = {3: 0.8, 9: 0.4}   # holgura del modelo de porta (sobremetal de acabado)
+# filo secundario del inserto respecto de Z, como lo dibuja WinUnisoft (prj, Orient.): CNMG en DCLN 5,
+# VNMG en DVJN 52. Al entrar en X, ese filo corta lo que tiene al lado (+Z la T0101, -Z la T0404).
+ANG_FILO = {1: 5.0, 3: 52.0, 4: 52.0}
 LIM_NEUTRO = 62.0    # pendiente maxima (respecto del eje Z) que sigue el porta neutro sin que el flanco
                      # del inserto de 35 grados (17,5 grados a cada lado de -X) muerda la pieza
 LIM_FLANCO = 70.0    # flanco que baja de diametro mas empinado que esto: T0909 lo corta desde la base
@@ -1154,6 +1157,14 @@ def generar_par(d, avisos):
     if act:
         grupos_c.append(act)
     P.porta = ANG_PORTA[1]
+    tgf1 = math.tan(math.radians(ANG_FILO[1]))
+
+    def filo1_libre(q):
+        """Punta teorica de la T0101 en q (X diametro, Z): el filo secundario no toca la pieza
+        terminada (+ sobremetal) hacia +Z."""
+        return all(pmax[i] + oc / 2 <= q[0] / 2 + tgf1 * abs(mapa.z[i] - q[1]) + 0.02
+                for i in mapa.celdas(q[1], min(q[1] + 12.0, 0.0)) if mapa.z[i] > q[1] + 1e-6)
+
     def paralelo(s, dd):
         """Tramo corrido dd (en diametro) hacia afuera; los arcos, concentricos."""
         if not s.R:
@@ -1206,6 +1217,16 @@ def generar_par(d, avisos):
                     ex = max(ex, R_PUNTA[1] * (1 - math.cos(t) + math.sin(t)) / math.cos(t) + 0.1)
             ex = math.ceil(ex * 10 - 1e-6) / 10
         orden = sin_gubias(compensar(g, ex, R_PUNTA[1], 3, *vecinos(g)), R_PUNTA[1], R_PUNTA[1])
+        # al final, una bajada en X: el filo secundario (5 grados) se comeria el anillo de +Z
+        while orden and orden[-1].dx < -1e-9 and not filo1_libre(orden[-1].p1):
+            u = orden[-1]
+            n = max(4, int(u.largo() / 0.05))
+            k = next((k for k in range(n, -1, -1) if filo1_libre(u.pt(k / n))), 0)
+            if k <= 0:
+                orden = orden[:-1]
+            else:
+                orden[-1] = u.cortar(k / n)[0]
+                break
         if not orden:
             continue
         a = orden[0].p0
@@ -1731,6 +1752,31 @@ def generar_par(d, avisos):
 
     # ------------------------------------------------ T0404 acabado hacia +Z
     tg4 = math.tan(math.radians(ANG_PORTA[4]))
+    tgf4 = math.tan(math.radians(ANG_FILO[4]))
+
+    def filo4_libre(seg, t):
+        """Punto t del tramo seg con la T0404 terminandolo: el filo secundario (que sale del radio de
+        punta hacia -Z) no corta la pieza terminada."""
+        rn = R_PUNTA.get(4, 0.4)
+        L = max(seg.largo(), 1e-9)
+        q = seg.pt(t)
+        t2 = min(1.0, t + 0.01 / L) if t < 1.0 - 1e-9 else t - 0.01 / L
+        q2 = seg.pt(t2)
+        dzz, drr = q2[1] - q[1], (q2[0] - q[0]) / 2
+        if t2 < t:
+            dzz, drr = -dzz, -drr
+        m = math.hypot(dzz, drr) or 1.0
+        nz, nr = -drr / m, dzz / m
+        if nr < 0:
+            nz, nr = -nz, -nr
+        cz, cr = q[1] + rn * nz, q[0] / 2 + rn * nr          # centro del radio de punta
+        a = math.radians(ANG_FILO[4])
+        tz, tr = cz - rn * math.sin(a), cr - rn * math.cos(a)  # donde empieza el filo secundario
+        for i in mapa.celdas(tz - 12.0, tz):
+            dz = tz - mapa.z[i]
+            if dz > 1e-6 and pmax[i] > tr + tgf4 * dz + 0.02:
+                return False
+        return True
     trabajos = []
     for g in grupos(lambda s: s.herr == 4):
         i_fin = segs.index(g[-1]) + 1
@@ -1738,6 +1784,13 @@ def generar_par(d, avisos):
         if i_fin in a_cubrir and COMPENSAR_PUNTA:
             s = segs[i_fin]
             t = min(1.0, a_cubrir[i_fin] + 0.5 / max(s.largo(), 1e-9))
+            # el filo secundario de la T0404 (52 grados, hacia -Z) no puede tocar la pared de enfrente
+            L = max(s.largo(), 1e-9)
+            while t > 0.05 / L and not filo4_libre(s, t):
+                t -= 0.05 / L
+            if t < a_cubrir[i_fin] - 1e-9:
+                aviso(avisos, "En X%s Z%s queda un rincon sin acabar: ni la T0303 ni la T0404 llegan sin "
+                      "que el filo toque la pared de enfrente" % (fmt(s.p0[0]), fmt(s.p0[1])))
             orden.append(s.cortar(t)[0] if t < 1.0 else s)
             del a_cubrir[i_fin]
         trabajos.append(orden)

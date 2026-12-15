@@ -548,3 +548,19 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 | TP4 alfil | 12:47 | 56:15 |
 | TP4 reina | 12:06 | 50:49 |
 | TP4 rey | 9:22 | 42:22 |
+
+## 2026-12-15: anillos del alfil del TP4, filo secundario y capturas de la hoja de proceso
+- **Pedido (audio de las alumnas):** en el alfil del TP4 los dos anillos tienen 1,5 mm en el plano, pero en la simulación uno sale visiblemente más corto. En los informes, las capturas de la hoja de proceso salían cortadas.
+- **Causa de los anillos:** el modelo del generador miraba solo la punta de la plaquita, no el filo secundario.
+  - T0101 (CNMG, filo secundario a 5° de Z): al final del contorno baja en X (`G01 Z-19.9` y `G01 X22.4`) y el filo secundario come la cara del anillo de arriba (Ø24, Z-16,5 a -18): 0,71 mm.
+  - T0404 (VNMG, filo a 52° hacia -Z): al prolongar el acabado dentro del tramo de la T0303, el filo achaflana el canto del anillo de enfrente (Ø24, Z-23 a -24,5): 0,76 mm.
+  - El mismo efecto de la T0404 comía 1,02 mm del anillo de la base de las tres piezas del TP4, después de la ranura R3, y 0,71 mm del anillo Ø18 de la reina.
+- **Cambios en `generar_winunisoft.py`** (`ANG_FILO = {1: 5, 3: 52, 4: 52}`):
+  - `filo1_libre`: al final del contorno de la T0101 se recortan o se sacan los tramos que bajan en X si el filo secundario toca el perfil terminado (12 mm hacia +Z).
+  - `filo4_libre`: la prolongación de la T0404 dentro del tramo de la T0303 se acorta de a 0,05 mm hasta que el filo (desde el radio de punta, 12 mm hacia -Z) queda libre. Si queda un rincón sin terminar, sale un aviso.
+- **Resultado:** el TP2 y el TP3 no cambian (mismo .nc). En las tres piezas del TP4, con el simulador de material con filos secundarios, los anillos quedan dentro de 0,21 mm. Antes tenían entre 0,7 y 1 mm de menos. Quedan rincones internos con sobrante de hasta 0,8 mm, sin acabar, en el fondo de las ranuras.
+- **Tiempos en WinUnisoft, 0 colisiones:** TP4 alfil 56:15 → 56:20, reina 50:49 → 50:31, rey 42:22 → 42:18.
+- **Capturas:** `esquemas_wus.py` guarda la vista entera. El recorte fijo de `informe_tp.py` dejaba la punta pegada al borde. Nueva herramienta `encuadrar_esquemas.py`, que usa `informe_tp.py`: un marco por pieza, sacado de la última captura (desde el tronzado hasta la punta, más 10 mm de barra y un margen), igual para todas las operaciones y en la proporción del cuadro del informe.
+- **Rey del TP4:** la parte de arriba (disco Ø7, cuello Ø4, disco Ø8) coincide con el plano en la simulación. Queda por confirmar qué marcó el profe ("no queda a semejanza del plano").
+- **Hoja de estudio:** nueva herramienta `hoja_defensa.py`. Arma un PDF para estudiar y defender las piezas del TP2: conceptos y defensa, programa del peón por partes y preguntas probables.
+- **Entregado:** 9 informes Word regenerados; los 9 Docs editados en el mismo documento (capturas, y en el TP4 también el programa, la tabla de operaciones y el tiempo, verificados contra el Word); zip nuevo de WinUnisoft del TP4 en Drive (el anterior quedó como "versión anterior"); los Docs temporales de imágenes van a la papelera; mails a los tres alumnos.
