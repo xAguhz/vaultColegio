@@ -1794,7 +1794,15 @@ def generar_par(d, avisos):
                 # el rincon lo termina la T0303 despues de la T0404, cuando ya no queda el material
                 # del otro lado de la ranura
                 rinc[i_fin] = (max(0.0, t - 0.3 / L), min(1.0, a_cubrir[i_fin] + 0.5 / L))
-            orden.append(s.cortar(t)[0] if t < 1.0 else s)
+                if s.R and abs(s.p0[0] - g[-1].p1[0]) < 1e-6 and g[-1].R \
+                        and abs(s.pt(min(1.0, 0.05 / L))[0] - s.p0[0]) < 0.01:
+                    # fondo de una ranura redonda: las dos plaquitas se juntan justo en el fondo
+                    # (tangente axial), sin solaparse. Con solape, cada una dejaba su marca del
+                    # redondeo a 0,1 mm y en WinUnisoft se veia una raya en el medio de la ranura.
+                    t = 0.0
+                    rinc[i_fin] = (0.0, rinc[i_fin][1])
+            if t > 1e-9:
+                orden.append(s.cortar(t)[0] if t < 1.0 else s)
             del a_cubrir[i_fin]
         trabajos.append(orden)
     pend = dict(a_cubrir) if not COMPENSAR_PUNTA else {}
