@@ -272,6 +272,8 @@ def construir(args):
         op = INFO[t][0]
         if par and t == 'T0505':
             op = 'TRONZADO' if any('X-1' in l for l in b['lineas']) else 'RANURADO Y DESBASTE DE VALLES'
+        if t == 'T0303' and any(x['t'] == 'T0303' for x in bloques[:n - 1]):
+            op = 'TERMINACIÓN: RINCONES DEL FONDO DE LAS RANURAS'
         par = f'VC: {b["vc"]} m/min\n(grupo P, {INFO[t][2]}, pág. {INFO[t][4]})\nAVANCE: ' + ' / '.join(fmt(v) for v in b['f']) + ' mm/vuelta\nCICLO: ' + '-'.join(b['ciclos'])
         her = f'{t}\nINSERTO: {ins} (pág. {ip})\nPORTAHERRAMIENTA: {hold} (pág. {hp})'
         if b['xs'] and b['zs']:
