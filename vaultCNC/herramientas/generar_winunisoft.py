@@ -1385,9 +1385,10 @@ def generar_par(d, avisos):
 
         tramos = []            # (zona [lo, hi + w], [(z0, xd)])
         for g in ranuras:
-            hi = math.floor((g["za"] - w) * 10 + 1e-6) / 10
-            if hi < g["zb"] - 1e-9:
-                hi = round(g["za"] - w, 3)
+            # la ultima bajada queda al ras de la pared de arriba (+Z): con la grilla de 0,1 mm y la
+            # cuchilla de 3,05 quedaba una pestana de 0,05 mm que ninguna plaquita de acabado alcanza
+            # en las ranuras angostas
+            hi = round(g["za"] - w, 3)
             tramos.append((g["zb"], g["za"], [(z0, g["x"]) for z0 in repartir(g["zb"], hi)]))
         # Celdas que hay que bajar: las que dejarian al acabado mas de RESTO_MAX_T5.
         def malo(i, R):
