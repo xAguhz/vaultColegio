@@ -1778,6 +1778,7 @@ def generar_par(d, avisos):
                 return False
         return True
     trabajos = []
+    rinc = {}          # indice de tramo -> (t0, t1) que la T0303 termina despues de la T0404
     for g in grupos(lambda s: s.herr == 4):
         i_fin = segs.index(g[-1]) + 1
         orden = list(g)          # en orden de perfil; pasada() lo recorre hacia +Z
@@ -1789,8 +1790,9 @@ def generar_par(d, avisos):
             while t > 0.05 / L and not filo4_libre(s, t):
                 t -= 0.05 / L
             if t < a_cubrir[i_fin] - 1e-9:
-                aviso(avisos, "En X%s Z%s queda un rincon sin acabar: ni la T0303 ni la T0404 llegan sin "
-                      "que el filo toque la pared de enfrente" % (fmt(s.p0[0]), fmt(s.p0[1])))
+                # el rincon lo termina la T0303 despues de la T0404, cuando ya no queda el material
+                # del otro lado de la ranura
+                rinc[i_fin] = (max(0.0, t - 0.3 / L), min(1.0, a_cubrir[i_fin] + 0.5 / L))
             orden.append(s.cortar(t)[0] if t < 1.0 else s)
             del a_cubrir[i_fin]
         trabajos.append(orden)
@@ -1806,6 +1808,29 @@ def generar_par(d, avisos):
         for orden in reversed(trabajos):
             pasada(orden, ff, 4)
         P.fin_herramienta()
+
+    # ------------------------------------------------ T0303 otra vez: rincones del fondo de ranura
+    # (con compensacion) que ni la T0303 (antes) ni la T0404 (por su filo secundario) podian terminar.
+    if rinc:
+        hechos = []
+        for i, (t0, t1) in sorted(rinc.items()):
+            s = segs[i]
+            tramo = s.cortar(t1)[0] if t1 < 1.0 - 1e-9 else s
+            if t0 > 1e-9:
+                tramo = tramo.cortar(t0 / t1)[1]
+            ti = inicio_libre(tramo, True, tg3, TOL_PORTA[3])
+            if ti is None or ti > 1e-9:
+                aviso(avisos, "En X%s Z%s queda un rincon sin acabar: ni la T0303 ni la T0404 llegan sin "
+                      "que el filo toque la pared de enfrente" % (fmt(s.p0[0]), fmt(s.p0[1])))
+                if ti is None:
+                    continue
+                tramo = tramo.cortar(ti)[1]
+            hechos.append(tramo)
+        if hechos:
+            P.herramienta(3, 200, 0.0, ANG_PORTA[3])
+            for tramo in hechos:
+                pasada([tramo], ff)
+            P.fin_herramienta()
 
     # ------------------------------------------------ T0303 otra vez: lo que no alcanzaba al principio
     # (sin compensacion). Ya sin el material que saco la T0404, el porta entra.

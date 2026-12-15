@@ -564,3 +564,11 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Rey del TP4:** la parte de arriba (disco Ø7, cuello Ø4, disco Ø8) coincide con el plano en la simulación. Queda por confirmar qué marcó el profe ("no queda a semejanza del plano").
 - **Hoja de estudio:** nueva herramienta `hoja_defensa.py`. Arma un PDF para estudiar y defender las piezas del TP2: conceptos y defensa, programa del peón por partes y preguntas probables.
 - **Entregado:** 9 informes Word regenerados; los 9 Docs editados en el mismo documento (capturas, y en el TP4 también el programa, la tabla de operaciones y el tiempo, verificados contra el Word); zip nuevo de WinUnisoft del TP4 en Drive (el anterior quedó como "versión anterior"); los Docs temporales de imágenes van a la papelera; mails a los tres alumnos.
+
+## 2026-12-15 (2): rincones del fondo de ranura con la T0303
+- **Pedido:** en el alfil del TP4 el anillo seguía viéndose "mordido". Era el rincón que había quedado sin acabar en el fondo de la ranura entre los dos anillos (unos 0,7 mm de sobrante): la T0303 no entra con el porta y la T0404 no lo puede terminar sin que su filo secundario toque la pared de enfrente.
+- **Cambio en `generar_winunisoft.py`:** cuando la T0404 se frena antes de cubrir el tramo, ese pedazo (`rinc`) lo termina la T0303 en una pasada nueva, después de la T0404, cuando ya no queda material del otro lado. Si el porta tampoco entra, sigue saliendo el aviso.
+- **`informe_tp.py`:** la segunda T0303 se llama "TERMINACIÓN: RINCONES DEL FONDO DE LAS RANURAS".
+- **Resultado:** el TP2 y el TP3 no cambian. Las tres piezas del TP4 tienen 6 operaciones (la 5 es la nueva) y ya no salen avisos de rincones. Con el simulador de material, los anillos quedan dentro de 0,21 mm y los rincones terminados.
+- **Tiempos en WinUnisoft, 0 colisiones:** alfil 56:20 → 59:02, reina 50:31 → 53:48, rey 42:18 → 43:43.
+- **Entregado:** informes del TP4 regenerados; Docs editados en el mismo documento (fila nueva en la tabla de operaciones, una columna más en el programa de la reina y del rey, capturas y tiempo, verificados contra el Word); zip nuevo en Drive (el anterior quedó como "versión anterior 2"); mail a la alumna del TP4.
