@@ -284,7 +284,7 @@ def construir(args):
         if op_img and os.path.exists(op_img):
             from PIL import Image as _I
             rec = os.path.join(tmp, f'esq{n}.png')
-            _I.open(op_img).convert('RGB').crop((400, 290, 885, 640)).save(rec)
+            recortar_esquema(op_img, rec)
             celda = cell(para([im.inline(rec, 3.1)], 'center') +
                          ''.join(para([run(l, sz=16)], 'center') for l in esq.split('\n')[1:]), w4[3], 'center')
         else:
@@ -302,7 +302,7 @@ def construir(args):
             cuerpo.append(para([run('SIMULACIÓN EN WINUNISOFT (PIEZA TERMINADA, SIN COLISIONES)', sz=22, b=True)], 'center', 60, keep=True))
             from PIL import Image as _I
             rec = os.path.join(tmp, 'final.png')
-            _I.open(fin[-1]).convert('RGB').crop((250, 250, 885, 680)).save(rec)
+            recortar_esquema(fin[-1], rec)
             cuerpo.append(para([im.inline(rec, ANCHO_CM, 10.5)], 'center', 60))
 
     # 4. plano
@@ -492,6 +492,28 @@ def recorte_vista_lateral(png_plano, carpeta):
     salida = os.path.join(carpeta, 'vista_lateral.png')
     caja.crop(bb).convert('RGB').save(salida)
     return salida
+
+_CAJA = {}
+
+
+def recortar_esquema(origen, destino):
+    """Recorta una captura de WinUnisoft con el marco de su pieza (encuadrar_esquemas.py): la pieza
+    entera con margen, igual en todas las operaciones. Antes se recortaba fijo y la punta quedaba
+    pegada al borde."""
+    from PIL import Image as _I
+    import encuadrar_esquemas as enc
+    carpeta = os.path.dirname(origen)
+    if carpeta not in _CAJA:
+        fs = sorted(glob.glob(os.path.join(carpeta, 'op*.png')),
+                    key=lambda f: int(re.findall(r'\d+', os.path.basename(f))[0]))
+        _CAJA[carpeta] = enc.marco(fs[-1])
+    c = _CAJA[carpeta]
+    im = _I.open(origen).convert('RGB')
+    im.paste((255, 255, 255), (im.size[0] - 12, 0, im.size[0], im.size[1]))
+    fondo = _I.new('RGB', (c[2] - c[0], c[3] - c[1]), 'white')
+    fondo.paste(im, (-c[0], -c[1]))
+    fondo.save(destino)
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
