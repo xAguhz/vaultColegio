@@ -19,6 +19,8 @@ sys.argv = _argv
 
 CAMBIO_HTA = (1460, 1057)          # casilla "Cambio Hta." (coordenadas de pantalla, escritorio virtual)
 VISTA = (905, 105, 1790, 985)      # vista de corte (derecha)
+ZOOM_MENOS = (572, 80)             # boton Zoom(-) de la barra de herramientas
+DENTRO_VISTA = (1300, 800)         # un punto vacio de la vista de corte (la activa para el zoom)
 
 
 def boton(nombre):
@@ -40,6 +42,13 @@ def main(sub, archivo, salida):
     w.escribir((sub + "\\" + archivo).lower())
     w.combo("Return")
     time.sleep(4.0)
+    # WinUnisoft encuadra el bruto y deja la punta pegada al borde derecho: el recorrido rojo de
+    # las herramientas (aproximaciones en Z+ y salidas a X33) quedaba cortado. Un Zoom(-) en la
+    # vista de corte deja lugar alrededor de la pieza.
+    w.clic(*DENTRO_VISTA)
+    time.sleep(0.5)
+    w.clic(*ZOOM_MENOS)
+    time.sleep(1.5)
     w.clic(*CAMBIO_HTA)
     time.sleep(0.5)
     boton("marcha")
