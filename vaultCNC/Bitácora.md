@@ -605,3 +605,10 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Control:** `generar_winunisoft.py` da 0 errores en las tres (solo avisos de G00 cerca de la pieza, como en los otros TP).
 - **Error encontrado en `plano_freecad.py`:** la cota de un radio grande (R80, centro fuera de la hoja) salía sin línea de referencia. En FreeCAD 26.x la línea cosmética necesita `lineNumber` y toma la Y invertida; sin eso no se veía o salía espejada lejos del arco. Los planos anteriores no tienen radios tan grandes y no cambian.
 - **Entregado:** planos en PDF y DWG (escala 1:1 en el rótulo, IRAM 4502, ejes alineados), por mail al alumno.
+
+## 2026-12-15 (7): TP5, programas e informes (rey, alfil y peón)
+- **Programas:** `generar_winunisoft.py` en modo par, con las reglas de los TP3 y TP4: bajadas verticales G94 de la T0505 con F0,1, G00 X Z antes y después de cada ciclo, un avance por herramienta, refrentado desde X-1.6 y rincones vivos con la T0505. Las tres piezas tienen 5 operaciones (T0101, T0505, T0303, T0404 y tronzado). 0 errores.
+- **Simulación de material:** lo que falta marcado cae justo en las paredes (efecto del simulador) o es hasta 0,08 mm en la cúpula del rey y la bola del peón. El sobrante máximo es 0,45 mm en el fondo vivo de la ranura en V de la base, que el radio de la plaquita no alcanza.
+- **WinUnisoft, 0 colisiones:** rey 49:02, alfil 43:37, peón 48:20. Capturas de la hoja de proceso en `sc_esq/TP5_*`.
+- **Entregado:** 3 informes Word (14 páginas, con las fichas de las herramientas), carpeta propia en Drive con los Docs, los planos y el zip de WinUnisoft, y mail al alumno con los informes en Word y PDF, el zip y las capturas.
+
