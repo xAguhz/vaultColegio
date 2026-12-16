@@ -993,7 +993,9 @@ def generar_par(d, avisos):
     # ------------------------------------------------ T0101: refrentado, G90 y contorno
     P.herramienta(1, 150)
     P.g00(xseg, 5.0)
-    P.g00(0.0)
+    # la punta teorica arranca en X-2*rn: asi el radio de punta corta hasta el eje (X0) y
+    # no queda un piquito en el centro de la cara
+    P.g00(-2 * R_PUNTA[1] if COMPENSAR_PUNTA else 0.0)
     P.g01(z=0.0, feed=".3")
     P.g01(xseg)
     for i in mapa.celdas(0.0 + DZ, mapa.ztop):
@@ -1859,8 +1861,57 @@ def generar_par(d, avisos):
                 pasada([tramo], ff)
             P.fin_herramienta()
 
-    # ------------------------------------------------ T0505 tronzado
+    # ------------------------------------------------ T0505 rincones a 90 grados y tronzado
+    # Donde un cilindro termina contra una pared que sube, la T0303/T0404 deja el radio de
+    # su punta (0,4) en el rincon. Si la cuchilla entra ahi sin tocar el perfil (todo su
+    # ancho queda a ese radio o por debajo), baja una vez hasta el cilindro apoyada en la
+    # pared: el rincon queda vivo (solo el radio 0,2 de la cuchilla).
+    rincones = []
+    for k in range(1, len(per) - 1):
+        a, b, c = per[k - 1], per[k], per[k + 1]
+        if b.get("arco") or c.get("arco"):
+            continue
+        xa, za_, xb, zb_, xc, zc_ = (float(a["x"]), float(a["z"]), float(b["x"]),
+                                      float(b["z"]), float(c["x"]), float(c["z"]))
+        if abs(xa - xb) < 1e-9 and za_ > zb_ + 1e-9 and abs(zb_ - zc_) < 1e-9 and xc > xb + 1e-9:
+            rincones.append((zb_, xb))                        # cilindro, y la pared en su -Z
+        elif abs(za_ - zb_) < 1e-9 and xa > xb + 1e-9 and abs(xb - xc) < 1e-9 and zc_ < zb_ - 1e-9:
+            rincones.append((round(zb_ - ANCHO_T5, 3), xb))   # la pared en el +Z del cilindro
+    # bajadas G94 que ya hizo la T0505: (X, Z) de cada una
+    import re as _re
+    bajadas5, t5, cx, cz, en94 = [], False, None, None, False
+    for l in P.l:
+        if _re.match(r"T\d{4}$", l):
+            t5 = (l == "T0505")
+        mx, mz = _re.search(r"X(-?[0-9.]+)", l), _re.search(r"Z(-?[0-9.]+)", l)
+        if l.startswith("G94"):
+            en94 = True
+        elif l[:1] not in "XZ":
+            en94 = False
+        cx = float(mx.group(1)) if mx else cx
+        cz = float(mz.group(1)) if mz else cz
+        if t5 and en94 and cx is not None and cz is not None:
+            bajadas5.append((cx, cz))
+    hechos5 = []
+    for z0, xr in rincones:
+        celdas = list(mapa.celdas(z0 + 0.1, z0 + ANCHO_T5 - 0.1))   # sin las paredes
+        if not celdas or max(pmax[i] for i in celdas) > xr / 2 + 1e-3:
+            continue                                          # la cuchilla comeria el perfil
+        if any(abs(x - xr) < 0.011 and abs(z - z0) < 0.06 for x, z in bajadas5):
+            continue                                          # ya la hizo la T0505
+        hechos5.append((z0, xr))
     P.herramienta(5, 120, ANCHO_T5)
+    for z0, xr in hechos5:
+        xs = redondo(min(2 * mapa.maximo(z0 - 0.5, z0 + ANCHO_T5 + 0.5) + 1.0, xseg))
+        P.g00(xseg)
+        P.g00(z=z0)
+        P.linea("G00 X%s Z%s" % (fmt(xs), fmt(z0)))       # G00 X Z antes del ciclo
+        P.ciclo("G94", "X%s Z%s" % (fmt(xr), fmt(z0)), ".1")
+        P.camino.append(("F", 5, [(z0, xs / 2), (z0, xr / 2)]))
+        mapa.corte_ancho(z0, z0 + ANCHO_T5, xr / 2)
+        P.linea("G00 X%s Z%s" % (fmt(xs), fmt(z0)))       # y despues
+        P.x, P.z = xs, z0
+        P.g00(xseg)
     P.g00(xseg, z_parte)
     P.g01(-1.0, feed=".08")
     mapa.corte_ancho(z_parte, z_parte + ANCHO_T5, 0.0)
