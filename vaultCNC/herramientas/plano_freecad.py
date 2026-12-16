@@ -472,9 +472,12 @@ def acotar(doc, page, v1, v2, v3, lay, zs, arriba, abajo, tr, L, rmax, s):
             nota.Y = float(getattr(v1.Y, "Value", v1.Y)) + ly + 1.5
             q = (-arco["pr"], y1(arco["pz"]))
             fin = ((lx + 8) / s, y1(arco["pz"]) - 7 / s)
-            tag = v1.makeCosmeticLine(V(q[0], q[1], 0), V(fin[0], fin[1], 0))
+            # FreeCAD 26.x toma la Y de las lineas cosmeticas invertida (con la Y sin invertir la
+            # linea salia espejada respecto del centro de la vista, lejos del radio)
+            tag = v1.makeCosmeticLine(V(q[0], -q[1], 0), V(fin[0], -fin[1], 0))
             ce = v1.getCosmeticEdge(tag)
-            ce.Format = {'style': 1, 'weight': 0.25, 'color': (0.0, 0.0, 0.0, 1.0), 'visible': True}
+            # desde FreeCAD 26.x sin 'lineNumber' la linea no se dibuja (1 = continua)
+            ce.Format = {'style': 1, 'weight': 0.25, 'color': (0.0, 0.0, 0.0, 1.0), 'visible': True, 'lineNumber': 1}
             continue
         nueva_cota(doc, page, "Radius", v1, ["Edge%d" % hallado], lx, ly, "R%.2w", arco["R"], 3.0)
 
