@@ -612,3 +612,13 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **WinUnisoft, 0 colisiones:** rey 49:02, alfil 43:37, peón 48:20. Capturas de la hoja de proceso en `sc_esq/TP5_*`.
 - **Entregado:** 3 informes Word (14 páginas, con las fichas de las herramientas), carpeta propia en Drive con los Docs, los planos y el zip de WinUnisoft, y mail al alumno con los informes en Word y PDF, el zip y las capturas.
 
+
+## 2026-12-16: la T0505 corta solo bajando en X (TP3 y TP4)
+- **Pedido (corrección):** la T0505 es una cuchilla de ranurar: corta cuando baja en X. En los programas, los G94 encadenados (líneas que solo cambian Z) hacían volver la herramienta en Z con avance, arrastrando el inserto. Consigna: bajar de una hasta la X final aprovechando todo el largo útil, subir, correrse un poco en Z y volver a bajar, con la menor cantidad de pasadas.
+- **Decisiones:** paso en Z entre bajadas de 2,9 mm (solape de 0,15 mm con el inserto de 3,05); en fondos inclinados cada bajada va hasta el perfil; entre dos G94 seguidos va un solo G00 X Z, que sirve de "después" de uno y "antes" del otro; alcance: TP3 y TP4.
+- **Cambio en `generar_winunisoft.py`:** cada bajada es un G94 propio que arranca en su misma Z (así el ciclo no vuelve en Z a avance). Con largo útil de 13,6 mm de radio (80 % de 17), todas las bajadas llegan al fondo en una sola pasada. Si entre dos bajadas el salto supera 2,9 mm, se reparten parejas entre la primera y la última, cada una a la X más honda que permite el perfil. El G94 de la base también dejó de encadenar líneas de Z.
+- **Control:** 0 errores en las 6 piezas; cada G94 tiene antes un G00 con la misma Z; no quedan líneas de continuación. Bajadas de la T0505: TP3 alfil 20, reina 21, rey 27; TP4 alfil 20, reina 19, rey 18.
+- **WinUnisoft, 0 colisiones (antes → ahora):** TP3 alfil 61:14 → 38:13, reina 54:06 → 35:56, rey 58:56 → 41:23; TP4 alfil 59:00 → 46:32, reina 53:47 → 44:50, rey 43:42 → 31:38.
+- **Docs:** el programa está en una tabla de tres columnas; un borrado no puede cruzar de una celda a otra, así que se reemplaza celda por celda. Se cambiaron solo el programa, el tiempo y las capturas/trayectoria; el resto del Doc (fechas y textos editados por los alumnos) no se tocó.
+- **Entregado:** capturas, informes y Docs actualizados en el mismo documento; zips nuevos en Drive (los anteriores quedaron como "versión anterior"); programas e informes (Word y PDF exportados de los Docs) en el pendrive.
+- **Pendiente:** el TP2 todavía ensancha ranuras con un G90 de costado y el alfil y el peón del TP5 tienen G94 encadenados; necesitan el mismo arreglo.

@@ -1584,11 +1584,10 @@ def generar_par(d, avisos):
             else:
                 nuevos.append((z0, z0 + w, [(z0, xd)]))
         tramos += nuevos
-        # Como en la carpeta del curso: las bajadas seguidas van en un solo G94 (la primera
-        # linea con G94 y las demas solo con X/Z), con un G00 antes y otro despues de la tanda.
-        # Cada linea del G94 vuelve en Z hasta la Z de partida a su profundidad, asi que una
-        # bajada se suma a la tanda solo si ese retorno no corta por debajo de la pieza (deja el
-        # sobremetal del acabado) y no come de costado mas de LAT_MAX_T5.
+        # La T0505 es de ranurar: corta bajando en X. Cada bajada es un G94 propio que arranca
+        # en su misma Z (asi el ciclo no vuelve en Z a avance arrastrando el inserto). Entre una
+        # bajada y la siguiente va un solo G00 X Z, que es el "despues" de un ciclo y el "antes"
+        # del otro (consigna del 16/12).
         def rapido(x=None, z=None):
             x1 = P.x if x is None else redondo(x)
             z1 = P.z if z is None else redondo(z)
@@ -1600,15 +1599,6 @@ def generar_par(d, avisos):
             P.camino.append(("R", 5, [(P.z, P.x / 2), (z1, x1 / 2)]))
             P.x, P.z = x1, z1
 
-        def encadenable(zs, z0, xd):
-            za, zb = min(z0, zs), max(z0, zs) + w
-            for c in mapa.celdas(za, zb):
-                if xd / 2 < pmax[c] + sem_r - 1e-6:
-                    return False
-                if not (z0 - 1e-9 <= mapa.z[c] <= z0 + w + 1e-9) and mapa.R[c] - xd / 2 > LAT_MAX_T5 + 1e-9:
-                    return False
-            return True
-
         for zlo, zhi, bajadas in tramos:
             # el G00 baja hasta 1 mm por encima del material, con 0,5 mm de margen en Z a cada lado
             xtop = 2 * mapa.maximo(zlo - 0.5, zhi + 0.5)
@@ -1617,31 +1607,42 @@ def generar_par(d, avisos):
                              key=lambda q: -q[0])
             if not bajadas:
                 continue
-            zs, x_ant = None, None
+            # entre dos bajadas seguidas no mas de PASO_BAJADA (solape de 0,15 mm con el inserto de
+            # 3,05): si algun salto es mayor, se reparten parejas entre la primera y la ultima, cada
+            # una a la X mas honda que permite el perfil (nunca menos bajadas que antes)
+            saltos = [a[0] - b[0] for a, b in zip(bajadas, bajadas[1:])]
+            if saltos and max(saltos) > PASO_BAJADA + 1e-9:
+                z_a, z_b = bajadas[0][0], bajadas[-1][0]
+                n = max(len(bajadas), int(math.ceil((z_a - z_b) / PASO_BAJADA - 1e-9)) + 1)
+                while True:
+                    zz = [round(z_a - k * (z_a - z_b) / (n - 1), 1) for k in range(n)]
+                    if max(a - b for a, b in zip(zz, zz[1:])) <= PASO_BAJADA + 1e-9:
+                        break
+                    n += 1
+                bajadas = [(z, xdz(z)) for z in zz]
+            zs = None
             for z0, xd in bajadas:
                 if 2 * mapa.maximo(z0, z0 + w) <= xd + 0.05:
                     continue
-                if zs is None or not encadenable(zs, z0, xd):
-                    if zs is not None:
-                        P.linea("G00 X%s Z%s" % (fmt(xs), fmt(zs)))    # cierra la tanda anterior
-                    zs = z0
+                if zs is None:
                     if abs(P.x - xseg) > 1e-6 and abs(P.x - xs) > 1e-6:
                         rapido(x=xseg)
-                    rapido(z=zs)
+                    rapido(z=z0)
                     rapido(x=xs)
+                else:
+                    P._revisar_rapido(P.x, P.z, xs, z0)
+                    P.linea("G00 X%s Z%s" % (fmt(xs), fmt(z0)))
+                    P.camino.append(("R", 5, [(zs, xs / 2), (z0, xs / 2)]))
+                    P.x, P.z = xs, z0
+                zs = z0
                 hondo = xs
                 while hondo > xd + 1e-9:
+                    # si no llega de una (80 % del largo util), sigue bajando en la misma Z
                     hondo = max(xd, round(hondo - 2 * BAJADA_MAX_T5, 1))
-                    # en la tanda, la X que no cambia no se repite (como en la carpeta)
-                    if P.ciclo_act == "G94" and abs(hondo - x_ant) < 1e-9:
-                        P.ciclo("G94", "Z%s" % fmt(z0), ".1")
-                    else:
-                        P.ciclo("G94", "X%s Z%s" % (fmt(hondo), fmt(z0)), ".1")
-                    x_ant = hondo
-                    P.camino.append(("R", 5, [(zs, xs / 2), (z0, xs / 2)]))
-                    P.camino.append(("F", 5, [(z0, xs / 2), (z0, hondo / 2), (zs, hondo / 2)]))
-                    P.camino.append(("R", 5, [(zs, hondo / 2), (zs, xs / 2)]))
-                    P.m.corte_ancho(min(z0, zs), max(z0, zs) + w, hondo / 2)
+                    P.ciclo("G94", "X%s Z%s" % (fmt(hondo), fmt(z0)), ".1")
+                    P.camino.append(("F", 5, [(z0, xs / 2), (z0, hondo / 2)]))
+                    P.camino.append(("R", 5, [(z0, hondo / 2), (z0, xs / 2)]))
+                    P.m.corte_ancho(z0, z0 + w, hondo / 2)
                 P.x, P.z = xs, zs
             P.linea("G00 X%s Z%s" % (fmt(xs), fmt(zs)))
             rapido(x=xseg)
@@ -2152,12 +2153,11 @@ def generar(d, avisos):
             while True:
                 zc = max(zc, z_parte)
                 mapa.corte_ancho(zc, base["z"], base["x"] / 2)
-                if primero:
-                    P.ciclo("G94", "X%s Z%s" % (fmt(base["x"]), fmt(zc)), ".1")
-                else:
-                    P.linea("Z%s" % fmt(zc))
-                P.camino.append(("F", 5, [(zs, xseg / 2), (zs, base["x"] / 2),
-                                          (zc, base["x"] / 2), (zc, xseg / 2)]))
+                # cada bajada es un G94 propio en su Z (sin volver en Z a avance)
+                P.linea("G00 X%s Z%s" % (fmt(xseg), fmt(zc)))
+                P.ciclo("G94", "X%s Z%s" % (fmt(base["x"]), fmt(zc)), ".1")
+                P.camino.append(("F", 5, [(zc, xseg / 2), (zc, base["x"] / 2)]))
+                P.camino.append(("R", 5, [(zc, base["x"] / 2), (zc, xseg / 2)]))
                 primero = False
                 if zc <= z_parte + 1e-9:
                     break
