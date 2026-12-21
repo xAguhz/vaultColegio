@@ -81,7 +81,7 @@ Este procedimiento está escrito en inglés técnico simplificado (ASD-STE100) p
 2. Use the speeds of group P for SAE 4140: T0101 150 m/min; T0303 and T0404 200 m/min; T0505 120 m/min. [[Errores y correcciones#Herramientas y catálogo]] (HC-1).
 3. Select the tool by material. Use the A4G…GMN insert for steel. (HC-2).
 4. Look at the full range of each catalog value. Compare the values. Then choose one and write the reason. [[Errores y correcciones#Herramientas y catálogo]] (HC-6).
-5. Check the minimum cut of the chip breaker. RP needs 1,1 mm or more per side. FP needs 0,3 mm or more. (HC-3).
+5. Measure the depth of cut in the current `.nc` file. Check that it is in the range of the chip breaker. Kennametal RP needs 1,1 mm or more per side. Kennametal FP needs 0,3 mm or more. Other brands have other limits. (HC-3, HC-8).
 6. Leave 0,6 mm per side after roughing. Then the T0303 cuts 0,3 mm. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-2, DB-3).
 7. Use the real insert width of the T0505: 3,05 mm, radius 0,2. Use the holder 2020K0317 (20×20). (HC-4, HC-5).
 8. Write the insert nose radius in the `.prj`: 0,8 for CNMG120408; 0,4 for VNMG160404. [[Errores y correcciones#Radio de punta y compensación]] (RP-1).

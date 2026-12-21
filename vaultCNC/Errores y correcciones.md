@@ -197,6 +197,7 @@ Elección de herramientas, Vc y rangos del catálogo Kennametal.
 | HC-5 | 2026-11-25 | El A4SM 2016K0317 tiene mango 20×16; existe el 2020K0317 de 20×20. | Catálogo. | Se usa el 2020K0317 en el modo par. | Elegí el mango que cabe en la torreta (20×20). | [[Bitácora#2026-11-25: transcripción del catálogo Kennametal]] |
 | HC-6 | 2026-11-25 | El catálogo no cambia la velocidad según la dureza ni el rompevirutas. | Verificación. | Se tomó el valor de arranque; el rango sale del gráfico. | Mirá el rango entero antes de elegir un valor. | [[Bitácora#2026-11-24 (noche): consigna G90 y velocidades verificadas]] |
 | HC-7 | 2026-11-24 | Preguntas abiertas: modelo real del torno, Wansoft vs WinUnisoft, M03/M04 al revés en la carpeta, 6 mm de más en el tronzado. | Lectura de la carpeta. | Sin cerrar; se adoptó el estándar Fanuc. | Registrá las preguntas abiertas en el informe. | [[Bitácora#2026-11-24: se crea el vault]] |
+| HC-8 | 2026-12-21 | La guía de herramientas decía que el desbaste es de 1 mm por lado y descartaba el rompevirutas RP de Mitsubishi. | Revisión contra los `.nc`. | Los programas desbastan 3 mm por lado: el RP sirve. Se corrigieron la guía y la nota de Kennametal. | Medí la pasada en el `.nc` actual, no en una nota. | [[Bitácora#2026-12-21: colores en el vault y corrección de la guía de herramientas]] |
 
 ## Capturas e informes
 
@@ -287,6 +288,7 @@ Trabajo con subagentes.
 | AG-1 | 2026-11-24 | Un agente se cortó por el límite de uso de Sonnet a mitad de la tarea. | Aviso. | El orquestador revisó lo que dejó. | Revisá el resultado parcial de un agente cortado. | [[Bitácora#2026-11-24 (noche): herramientas elegidas por el orquestador y vista lateral]] |
 | AG-2 | 2026-11-25 | Los 9 agentes del catálogo, lanzados juntos, fallaron sin dar el motivo; de a 3 o 4 anduvieron. Dos se cortaron por el límite de 5 horas. | Fallas. | Lanzar de a 3 o 4. | Lanzá como máximo 4 agentes a la vez. | [[Bitácora#2026-11-25: transcripción del catálogo Kennametal]] |
 | AG-3 | 2026-11-25 | El texto extraído del PDF desarma las tablas. | Método. | Se compara con la imagen y se marca `(?)`. | Compará cada tabla con la imagen de la página. | [[Bitácora#2026-11-25: transcripción del catálogo Kennametal]] |
+| AG-4 | 2026-12-16 | Se lanzaron 11 agentes juntos, contra la regla de AG-2, y el límite de uso cortó a 6. | Aviso de error. | Se retomaron desde donde estaban. | Lanzá como máximo 4 agentes a la vez. | [[Bitácora#2026-12-21: colores en el vault y corrección de la guía de herramientas]] |
 
 ## Ejercicios DPM III
 

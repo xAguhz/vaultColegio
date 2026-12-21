@@ -1,0 +1,99 @@
+/* Colores del vault CNC. Para apagarlos: Ajustes > Apariencia > Fragmentos CSS > colores-cnc */
+.theme-light {
+  --cnc-azul: #1f6fb2;
+  --cnc-verde: #2b8043;
+  --cnc-violeta: #7a46b8;
+  --cnc-naranja: #b3590a;
+  --cnc-rojo: #bd2f3b;
+  --cnc-turquesa: #0e7c86;
+  --cnc-dorado: #8a6500;
+  --cnc-rosa: #b0357f;
+  --cnc-gris: #66707c;
+}
+.theme-dark {
+  --cnc-azul: #6cb6ff;
+  --cnc-verde: #7ddb95;
+  --cnc-violeta: #c39bf5;
+  --cnc-naranja: #ffa657;
+  --cnc-rojo: #ff8a8f;
+  --cnc-turquesa: #5fd3dc;
+  --cnc-dorado: #e8c35a;
+  --cnc-rosa: #f58fca;
+  --cnc-gris: #9aa6b2;
+}
+
+/* Títulos, enlaces y texto */
+body {
+  --h1-color: var(--cnc-azul);
+  --h2-color: var(--cnc-turquesa);
+  --h3-color: var(--cnc-violeta);
+  --h4-color: var(--cnc-naranja);
+  --h5-color: var(--cnc-verde);
+  --h6-color: var(--cnc-gris);
+  --link-color: var(--cnc-azul);
+  --link-external-color: var(--cnc-turquesa);
+  --bold-color: var(--cnc-naranja);
+  --code-normal: var(--cnc-rosa);
+  --tag-color: var(--cnc-verde);
+  --tag-background: color-mix(in srgb, var(--cnc-verde) 14%, transparent);
+  --hr-color: var(--cnc-turquesa);
+  --checkbox-color: var(--cnc-verde);
+  --blockquote-border-color: var(--cnc-violeta);
+}
+.markdown-rendered h1, .cm-s-obsidian .HyperMD-header-1 {
+  border-bottom: 2px solid var(--cnc-azul);
+  padding-bottom: 4px;
+}
+.markdown-rendered h2, .cm-s-obsidian .HyperMD-header-2 {
+  border-bottom: 1px solid color-mix(in srgb, var(--cnc-turquesa) 45%, transparent);
+}
+
+/* Tablas: encabezado de color y filas alternadas */
+body {
+  --table-header-background: color-mix(in srgb, var(--cnc-azul) 18%, transparent);
+  --table-header-color: var(--cnc-azul);
+}
+.markdown-rendered th, .cm-s-obsidian .cm-table-widget th {
+  background-color: transparent; /* el color ya lo pone la fila */
+}
+.markdown-rendered tbody tr:nth-child(even) > td, .cm-s-obsidian .cm-table-widget tbody tr:nth-child(even) > td {
+  background-color: color-mix(in srgb, var(--cnc-azul) 6%, transparent);
+}
+
+/* Panel de archivos: un color por carpeta */
+.nav-folder-title { border-radius: 0 4px 4px 0; }
+.nav-folder-title[data-path="Programación"] { color: var(--cnc-azul); font-weight: 600; border-left: 3px solid var(--cnc-azul); }
+.nav-folder-title[data-path^="Programación/"] { color: var(--cnc-azul); }
+.nav-folder-title[data-path="Torno"] { color: var(--cnc-turquesa); font-weight: 600; border-left: 3px solid var(--cnc-turquesa); }
+.nav-folder-title[data-path^="Torno/"] { color: var(--cnc-turquesa); }
+.nav-folder-title[data-path="TPs"] { color: var(--cnc-violeta); font-weight: 600; border-left: 3px solid var(--cnc-violeta); }
+.nav-folder-title[data-path^="TPs/"] { color: var(--cnc-violeta); }
+.nav-folder-title[data-path="Trabajos"] { color: var(--cnc-verde); font-weight: 600; border-left: 3px solid var(--cnc-verde); }
+.nav-folder-title[data-path^="Trabajos/"] { color: var(--cnc-verde); }
+.nav-folder-title[data-path="Catálogos"] { color: var(--cnc-naranja); font-weight: 600; border-left: 3px solid var(--cnc-naranja); }
+.nav-folder-title[data-path^="Catálogos/"] { color: var(--cnc-naranja); }
+.nav-folder-title[data-path="Kennametal"] { color: var(--cnc-dorado); font-weight: 600; border-left: 3px solid var(--cnc-dorado); }
+.nav-folder-title[data-path^="Kennametal/"] { color: var(--cnc-dorado); }
+.nav-folder-title[data-path="WinUnisoft"] { color: var(--cnc-rosa); font-weight: 600; border-left: 3px solid var(--cnc-rosa); }
+.nav-folder-title[data-path^="WinUnisoft/"] { color: var(--cnc-rosa); }
+.nav-folder-title[data-path="Piezas"] { color: var(--cnc-rosa); font-weight: 600; border-left: 3px solid var(--cnc-rosa); }
+.nav-folder-title[data-path^="Piezas/"] { color: var(--cnc-rosa); }
+.nav-folder-title[data-path="Planos"] { color: var(--cnc-rosa); font-weight: 600; border-left: 3px solid var(--cnc-rosa); }
+.nav-folder-title[data-path^="Planos/"] { color: var(--cnc-rosa); }
+.nav-folder-title[data-path="Informes"] { color: var(--cnc-rosa); font-weight: 600; border-left: 3px solid var(--cnc-rosa); }
+.nav-folder-title[data-path^="Informes/"] { color: var(--cnc-rosa); }
+.nav-folder-title[data-path="Adjuntos"] { color: var(--cnc-gris); font-weight: 600; border-left: 3px solid var(--cnc-gris); }
+.nav-folder-title[data-path^="Adjuntos/"] { color: var(--cnc-gris); }
+.nav-folder-title[data-path="Manuales_PDF"] { color: var(--cnc-gris); font-weight: 600; border-left: 3px solid var(--cnc-gris); }
+.nav-folder-title[data-path^="Manuales_PDF/"] { color: var(--cnc-gris); }
+.nav-folder-title[data-path="herramientas"] { color: var(--cnc-gris); font-weight: 600; border-left: 3px solid var(--cnc-gris); }
+.nav-folder-title[data-path^="herramientas/"] { color: var(--cnc-gris); }
+
+/* Notas principales */
+.nav-file-title[data-path="00 Inicio.md"] { color: var(--cnc-azul); font-weight: 600; }
+.nav-file-title[data-path="01 Método de trabajo.md"] { color: var(--cnc-azul); font-weight: 600; }
+.nav-file-title[data-path="02 Glosario.md"] { color: var(--cnc-azul); font-weight: 600; }
+.nav-file-title[data-path="Bitácora.md"] { color: var(--cnc-turquesa); font-weight: 600; }
+.nav-file-title[data-path="Errores y correcciones.md"] { color: var(--cnc-rojo); font-weight: 600; }
+.nav-file-title[data-path="Procedimiento para IA (STE100).md"] { color: var(--cnc-verde); font-weight: 600; }
+.nav-file-title[data-path="Sesiones y equipo de agentes.md"] { color: var(--cnc-verde); font-weight: 600; }

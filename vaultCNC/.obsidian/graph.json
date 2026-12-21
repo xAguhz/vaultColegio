@@ -6,7 +6,78 @@
   "hideUnresolved": false,
   "showOrphans": true,
   "collapse-color-groups": true,
-  "colorGroups": [],
+  "colorGroups": [
+    {
+      "query": "path:\"Errores y correcciones\"",
+      "color": {
+        "a": 1,
+        "rgb": 14700634
+      }
+    },
+    {
+      "query": "path:\"Procedimiento para IA\" OR path:\"Sesiones y equipo\"",
+      "color": {
+        "a": 1,
+        "rgb": 4171868
+      }
+    },
+    {
+      "query": "path:\"Trabajos/\"",
+      "color": {
+        "a": 1,
+        "rgb": 4171868
+      }
+    },
+    {
+      "query": "path:\"TPs/\"",
+      "color": {
+        "a": 1,
+        "rgb": 10120150
+      }
+    },
+    {
+      "query": "path:\"Programación/\"",
+      "color": {
+        "a": 1,
+        "rgb": 3903449
+      }
+    },
+    {
+      "query": "path:\"Torno/\"",
+      "color": {
+        "a": 1,
+        "rgb": 2336432
+      }
+    },
+    {
+      "query": "path:\"Bitácora\"",
+      "color": {
+        "a": 1,
+        "rgb": 2336432
+      }
+    },
+    {
+      "query": "path:\"Catálogos/\"",
+      "color": {
+        "a": 1,
+        "rgb": 14711583
+      }
+    },
+    {
+      "query": "path:\"Kennametal/\"",
+      "color": {
+        "a": 1,
+        "rgb": 13081118
+      }
+    },
+    {
+      "query": "path:\"Piezas/\" OR path:\"WinUnisoft/\"",
+      "color": {
+        "a": 1,
+        "rgb": 14047909
+      }
+    }
+  ],
   "collapse-display": true,
   "showArrow": false,
   "textFadeMultiplier": 0,
@@ -17,6 +88,6 @@
   "repelStrength": 10,
   "linkStrength": 1,
   "linkDistance": 250,
-  "scale": 1,
+  "scale": 0.4444444444444444,
   "close": false
 }

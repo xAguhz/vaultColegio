@@ -636,7 +636,15 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
   - El Kennametal Universal ya estaba fichado en `Kennametal/`. El backup trae una segunda copia, con distinto contenido binario.
 - **Correcciones al procedimiento:** el borrador decía "plane" donde va "drawing" (plano). También permitía líneas de continuación del G94 que cambian Z, que es justo el error de la T0505.
 - **Tropiezo:** a mitad del fichado se agotó el límite de uso. Seis agentes de catálogos se cortaron y se retomaron desde donde estaban.
-- **Fichado terminado:** quedaron 174 notas en `Catálogos/`, de 9 agentes. El índice general es [[00 Catálogos]]. La guía [[Elegir herramienta desde el plano]] trae un procedimiento en STE100, una tabla de dónde está cada dato, equivalencias entre marcas para la T0101, la T0303 y la T0505, y un ejemplo resuelto con Mitsubishi.
+- **Fichado terminado:** quedaron 176 notas en `Catálogos/`, de 9 agentes. El índice general es [[00 Catálogos]]. La guía [[Elegir herramienta desde el plano]] trae un procedimiento en STE100, una tabla de dónde está cada dato, equivalencias entre marcas para la T0101, la T0303 y la T0505, y un ejemplo resuelto con Mitsubishi.
   - Lo no confirmado queda con (?): códigos de ISCAR, profundidad del KGEHR de Korloy y ángulo de copiado del PVJN de Mitsubishi.
-- **Trampa nueva:** el rompevirutas RP de Mitsubishi pide ap de 1,5 mm como mínimo; el RP de Kennametal, 1,1 mm. Con 1 mm por lado hay que pasar al MP.
+- **Trampa nueva:** el rompevirutas RP de Mitsubishi pide ap de 1,5 mm como mínimo; el RP de Kennametal, 1,1 mm. Los programas actuales desbastan 3 mm por lado, así que el RP sirve (corregido el 2026-12-21).
 - **Sesión "Nuevo CNC.":** escribió un "Estado actual" en [[00 Inicio]] con datos del 2026-12-09. Se actualizó al 2026-12-16 y se le avisó que solo mande informes.
+
+## 2026-12-21: colores en el vault y corrección de la guía de herramientas
+- **Colores:** el fragmento `.obsidian/snippets/colores-cnc.css` da un color a cada carpeta, a las notas principales, a los títulos, a las tablas y a las etiquetas. Funciona en tema claro y oscuro, sin plugins. El grafo usa los mismos colores por carpeta. Se apaga en Ajustes > Apariencia > Fragmentos CSS.
+  - Azul: inicio, método y programación. Turquesa: torno y bitácora. Violeta: TPs. Verde: trabajos y procedimiento. Naranja: catálogos. Dorado: Kennametal. Rosa: piezas, planos, informes y WinUnisoft. Rojo: errores. Gris: archivos de apoyo.
+  - Se probó en una copia del vault, con capturas en los dos temas.
+- **Corrección:** la guía [[Elegir herramienta desde el plano]] decía que el desbaste es de 1 mm por lado. En los `.nc` es de 3 mm (el TP2 también usa 1,6), así que el RP de Mitsubishi entra en rango. Ver HC-8 en [[Errores y correcciones]].
+- **Diferencia con el catálogo:** Mitsubishi recomienda ranurar por tramos para cortar la viruta; el curso baja de una sola vez. Quedó anotado en la guía. No se cambia ningún programa.
+- **Agentes:** se anotó AG-4: 11 agentes juntos agotaron el límite de uso.
