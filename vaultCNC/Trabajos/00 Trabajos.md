@@ -1,0 +1,21 @@
+---
+tags: [trabajo, cnc]
+---
+# Trabajos (TP) del vault CNC
+
+Una nota por trabajo, para retomar o repetir sin el historial. Fuente: [[Bitácora]] y [[00 Inicio]].
+
+| TP | Piezas | Estado | Aprobado | Nota |
+|---|---|---|---|---|
+| TP2 | peón, alfil, reina (en par, ranurado G90) | aprobado | 2026-12-16 | [[TP2]] |
+| TP3 | alfil, reina, rey | aprobado | 2026-12-16 | [[TP3]] |
+| TP4 | alfil, reina, rey | aprobado | 2026-12-16 | [[TP4]] |
+| TP5 | rey, alfil, peón | en espera (decisión del usuario) | sin aprobar | [[TP5]] |
+| TP 7°1 | peón, alfil, torre | entregado | sin dato | [[TP71]] |
+| DPM III | 16 ejercicios de programación | entregado | sin dato | [[DPM3]] |
+| TP originales | peón, alfil | referencia del curso | no aplica | [[TP Peón y Alfil originales]] |
+
+## Pendientes abiertos
+- TP5: alfil y peón con G94 encadenados; falta el arreglo de una bajada por G94.
+- TP7.1: sin la regla de bajadas verticales de la T0505.
+- DPM III: aviso de colisión del G76 con paso de 4 mm o más (limitación de WinUnisoft).

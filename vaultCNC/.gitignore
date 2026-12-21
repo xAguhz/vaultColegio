@@ -8,3 +8,10 @@ __pycache__/
 
 # Transcripción del catálogo Kennametal (material de Kennametal): solo local
 Kennametal/
+
+# Manuales y catálogos de fabricantes (PDF con copyright): solo local
+Manuales_PDF/
+
+# Fichas de catálogos de fabricantes (material con copyright): solo local
+# Se suben solo el índice y la guía de selección
+Catálogos/*/

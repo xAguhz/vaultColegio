@@ -1,0 +1,246 @@
+---
+tipo: procedimiento
+idioma: en (ASD-STE100)
+tags: [procedimiento, cnc, ste100, agentes]
+---
+
+# Procedimiento para IA (STE100)
+
+Este procedimiento está escrito en inglés técnico simplificado (ASD-STE100) para otras sesiones y modelos de IA. Va de «recibir un TP nuevo» a «entregar e informar». Cada regla enlaza con el error que evita en [[Errores y correcciones]]. Contexto: [[01 Método de trabajo]], [[00 Inicio]], [[Bitácora]].
+
+> [!warning] Who edits the vault
+> Only the main session edits the vault and uses git. Other sessions send a report (see section 13).
+
+## Terms (use the same word for the same thing)
+
+| Term | Meaning |
+|---|---|
+| TP | one practical job for one student |
+| piece | one chess piece (pawn, bishop, rook, queen, king) |
+| JSON | the file `Piezas/<name>.json` |
+| program | the `.nc` file |
+| project | the WinUnisoft files `.prj .nc .txt .wmf` |
+| plunge | one cut down in X with the T0505 grooving tool |
+| report | the student document (Word and Google Doc) |
+| main session | the session that edits the vault and uses git |
+
+## 1. Receive a new TP
+
+1. Read [[00 Inicio]], [[01 Método de trabajo]] and `Piezas/FORMATO.md`.
+2. Read the last 10 entries of [[Bitácora]]. Use `rg` to find the topic.
+3. Read [[Errores y correcciones]]. Do not repeat a listed error.
+4. Ask the user for the data in step 2 before you start. Do not guess.
+
+## 2. Data to ask the user
+
+1. Ask for the course. Prevents a wrong title block. [[Errores y correcciones#Planos e IRAM 4502]] (PL-9).
+2. Ask for the student, the TP number and the date. Use the TP number in the vault. Do not write names.
+3. Ask for the pieces and the sketch or drawing.
+4. Ask for the bar diameter. The default is Ø30 with a base of Ø26.
+5. Ask for the material. SAE 4140 is group P. Prevents wrong speeds. [[Errores y correcciones#Herramientas y catálogo]] (HC-1).
+6. Ask which rules apply to this TP:
+   - Grooving with G90 or with vertical G94 plunges. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-4).
+   - Tip radius compensation on or off. [[Errores y correcciones#Radio de punta y compensación]] (RP-7, RP-8).
+   - Which students get a changed rule. Do not apply a new rule to an old TP without a request.
+7. If the sketch has dimensions that do not agree, tell the user. Measure with a known scale. [[Errores y correcciones#Planos e IRAM 4502]] (PL-23).
+
+## 3. Write the JSON of the piece
+
+1. Write `Piezas/<name>.json` in the format of `Piezas/FORMATO.md`.
+2. Use diameter for `x`. Use negative `z` toward the base.
+3. Put the points in order from the tip (Z0) to the base.
+4. Use round values. Use 0,1 mm, or 0,05 mm for R3,25 and Z-32,25. [[Errores y correcciones#Coordenadas y redondeos]] (CR-2, CR-3).
+5. Check that no arc goes outside its neighbor diameter. [[Errores y correcciones#Planos e IRAM 4502]] (PL-10).
+6. Replace two equal arcs in a row with one tangent arc. (PL-6).
+7. Mark small fillets with `"empalme": true` when the teacher asks for them. (PL-17).
+8. Set `"ranurado": "g90"` only for a TP that keeps G90 grooving. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-2).
+9. Keep the maximum diameter below the bar diameter. Check the fillet bulges. [[Errores y correcciones#Coordenadas y redondeos]] (CR-1).
+10. Keep the JSON local. It holds title block data. [[Errores y correcciones#Privacidad y git]] (PG-2).
+
+## 4. Make the drawing (IRAM 4502)
+
+1. Run `herramientas/plano.sh <json> <output folder>`. Put the output folder inside the home folder.
+2. Run it without `HOME=/home/chagus`. It fails silently with that variable. [[Errores y correcciones#Entorno y pantalla oculta]] (EN-3).
+3. Run every graphic program with `DISPLAY=:99`. Do not open windows on the user screen. (EN-1).
+4. Use the line group 0,5: outlines 0,5; dimensions and axes 0,25; title block frame 0,7. [[Errores y correcciones#Planos e IRAM 4502]] (PL-19).
+5. Use the axis line 04.1 (long dash and dot). Look at the PDF. A continuous axis is wrong. (PL-18).
+6. Write the scale 1:1 in the title block. Use the real piece size in the dimensions. (PL-11).
+7. Use the value of the JSON for each dimension. (PL-3).
+8. Put a large radius (R25, R40, R80) as text with a short line. (PL-4, PL-22).
+9. Use one dimension for two equal arcs in a row. (PL-5).
+10. Make the axes agree in the three views. The vertical axis is the same in views 1 and 2. The horizontal axis is the same in views 2 and 3. (PL-20).
+11. Check that no number touches another dimension or the title block. (PL-7, PL-14).
+12. Use `MAX_ARRIBA` = 6 diameters above the piece. Put the others below. (PL-14).
+13. Make the DWG with `HOME=/home/chagus herramientas/plano_dwg.sh <folder>`. Check the file date. [[Errores y correcciones#Entorno y pantalla oculta]] (EN-2).
+14. Convert the DWG to DXF with ODA. Draw it with `ver_dxf.py`. Look for broken characters. [[Errores y correcciones#Planos e IRAM 4502]] (PL-13).
+15. If FreeCAD stops, look for a dialog on display :99. (PL-21).
+
+## 5. Select the tools
+
+1. Read [[Herramientas para piezas de ajedrez]] and the Kennametal catalog. The catalog is local only.
+2. Use the speeds of group P for SAE 4140: T0101 150 m/min; T0303 and T0404 200 m/min; T0505 120 m/min. [[Errores y correcciones#Herramientas y catálogo]] (HC-1).
+3. Select the tool by material. Use the A4G…GMN insert for steel. (HC-2).
+4. Look at the full range of each catalog value. Compare the values. Then choose one and write the reason. [[Errores y correcciones#Herramientas y catálogo]] (HC-6).
+5. Check the minimum cut of the chip breaker. RP needs 1,1 mm or more per side. FP needs 0,3 mm or more. (HC-3).
+6. Leave 0,6 mm per side after roughing. Then the T0303 cuts 0,3 mm. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-2, DB-3).
+7. Use the real insert width of the T0505: 3,05 mm, radius 0,2. Use the holder 2020K0317 (20×20). (HC-4, HC-5).
+8. Write the insert nose radius in the `.prj`: 0,8 for CNMG120408; 0,4 for VNMG160404. [[Errores y correcciones#Radio de punta y compensación]] (RP-1).
+9. Name in the report only the tools that the piece uses. [[Errores y correcciones#Capturas e informes]] (CI-3).
+10. Do not run installers or cracks from unknown sources. The student installs the program. [[Errores y correcciones#Pendrive y Drive]] (PD-5).
+
+## 6. Generate the program
+
+Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply these rules.
+
+1. Rough with G90. Do not use G71. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-1).
+2. Start the first G90 at 1,2 mm per side or more. Use steps of 0,5 mm in diameter. (DB-2). [[Errores y correcciones#Coordenadas y redondeos]] (CR-3).
+3. Round to the safe side. Round the groove walls and the parting off outward. (CR-4).
+4. Start the facing at X-1.6 (X minus 2 times the nose radius). The tool then cuts to X0. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-8).
+5. Write one F for each tool. Write F again only when the tool or the value changes. [[Errores y correcciones#Avances y F]] (AV-1, AV-5).
+6. Do not repeat G90 or G94 inside the same cycle. Write only the coordinate that changes. Exception: a G94 continuation line must not change Z (see step 10). (AV-3, AV-6).
+7. Use F0,1 for the T0505. A bigger F makes WinUnisoft slow. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-6).
+8. Write a `G00 X.. Z..` before and after each G90 and G94 cycle. Write `G00 Z100` for the tool change. (RG-3).
+9. Cut with the T0505 only when it goes down in X. Do not turn in Z with it.
+10. Write one G94 for each plunge. Start each G94 at its own Z. (RG-10).
+11. Write no continuation line that changes only Z. That line moves the tool in Z at feed rate. (RG-10).
+12. Use a Z step of 2,9 mm between plunges (insert 3,05 mm wide). Write one `G00 X Z` between two G94 cycles. (RG-10).
+13. Use up to 13,6 mm radial depth per plunge (80 % of 17 mm). Go to full depth in one pass. (RG-10).
+14. Use the fewest plunges. Keep them 1,5 mm apart or more. Leave 2,5 mm or less for the finishing tool. (RG-7, RG-8).
+15. Leave the finishing tool 2,0 mm or less on steep walls. Add a plunge if the step is bigger. [[Errores y correcciones#T0303, T0404 y rincones]] (T3-5, T3-6).
+16. Leave each plunge exactly at the bottom of a round groove. Use the grid-exact X (for example X20). (T3-3).
+17. Add a plunge against a wall where a cylinder ends in a corner. The T0505 then cuts the sharp corner. (T3-4).
+18. Leave the last plunge flush with the upper wall. Leave no 0,05 mm lip. (T3-2).
+19. Exit a pass with a short G01 before the G00. Use a margin of ±8 mm in Z and +4 mm in diameter. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-11); [[Errores y correcciones#Radio de punta y compensación]] (RP-7).
+20. Do not use a diagonal G00 near the piece. Go to a safe X, move in Z, then go down. [[Errores y correcciones#Ejercicios DPM III]] (DP-1).
+21. Use the tip radius compensation of the generator only when the TP uses it. Ask the user. (RP-2, RP-8).
+22. Write sharp convex corners with G01 (extend the two tangents). Do not add small arcs. [[Errores y correcciones#Radio de punta y compensación]] (RP-6).
+23. Check the secondary cutting edge. See section 7.
+24. Do not regenerate a program that you already delivered. Patch it with a function. Compare the paths. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-9); [[Errores y correcciones#Avances y F]] (AV-4).
+25. For an old TP, ask which rule applies. The TP2 keeps G90 grooving. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-2, RG-4).
+
+## 7. Check the secondary cutting edge and the corners
+
+1. Remember: the secondary edge of the T0101 (CNMG) is at 5° from Z toward +Z.
+2. Remember: the secondary edge of the T0303 and T0404 (VNMG) is at 52°.
+3. Run the material simulator with the secondary edges. Do not check only the tip. [[Errores y correcciones#Filo secundario]] (FS-1).
+4. Check each thin ring (for example 1,5 mm). Each ring must be within 0,21 mm of the drawing.
+5. Check the corners at the bottom of each groove. The T0303 finishes a corner that the T0404 cannot reach. [[Errores y correcciones#T0303, T0404 y rincones]] (T3-1).
+6. Check the groove bottoms for a line in the middle (a mark of two tools). (T3-3).
+7. Check the tip of the piece (neck, small disc). (T3-2).
+8. Check the center of the front face. It must reach X0. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-8).
+9. Write in the report each area that the insert cannot reach. (T3-8).
+
+## 8. Simulate and take screenshots
+
+1. Start WinUnisoft with `herramientas/winunisoft_oculto.sh`. Use `HOME=/home/chagus DISPLAY=:99`. [[Errores y correcciones#Tiempos y simulación en WinUnisoft]] (SW-6).
+2. Check that WinUnisoft is open and that the temporary folder exists after a restart. (SW-3).
+3. Simulate with `sim_lote.py`. A time of 0:00 means that the simulation did not run. Press Run. (SW-4).
+4. Do not trust a `Ttime` of 0. Look at the Abort button. (SW-1).
+5. Read the `.ERR` two lines before the reported line. [[Errores y correcciones#Ejercicios DPM III]] (DP-2).
+6. Require 0 collisions and 0 errors. Write the time of each piece.
+7. Run `simular_nc.py` to compare the profile with the JSON. Write the maximum excess and the maximum rest.
+8. Take one screenshot for each tool with `esquemas_wus.py`. Check the box «Cambio Hta.» (not «Colisión»). (SW-5).
+9. Frame the screenshots with `encuadrar_esquemas.py`. The tip must not touch the edge. The full red path must be visible. [[Errores y correcciones#Capturas e informes]] (CI-11, CI-12).
+10. Redraw the path images with `dibujar_png` after each program change. (CI-8).
+11. Show the user the final result: send one sheet with the final images. Write on each image whose piece it is. Names stay in local images only. [[Errores y correcciones#Privacidad y git]] (PG-4).
+
+## 9. Write the report
+
+1. Run `herramientas/informe_tp.py`. Follow [[01 Método de trabajo]].
+2. Put a row with the drawing of the piece in the process sheet (height 150 pt). (CI-7).
+3. Do not add the page «Aclaraciones». Put the speed screenshots (A5, A71) in «Características pieza». (CI-5).
+4. Write only about the pieces of this TP. Do not write «original», «anterior», «grupo M» or other TP. [[Errores y correcciones#Capturas e informes]] (CI-4).
+5. Write the real time, the real length and the real rule of each piece. Update them after each change. (SW-7, CI-10).
+6. Write the form error of the method in the report (for example «menor que 0,1 mm»). [[Errores y correcciones#Coordenadas y redondeos]] (CR-5).
+7. Check the radii of any summary against the real programs. [[Errores y correcciones#Capturas e informes]] (CI-6).
+8. Check the title and the cover of each report. They must name the right piece. (CI-9).
+9. Export a Google Doc to PDF. Read it page by page. (CI-1). Leave height margin. Do not trust keepNext. (CI-2).
+
+## 10. Edit Google Docs
+
+1. Do not overwrite student edits. Students edit many reports by hand. [[Errores y correcciones#Google Docs]] (GD-1).
+2. Edit the same document in place. The link stays the same. (GD-3).
+3. Read the document again just before the edit. Use `writeControl.requiredRevisionId` from that read. (GD-8).
+4. Change only the text and images that changed. Do not change dates or titles the student edited. (GD-3).
+5. The program is in a table with 3 columns. A delete range cannot cross table cells. Replace the text cell by cell. (GD-5, GD-4).
+6. Replace only the images that changed. Upload a temporary Doc and use its `contentUri`. Move the temporary Doc to the trash after use. (GD-6).
+7. Verify the program of each Doc against its `.nc` in the exported PDF. (GD-7).
+8. Do not replace a Doc that is shared for editing. A new file has no permission. (GD-1).
+9. If the owner edited the report, do not replace it. Tell the user first. (GD-2).
+
+## 11. Drive and pendrive
+
+1. Upload the drawing (PDF and DWG), the report and the WinUnisoft zip to the Drive folder of the student.
+2. Rename an old file «(versión anterior)». Move an old file to the trash only with permission. [[Errores y correcciones#Pendrive y Drive]] (PD-4).
+3. Share a file from the browser. The Drive connector cannot share files that it did not upload. (PD-1).
+4. For the pendrive, export Word and PDF from Drive. Then the student corrections go with the files. (PD-2).
+5. Copy the programs, the drawings and the reports. Then run `cmp` on each copy. Then run `sync`.
+6. Update the pendrive after each change. (PD-3).
+7. Do not run an installer or a crack. (PD-5).
+
+## 12. Mail (ask first)
+
+1. Ask the user before you send a mail. Do not send without a clear yes. [[Errores y correcciones#Mails y adjuntos]] (ML-2).
+2. Put the attachments in the scratchpad folder of the session. Files in `~/.claude/projects/.../tool-results` do not attach. (ML-1).
+3. Attach the report (Word and PDF), the zip and the screenshots.
+4. Do not put names or phone numbers in the repository. Mails go from the user account only.
+
+## 13. How a work session reports to the main session
+
+Only the main session edits the vault and uses git. A work session does not edit `Bitácora.md`. It sends this report. Write it in ASD-STE100. Use this format without changes.
+
+```
+REPORT
+TP: <number, for example TP4>
+Date: <YYYY-MM-DD>
+What changed: <one sentence for each change>
+Errors found: <one sentence for each error, with the piece and the size>
+Corrections: <one sentence for each correction>
+New rules: <one sentence for each rule>
+Files changed: <absolute paths, one for each line>
+Open items: <one sentence for each item>
+```
+
+Rules for the report:
+1. Write one fact in each sentence. Use 20 words or fewer.
+2. Write the TP number. Do not write the name of a student or a teacher.
+3. Write the times from WinUnisoft, before and after.
+4. Write «0 collisions» only if you ran the simulation.
+5. List each file you changed. Say which files are local only.
+6. The main session adds new errors to [[Errores y correcciones]] and to the [[Bitácora]].
+
+## 14. Privacy and commit rules
+
+1. The repository `vaultColegio` is PUBLIC. Never write student names, teacher names, mails or phone numbers. [[Errores y correcciones#Privacidad y git]] (PG-1).
+2. Write «el alumno», «la alumna», «el profesor» and the TP number.
+3. Keep these files local only: `Piezas/*.json`, `Planos/`, `Informes/`, `Kennametal/`, `Manuales_PDF/`, `Catálogos/*/`. (PG-2).
+4. Search your text for names before you finish. Use `grep`.
+5. Only the main session commits. Use this flow: `git fetch`; `git worktree` from `origin/main`; copy the changed files; commit; push to `main`; remove the worktree. (PG-3).
+6. Do not commit files of other vaults that the user changed.
+7. Do not stop processes of the user. Stop only the programs that you started.
+8. Write the notes in Spanish. Write messages between agents in ASD-STE100. Write to the user in Spanish.
+
+## 15. Final checklist
+
+Check each box before you deliver.
+
+- [ ] I read [[Errores y correcciones]] and the last entries of [[Bitácora]]. (section 1)
+- [ ] I know the course, the TP number, the material and which rules apply to this TP. (section 2)
+- [ ] The JSON has round values, a diameter below the bar and no equal arcs in a row. (section 3)
+- [ ] The drawing follows IRAM 4502: group 0,5, axis 04.1, scale 1:1, axes in line in three views. (section 4)
+- [ ] The DWG is new and has no broken characters. (PL-13, EN-2)
+- [ ] The tools come from the catalog, with group P speeds and a range check. (section 5)
+- [ ] The program has G90 roughing, one F for each tool and a G00 X Z before and after each cycle. (section 6)
+- [ ] Each T0505 plunge is its own G94, with a 2,9 mm Z step and no continuation line. (RG-10)
+- [ ] The facing starts at X-1.6 and reaches X0. (DB-8)
+- [ ] I simulated the material with the secondary cutting edges. Rings and corners are good. (section 7)
+- [ ] WinUnisoft shows 0 collisions and a time above 0:00. (section 8)
+- [ ] The screenshots show the tip and the full red path. (CI-11, CI-12)
+- [ ] The report has the drawing row, the real time and no mention of other TP. (section 9)
+- [ ] I edited the Google Docs in place and checked the program against the `.nc`. (section 10)
+- [ ] I did not overwrite any student edit. (GD-1, GD-3)
+- [ ] The pendrive copy passed `cmp`, then `sync`. (section 11)
+- [ ] I asked the user before I sent any mail. (section 12)
+- [ ] I searched for names, mails and phone numbers with `grep`. (section 14)
+- [ ] I sent the user one sheet with the final images, with the owner of each piece. (section 8)
+- [ ] I sent the report in the fixed format to the main session. (section 13)

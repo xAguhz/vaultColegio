@@ -622,3 +622,17 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Docs:** el programa está en una tabla de tres columnas; un borrado no puede cruzar de una celda a otra, así que se reemplaza celda por celda. Se cambiaron solo el programa, el tiempo y las capturas/trayectoria; el resto del Doc (fechas y textos editados por los alumnos) no se tocó.
 - **Entregado:** capturas, informes y Docs actualizados en el mismo documento; zips nuevos en Drive (los anteriores quedaron como "versión anterior"); programas e informes (Word y PDF exportados de los Docs) en el pendrive.
 - **Pendiente:** el TP2 todavía ensancha ranuras con un G90 de costado y el alfil y el peón del TP5 tienen G94 encadenados; necesitan el mismo arreglo.
+
+## 2026-12-16 (2): TP2, TP3 y TP4 aprobados; documentación para otras sesiones y catálogos de varias marcas
+- **Aprobados:** el profesor aprobó el TP2, el TP3 y el TP4. El TP5 sigue en espera. Estado de cada uno en [[00 Trabajos]].
+- **Documentación nueva:**
+  - [[Errores y correcciones]]: 139 errores, agrupados por tema. Cada uno dice qué pasó, quién lo vio, cómo se corrigió y qué regla queda.
+  - [[Procedimiento para IA (STE100)]]: los pasos a seguir al pie de la letra, en ASD-STE100. Cada regla apunta al error que evita.
+  - Una nota por TP en `Trabajos/`, sin nombres.
+  - [[Sesiones y equipo de agentes]]: cómo se reparte el trabajo entre sesiones y agentes.
+- **Decisión: sin sesiones por alumno por ahora.** Los tres TP aprobados ya no tienen trabajo pendiente, y el TP5 está en espera. Se abre una sesión por alumno cuando haya trabajo real. Esa sesión arranca con el texto de [[Sesiones y equipo de agentes]], lee el vault y manda informes; solo la sesión principal cambia el vault.
+- **Catálogos:** los manuales salieron del backup "ESCUELA" (pendrive viejo). Los PDF quedaron en `Manuales_PDF/` y las fichas en `Catálogos/<manual>/`, siguiendo [[_FORMATO agentes]]. Las dos carpetas son solo locales, porque es material con copyright.
+  - Manuales: Mitsubishi C006S (2014, 1352 páginas), Sandvik Manual de Torneado, Sandvik CoroKey 2007, Korloy, ISCAR Torneado 2017 y Kennametal Innovations 2021.
+  - El Kennametal Universal ya estaba fichado en `Kennametal/`. El backup trae una segunda copia, con distinto contenido binario.
+- **Correcciones al procedimiento:** el borrador decía "plane" donde va "drawing" (plano). También permitía líneas de continuación del G94 que cambian Z, que es justo el error de la T0505.
+- **Tropiezo:** a mitad del fichado se agotó el límite de uso. Seis agentes de catálogos se cortaron y se retomaron desde donde estaban.
