@@ -100,6 +100,8 @@ def main():
                 modo = int(g); cx = cz = None
         if "T" in w:
             tool = int(w["T"]) // 100
+            if tool != 5 and tool not in PLAQ:
+                print("La T%02d no esta en este control (linea %d): agregala en PLAQ." % (tool, n)); return 2
         if modo is None or not ("X" in w or "Z" in w):
             continue
         X, ZZ = w.get("X", x), w.get("Z", z)

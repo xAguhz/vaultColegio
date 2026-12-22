@@ -27,6 +27,6 @@ Pieza a partir de un boceto sin medidas: base, cuello curvo y cabeza redondeada.
 ## Pendientes
 - Datos del alumno: medidas, base redonda o cuadrada, G90 o G94, compensación, curso, número de TP, profesor y fecha.
 - Aclararle que el programa **sí** tiene compensación de radio de punta.
-- Generador: la bajada junto a un anillo (RG-13).
+- El generador ya está corregido (RG-13 y RG-15). Cuando lleguen los datos, generar el programa de nuevo, sin arreglos a mano.
 
 Bitácora: [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]]

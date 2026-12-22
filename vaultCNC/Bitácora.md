@@ -657,3 +657,13 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Pruebas:** detectó cuatro errores puestos a propósito en copias de la pieza (bajada de más, arco corrido, ranura corta y G00 en el material). Los seis programas del TP3 y del TP4 pasan el control de filos. El rey del TP4 pasó las nueve etapas; en esa prueba, el zip y las evidencias eran de ensayo. En el TP5 marcó G94 encadenados en las tres piezas; las notas decían que el rey no tenía (RG-14).
 - **Límites:** no controla el portaherramienta ni el aspecto del plano y del informe. Eso se mira y se anota.
 - **Pantallas:** una pantalla oculta por sesión (EN-5).
+
+## 2026-12-22: corrección del generador, bajadas al ras de la pared y cúpula de la punta
+- **Pedido:** que el generador no vuelva a comer el anillo de la [[Pieza llave]] (RG-13).
+- **Causa 1:** la bajada de la T0505 pegada a una pared se calculaba bien (Z-34.05) y después se redondeaba a 0,1 mm (Z-34). La cuchilla mide 3,05 mm, así que comía 0,05 mm del anillo. Ahora esa cota se escribe sin redondear (`Exacta`).
+- **Causa 2 (RG-15):** en una punta con forma de cúpula agregaba una bajada en Z-0.2 que no hacía falta, porque medía el sobrante solo en radio. Ahora mira también cuánto queda de frente (`RESTO_FRENTE`, 0,6 mm).
+- **Descartado:** la primera versión de la regla de la punta también sacaba la bajada de Z-3.9 en el rey del TP3, que tiene un escalón. Se limitó a puntas sin escalones.
+- **Pruebas:** se generaron las 16 piezas de `Piezas/` y la llave antes y después. Quince salen idénticas. Cambian la llave y el rey del TP4 (Z-5.5 pasa a Z-5.55, el mismo error). En WinUnisoft: llave 27:19 y rey 31:38, las dos con 0 colisiones. Pasan el control de filos; la llave pasa la etapa 5 sin arreglos a mano.
+- **No se tocó** ningún programa entregado. El rey del TP4 está aprobado: queda con los 0,05 mm.
+- **`winunisoft_oculto.sh`** acepta `WUS_PANT=:96` para que cada sesión use su pantalla (EN-5).
+- **Límite:** `control_filos.py` no tiene la T0909 del TP7.1; avisa y no controla esa pieza.

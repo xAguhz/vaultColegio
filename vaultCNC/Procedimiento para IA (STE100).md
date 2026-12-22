@@ -140,7 +140,7 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 15. Leave the finishing tool 2,0 mm or less on steep walls. Add a plunge if the step is bigger. [[Errores y correcciones#T0303, T0404 y rincones]] (T3-5, T3-6).
 16. Leave each plunge exactly at the bottom of a round groove. Use the grid-exact X (for example X20). (T3-3).
 17. Add a plunge against a wall where a cylinder ends in a corner. The T0505 then cuts the sharp corner. (T3-4).
-18. Leave the last plunge flush with the upper wall. Leave no 0,05 mm lip. (T3-2).
+18. Leave the plunge flush with the wall. Its Z is the wall minus 3,05 mm. Do not round this Z to 0,1 mm. A rounded Z leaves a lip or cuts the ring. (T3-2, RG-13).
 19. Exit a pass with a short G01 before the G00. Use a margin of ±8 mm in Z and +4 mm in diameter. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-11); [[Errores y correcciones#Radio de punta y compensación]] (RP-7).
 20. Do not use a diagonal G00 near the piece. Go to a safe X, move in Z, then go down. [[Errores y correcciones#Ejercicios DPM III]] (DP-1).
 21. Use the tip radius compensation of the generator only when the TP uses it. Ask the user. (RP-2, RP-8).
@@ -163,7 +163,7 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 
 ## 8. Simulate and take screenshots
 
-1. Start WinUnisoft with `herramientas/winunisoft_oculto.sh`. Use `HOME=/home/chagus` and your own hidden display (section 4, step 3). [[Errores y correcciones#Tiempos y simulación en WinUnisoft]] (SW-6).
+1. Start WinUnisoft with `herramientas/winunisoft_oculto.sh`. Set `HOME=/home/chagus` and `WUS_PANT=:<number>` with your own display (section 4, step 3). [[Errores y correcciones#Tiempos y simulación en WinUnisoft]] (SW-6).
 2. Check that WinUnisoft is open and that the temporary folder exists after a restart. (SW-3).
 3. Simulate with `sim_lote.py`. A time of 0:00 means that the simulation did not run. Press Run. (SW-4).
 4. Do not trust a `Ttime` of 0. Look at the Abort button. (SW-1).

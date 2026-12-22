@@ -47,3 +47,4 @@ Las carpetas Piezas, Planos e Informes son solo locales.
 
 ## Pendientes
 - Ninguno abierto. Aprobado.
+- Para saber: el rey entregado tiene la primera bajada en Z-5.5; el generador corregido da Z-5.55 (RG-13). Son 0,05 mm en el disco de la punta. No se cambia un programa aprobado sin pedido.

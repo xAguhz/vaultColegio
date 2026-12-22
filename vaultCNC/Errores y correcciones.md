@@ -23,7 +23,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Desbaste T0101 y refrentado]] (9)
 - [[#Filo secundario]] (3)
 - [[#T0303, T0404 y rincones]] (8)
-- [[#Ranurado T0505 y G94]] (14)
+- [[#Ranurado T0505 y G94]] (15)
 - [[#Avances y F]] (6)
 - [[#Tiempos y simulación en WinUnisoft]] (8)
 - [[#Herramientas y catálogo]] (8)
@@ -36,7 +36,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 148 errores y correcciones.
+Total: 149 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -155,8 +155,9 @@ La T0505 corta solo bajando en X. Hay una bajada G94 por cada Z.
 | RG-10 | 2026-12-16 | En un G94, las líneas que solo cambian Z mueven la herramienta en Z con avance y arrastran el inserto; la T0505 es una cuchilla de ranurar. | Corrección del profesor. | Un G94 por cada bajada, con su propia Z. Paso en Z de 2,9 mm (inserto de 3,05 mm). Un solo G00 X Z entre dos G94 seguidos. Radio por bajada hasta 13,6 mm (80 % de 17). Tiempos: 61:14 → 38:13 (alfil TP3) y otros. | Un G94 por bajada. Paso en Z de 2,9 mm. Ninguna línea de continuación. | [[Bitácora#2026-12-16: la T0505 corta solo bajando en X (TP3 y TP4)]] |
 | RG-11 | 2026-12-04 | Un G00 de salida chocaba contra un anillo de 0,05 mm entre dos valles (el mapa lo daba por cortado). | Simulación. | `salir()` sale siempre con G01 hasta el X seguro. Los TP ya generados no se regeneraron. | Salí con G01 antes del G00. | [[Bitácora#2026-12-04: TP Completacarrera en par, la torre pasa a ser una reina]] |
 | RG-12 | 2026-12-16 | Pendiente: el TP2 ensancha ranuras con G90 de costado; el alfil y el peón del TP5 tienen G94 encadenados. | Revisión de alcance. | Sin hacer. Necesitan el mismo arreglo. | Aplicá RG-10 al TP5 antes de entregar. | [[Bitácora#2026-12-16: la T0505 corta solo bajando en X (TP3 y TP4)]] |
-| RG-13 | 2026-12-21 | En una ranura de 5 mm entre dos anillos, el generador puso la bajada en Z-34 y la cuchilla de 3,05 mm comió 0,05 mm del anillo. | La sesión que hizo el borrador. | Arreglo a mano en el `.nc` (Z-34.05). **El generador sigue igual.** | Z de la bajada = pared de arriba menos el ancho real (3,05). | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
+| RG-13 | 2026-12-21 | En una ranura de 5 mm entre dos anillos, el generador puso la bajada en Z-34 y la cuchilla de 3,05 mm comió 0,05 mm del anillo. | La sesión que hizo el borrador. | Corregido en el generador el 2026-12-22: la bajada al ras de una pared se escribe sin redondear (`Exacta`). El rey del TP4 ya entregado tiene lo mismo (Z-5.5 en vez de Z-5.55) y no se tocó. | Z de la bajada = pared de arriba menos el ancho real (3,05). | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 | RG-14 | 2026-12-21 | Las notas decían que el rey del TP5 no tenía G94 encadenados. Los tiene, con líneas que cambian X y Z juntas. | `control_filos.py`. | Notas corregidas. El programa sigue igual (TP5 en espera). | Toda línea que siga un G94 en otra Z es una falla, aunque también cambie X. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
+| RG-15 | 2026-12-22 | En una punta en forma de cúpula, el generador agregaba una bajada de la T0505 en Z-0.2 que no hacía falta: medía el sobrante solo en radio. | La sesión que hizo el borrador; revisión del generador. | Si en Z quedan 0,6 mm o menos sobre la cúpula, no hay bajada (`RESTO_FRENTE`). | En la punta, medí el sobrante de frente, no solo en radio. | [[Bitácora#2026-12-22: corrección del generador, bajadas al ras de la pared y cúpula de la punta]] |
 
 ## Avances y F
 

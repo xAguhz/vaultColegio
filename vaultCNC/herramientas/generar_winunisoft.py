@@ -40,6 +40,7 @@ PASO_BAJADA = 2.9    # separacion entre bajadas: ancho 3,05 menos 0,15 de solape
 RESTO_MAX_T5 = 1.7   # escalon radial que puede quedar para el acabado: con el semiacabado (0,3)
                      # da hasta 2,0 mm, una sola pasada de la FP. Una pasada previa de la T0303 cuesta
                      # cerca de 2 min en WinUnisoft, mas que las bajadas que ahorraria.
+RESTO_FRENTE = 0.6   # material en Z sobre la punta que el acabado saca de frente, sin bajada previa
 PASO_MIN_T5 = 1.5    # separacion minima entre bajadas de la T0505 (sin bajadas casi en el mismo lugar)
 LAT_MAX_T5 = 1.0     # lo que una linea del G94 puede comer de costado al volver en Z (mm de radio)
 RESTO_LIM_T5 = 2.5   # radio que puede quedar al acabado donde las bajadas se separan (FP: hasta 2,5)
@@ -60,7 +61,13 @@ LIM_FLANCO = 70.0    # flanco que baja de diametro mas empinado que esto: T0909 
 PASO_NC = None      # paso de redondeo de las coordenadas del programa (modo par: 0,1 mm)
 
 
+class Exacta(float):
+    """Cota que se escribe sin redondear a PASO_NC (bajada de la T0505 al ras de una pared)."""
+
+
 def redondo(v, paso=None):
+    if isinstance(v, Exacta):
+        return v
     paso = paso or PASO_NC
     return v if not paso else round(round(v / paso) * paso, 6)
 
@@ -593,7 +600,7 @@ def posicionar_ciclos(lineas):
     import re as _re
     num = lambda c, l: (lambda m: float(m.group(1)) if m else None)(_re.search(c + r"(-?[0-9.]+)", l))
     def g00(x, z):
-        return "G00 X%s Z%s" % (fmt(x), fmt(z))
+        return "G00 X%s Z%s" % (fmt(Exacta(x)), fmt(Exacta(z)))   # salen del texto: ya redondeadas
     out, x, z, i, n = [], None, None, 0, len(lineas)
     while i < n:
         l = lineas[i]
@@ -1377,10 +1384,12 @@ def generar_par(d, avisos):
         def repartir(lo, hi):
             """Posiciones de bajada (lado -Z de la cuchilla) que cubren [lo, hi + w] con pocas pasadas."""
             if hi < lo + 1e-9:
-                return [round(hi, 1)]
+                return [Exacta(hi)]
             n = int(math.ceil((hi - lo) / PASO_BAJADA - 1e-9)) + 1
             paso = (hi - lo) / (n - 1)
-            return [round(hi - k * paso, 1) for k in range(n)]
+            # las dos de los extremos van al ras de una pared: sin redondear, porque 0,05 mm de
+            # mas comen el anillo vecino (RG-13)
+            return [Exacta(hi)] + [round(hi - k * paso, 1) for k in range(1, n - 1)] + [Exacta(lo)]
 
         def prof(z0):          # radio minimo al que puede bajar la cuchilla en [z0, z0 + w]
             return max(pmax[i] for i in mapa.celdas(z0, z0 + w)) + sem_r
@@ -1393,7 +1402,21 @@ def generar_par(d, avisos):
             hi = round(g["za"] - w, 3)
             tramos.append((g["zb"], g["za"], [(z0, g["x"]) for z0 in repartir(g["zb"], hi)]))
         # Celdas que hay que bajar: las que dejarian al acabado mas de RESTO_MAX_T5.
+        # En la cupula de la punta (perfil que crece desde Z0 sin escalones) el acabado entra de frente: si en Z quedan
+        # RESTO_FRENTE mm o menos, no hace falta bajar aunque en radio parezca mucho (RG-15).
+        punta, ult = set(), 0.0
+        for i, z in enumerate(mapa.z):
+            if z > 0:
+                continue
+            if pmax[i] < ult - 1e-9 or (z < -RESTO_FRENTE and pmax[i] > ult + 1.0):
+                break
+            punta.add(i)
+            ult = pmax[i]
+        n_fr = int(round(RESTO_FRENTE / DZ))
+
         def malo(i, R):
+            if i in punta and any(j in punta and pmax[j] + sem_r >= R - 1e-9 for j in range(i, i + n_fr + 1)):
+                return False
             return R - (pmax[i] + sem_r) > RESTO_MAX_T5 + 1e-9
 
         z_min = math.ceil(-largo * 10 - 1e-6) / 10
@@ -1615,7 +1638,7 @@ def generar_par(d, avisos):
                 z_a, z_b = bajadas[0][0], bajadas[-1][0]
                 n = max(len(bajadas), int(math.ceil((z_a - z_b) / PASO_BAJADA - 1e-9)) + 1)
                 while True:
-                    zz = [round(z_a - k * (z_a - z_b) / (n - 1), 1) for k in range(n)]
+                    zz = [z_a] + [round(z_a - k * (z_a - z_b) / (n - 1), 1) for k in range(1, n - 1)] + [z_b]
                     if max(a - b for a, b in zip(zz, zz[1:])) <= PASO_BAJADA + 1e-9:
                         break
                     n += 1

@@ -7,7 +7,7 @@
 # Sin gestor de ventanas, Wine no acepta los clics. Por eso corre dentro del "escritorio virtual"
 # de Wine (explorer /desktop): ahí WinUnisoft se maximiza solo y wusctl lo maneja con XTest.
 set -e
-PANT=:99
+PANT="${WUS_PANT:-:99}"   # una pantalla por sesión (EN-5): WUS_PANT=:96 ./winunisoft_oculto.sh
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 export WINEPREFIX="$HOME/.wine-winunisoft"
 EXE='C:\Program Files (x86)\WinUnisoft multicnc\wus.exe'
