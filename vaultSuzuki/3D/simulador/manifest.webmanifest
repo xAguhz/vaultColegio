@@ -1,0 +1,15 @@
+{
+  "name": "Simulador Suzuki Swift ZC21S",
+  "short_name": "Simulador Swift",
+  "description": "Simulador 3D del Suzuki Swift: desmontaje, mecanismos, mantenimiento y diagnóstico.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14171a",
+  "theme_color": "#1b1f23",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

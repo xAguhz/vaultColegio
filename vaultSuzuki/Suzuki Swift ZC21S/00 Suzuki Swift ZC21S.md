@@ -27,6 +27,7 @@ actualizado: 2026-11-14
 ## Mapas y 3D
 - 📘 [[00 Índice del manual de taller|Manual de taller completo]]: los 59 capítulos del manual de taller en castellano (resumen, temas, despieces, valores, pares de apriete, códigos de falla, herramientas), los [[Circuitos eléctricos|37 circuitos eléctricos]] y los [[Conectores del cableado|193 conectores]].
 - 🔧 [[Diagnóstico por síntoma]] (troubleshooting por sistema) y [[Guía técnica por pieza]]: fallas típicas, cómo se desmonta cada pieza, procedimientos del manual con su página, pares de apriete y herramientas especiales.
+- 🚗 [[Simulador 3D del Swift]]: modelo nuevo y mucho más detallado, con volante a la izquierda, caja manual, mecanismos que se mueven y desmontaje paso a paso.
 - 🧊 [[Despiece 3D interactivo]]: modelo 3D con 140 piezas en 20 conjuntos: carrocería, mecánica, motor y caja por dentro, sensores, módulos, cableado y circuitos, despiece animado y una ficha por pieza.
 - 🖼️ [[Galería Gemini]]: vistas de referencia (frente, cola, planta y 3/4) usadas para modelar la carrocería.
 - 🗺️ [[Mapa Suzuki Swift.canvas|Mapa del auto]]: los sistemas del auto y en qué nota está cada uno.
