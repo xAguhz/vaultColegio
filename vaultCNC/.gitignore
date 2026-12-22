@@ -15,3 +15,7 @@ Manuales_PDF/
 # Fichas de catálogos de fabricantes (material con copyright): solo local
 # Se suben solo el índice y la guía de selección
 Catálogos/*/
+
+# Control por etapas (control_tp.py): datos del TP, solo local
+control.json
+Control.md

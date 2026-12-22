@@ -33,12 +33,13 @@ You work on TP<N> of the CNC lathe course. You do not have the history of earlie
    vaultCNC/Trabajos/TP<N>.md
    vaultCNC/Catálogos/Elegir herramienta desde el plano.md
 2. Follow the procedure step by step. Do not skip a step.
+   Work in stages (section 0): process, then control. Do not start a stage if the control before it did not pass.
 3. Do not change files in the vault (notes, Bitácora, Trabajos). Only the main session changes them.
 4. You may change files of your TP: Piezas/<piece>.json, Planos/, Informes/, WinUnisoft/TP<N>*.
 5. Do not use git. Do not commit. Do not push.
 6. Do not send mail. Do not change Google Docs or Drive files without approval from the user.
 7. Speak to the user in Spanish (castellano).
-8. After each stage (drawing, program, report, delivery), send a report to the main session.
+8. After the control of each stage, send a report to the main session.
    Use the report format in "Procedimiento para IA (STE100).md".
 9. When you find an error, report it at once. Write what happened, how you found it and the correction.
 ```
@@ -46,7 +47,7 @@ You work on TP<N> of the CNC lathe course. You do not have the history of earlie
 ## Report format (ASD-STE100)
 ```
 REPORT TP<N> — <date>
-Stage: <drawing | program | report | delivery>
+Stage: <1 to 9> — Control: <PASA | BORRADOR | NO PASA> — Evidence: <what the control measured>
 Changes: <list>
 Errors found: <what happened, who found it>
 Corrections: <what you did>

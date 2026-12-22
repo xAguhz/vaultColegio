@@ -40,5 +40,5 @@ Las carpetas Piezas, Planos e Informes son solo locales.
 - No está en el pendrive.
 
 ## Pendientes
-- **Alfil y peón tienen G94 encadenados** (líneas de continuación que solo cambian Z). Hay que aplicar el arreglo de una bajada por G94 (paso en Z de 2,9 mm, `G00 X Z` entre ciclos). Ver [[TP3]] para el método. El rey no tiene G94 encadenados (revisado el 2026-12-16).
+- **Las tres piezas tienen G94 encadenados** (líneas de continuación que cambian Z). Hay que aplicar el arreglo de una bajada por G94 (paso en Z de 2,9 mm, `G00 X Z` entre ciclos). Ver [[TP3]] para el método. El 2026-12-16 se anotó que el rey no los tenía: era un error, lo encontró `control_filos.py` el 2026-12-21.
 - Esperar la orden del usuario para retomar.

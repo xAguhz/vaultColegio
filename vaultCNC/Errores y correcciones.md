@@ -23,20 +23,20 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Desbaste T0101 y refrentado]] (9)
 - [[#Filo secundario]] (3)
 - [[#T0303, T0404 y rincones]] (8)
-- [[#Ranurado T0505 y G94]] (12)
+- [[#Ranurado T0505 y G94]] (14)
 - [[#Avances y F]] (6)
 - [[#Tiempos y simulación en WinUnisoft]] (8)
-- [[#Herramientas y catálogo]] (7)
+- [[#Herramientas y catálogo]] (8)
 - [[#Capturas e informes]] (15)
 - [[#Google Docs]] (8)
-- [[#Mails y adjuntos]] (2)
+- [[#Mails y adjuntos]] (3)
 - [[#Pendrive y Drive]] (5)
 - [[#Privacidad y git]] (4)
-- [[#Entorno y pantalla oculta]] (4)
-- [[#Agentes y proceso]] (3)
+- [[#Entorno y pantalla oculta]] (5)
+- [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 139 errores y correcciones.
+Total: 148 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -155,6 +155,8 @@ La T0505 corta solo bajando en X. Hay una bajada G94 por cada Z.
 | RG-10 | 2026-12-16 | En un G94, las líneas que solo cambian Z mueven la herramienta en Z con avance y arrastran el inserto; la T0505 es una cuchilla de ranurar. | Corrección del profesor. | Un G94 por cada bajada, con su propia Z. Paso en Z de 2,9 mm (inserto de 3,05 mm). Un solo G00 X Z entre dos G94 seguidos. Radio por bajada hasta 13,6 mm (80 % de 17). Tiempos: 61:14 → 38:13 (alfil TP3) y otros. | Un G94 por bajada. Paso en Z de 2,9 mm. Ninguna línea de continuación. | [[Bitácora#2026-12-16: la T0505 corta solo bajando en X (TP3 y TP4)]] |
 | RG-11 | 2026-12-04 | Un G00 de salida chocaba contra un anillo de 0,05 mm entre dos valles (el mapa lo daba por cortado). | Simulación. | `salir()` sale siempre con G01 hasta el X seguro. Los TP ya generados no se regeneraron. | Salí con G01 antes del G00. | [[Bitácora#2026-12-04: TP Completacarrera en par, la torre pasa a ser una reina]] |
 | RG-12 | 2026-12-16 | Pendiente: el TP2 ensancha ranuras con G90 de costado; el alfil y el peón del TP5 tienen G94 encadenados. | Revisión de alcance. | Sin hacer. Necesitan el mismo arreglo. | Aplicá RG-10 al TP5 antes de entregar. | [[Bitácora#2026-12-16: la T0505 corta solo bajando en X (TP3 y TP4)]] |
+| RG-13 | 2026-12-21 | En una ranura de 5 mm entre dos anillos, el generador puso la bajada en Z-34 y la cuchilla de 3,05 mm comió 0,05 mm del anillo. | La sesión que hizo el borrador. | Arreglo a mano en el `.nc` (Z-34.05). **El generador sigue igual.** | Z de la bajada = pared de arriba menos el ancho real (3,05). | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
+| RG-14 | 2026-12-21 | Las notas decían que el rey del TP5 no tenía G94 encadenados. Los tiene, con líneas que cambian X y Z juntas. | `control_filos.py`. | Notas corregidas. El programa sigue igual (TP5 en espera). | Toda línea que siga un G94 en otra Z es una falla, aunque también cambie X. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 
 ## Avances y F
 
@@ -244,6 +246,7 @@ Los mails se envían solo con permiso.
 |---|---|---|---|---|---|---|
 | ML-1 | — | (Dato del orquestador, sin entrada en la Bitácora) Los adjuntos de Gmail tienen que estar en la carpeta scratchpad; los archivos de `~/.claude/projects/.../tool-results` no se adjuntan. | Falla al adjuntar. | Copiar a la carpeta scratchpad. | Copiá los adjuntos al scratchpad. | [[Bitácora#2026-12-09: TP en pendrive y catálogo compartido]] |
 | ML-2 | 2026-12-11 | Se enviaron mails a los alumnos con informes, zips y planos. | Entrega. | — | Preguntá siempre al usuario antes de enviar un mail. | [[Bitácora#2026-12-11: corrección del ranurado y planos según IRAM 4502]] |
+| ML-3 | 2026-12-21 | El mail de un borrador decía «sin compensación» y el programa tiene compensación de radio de punta (el generador la trae activa). | Control de la sesión principal. | Hay que avisarle al alumno en el próximo mail. | Compará cada dato del mail con el programa y con `control.json`. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 
 ## Pendrive y Drive
 
@@ -278,6 +281,7 @@ FreeCAD, ODA y WinUnisoft corren en `DISPLAY=:99`.
 | EN-2 | 2026-12-11 | `plano_dwg.sh` sin `HOME=/home/chagus` no encuentra ODA y deja el DWG viejo sin avisar. | Revisión. | Correr con `HOME=/home/chagus`. | Comprobá la fecha del DWG. | [[Bitácora#2026-12-11: TP2, peón y alfil con la base de la reina]] |
 | EN-3 | 2026-12-11 | `plano.sh` con `HOME=/home/chagus` falla sin avisar. | Revisión. | Correr `plano.sh` sin esa variable. | Comprobá la fecha del PDF. | [[Bitácora#2026-12-11: ejes alineados en las tres vistas del plano]] |
 | EN-4 | 2026-12-14 | Un reinicio borró los scripts temporales a mitad de la carga en Drive. | Reinicio. | Se rehicieron el rey del TP4 y la verificación. | Un reinicio borra el scratchpad: guardá los scripts útiles. | [[Bitácora#2026-12-14: radios del plano sin compensación del radio de punta (TP2, TP3 y TP4)]] |
+| EN-5 | 2026-12-21 | Dos sesiones usaron la pantalla `:99` a la vez: los clics de una pudieron caer en la ventana de la otra (era una copia de prueba). | La otra sesión. | Esa sesión pasó a `:98`. | Una pantalla oculta por sesión; antes de usar un número, mirá si está ocupado. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 
 ## Agentes y proceso
 
@@ -289,6 +293,9 @@ Trabajo con subagentes.
 | AG-2 | 2026-11-25 | Los 9 agentes del catálogo, lanzados juntos, fallaron sin dar el motivo; de a 3 o 4 anduvieron. Dos se cortaron por el límite de 5 horas. | Fallas. | Lanzar de a 3 o 4. | Lanzá como máximo 4 agentes a la vez. | [[Bitácora#2026-11-25: transcripción del catálogo Kennametal]] |
 | AG-3 | 2026-11-25 | El texto extraído del PDF desarma las tablas. | Método. | Se compara con la imagen y se marca `(?)`. | Compará cada tabla con la imagen de la página. | [[Bitácora#2026-11-25: transcripción del catálogo Kennametal]] |
 | AG-4 | 2026-12-16 | Se lanzaron 11 agentes juntos, contra la regla de AG-2, y el límite de uso cortó a 6. | Aviso de error. | Se retomaron desde donde estaban. | Lanzá como máximo 4 agentes a la vez. | [[Bitácora#2026-12-21: colores en el vault y corrección de la guía de herramientas]] |
+| AG-5 | 2026-12-21 | Un borrador con medidas supuestas llegó a TP completo de 14 páginas y se envió. No había una etapa que lo frenara. | El usuario. | Sistema de etapas con control (`control_tp.py`). | Un borrador se frena después de WinUnisoft, hasta tener los datos. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
+| AG-6 | 2026-12-21 | El arreglo a mano del `.nc` no volvió al generador ni se informó: al regenerar, el error vuelve. | Control de la sesión principal. | El control compara el `.nc` con el generador y pide declarar la diferencia. | Todo arreglo a mano se declara y se informa. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
+| AG-7 | 2026-12-21 | La sesión de trabajo no mandó el informe a la principal y el trabajo no quedó en el vault. | Control de la sesión principal. | Se documentó acá. | Cada etapa termina con su informe. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 
 ## Ejercicios DPM III
 

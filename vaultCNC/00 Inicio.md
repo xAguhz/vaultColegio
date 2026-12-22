@@ -15,6 +15,7 @@ Vault de estudio de **Diseño y Procesamiento Mecánico (CNC)** de la EEST N°3.
 > Una pieza de torno se hace en cuatro pasos que siempre se repiten: **plano → hoja de proceso → programa → simulación**. Todo lo que hay acá sirve para que cada paso salga bien a la primera.
 
 ## Estado actual (2026-12-16)
+- **Sistema de trabajo:** cada etapa es proceso → control (`herramientas/control_tp.py`, sección 0 del procedimiento). Sin control aprobado no se pasa a la siguiente.
 - **Leé primero:** [[Procedimiento para IA (STE100)]], [[Errores y correcciones]] y [[Sesiones y equipo de agentes]]. Solo la sesión principal cambia este vault; las demás sesiones mandan informes.
 - **Trabajos:** TP2, TP3 y TP4 aprobados por el profesor el 2026-12-16. El TP5 está en espera, con un arreglo pendiente de la T0505 en el alfil y el peón. Detalle en [[00 Trabajos]].
 - **Catálogos:** además del [[00 Kennametal|Kennametal Universal]], hay fichas de Mitsubishi C006S, Sandvik, Korloy, ISCAR y Kennametal Innovations en `Catálogos/` (solo local). Para elegir herramientas desde el plano: [[Elegir herramienta desde el plano]].

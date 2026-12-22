@@ -23,6 +23,37 @@ Este procedimiento está escrito en inglés técnico simplificado (ASD-STE100) p
 | plunge | one cut down in X with the T0505 grooving tool |
 | report | the student document (Word and Google Doc) |
 | main session | the session that edits the vault and uses git |
+| stage | one part of the work. It has one process and one control |
+| control | a check with a limit and written evidence |
+| draft | a TP with one or more assumed data |
+
+## 0. Work in stages: process, then control
+
+Do one stage at a time. Do the process. Then do the control. Start the next stage only when the control passes.
+
+| Stage | Process | Control: limit to pass | Who or what controls | If it fails |
+|---|---|---|---|---|
+| 1 Data | section 2 | Each datum has a value and a source. No datum is assumed. | `control_tp.py 1` | Ask the user. |
+| 2 JSON | section 3 | Round values, diameter below the bar, possible arcs, no equal arcs in a row. | `control_tp.py 2` | Correct the JSON. |
+| 3 Drawing | section 4 | PDF and DWG newer than the JSON. All dimensions present. You looked at the PDF and at the DWG converted to DXF. | `control_tp.py 3 --vi` | Go back to stage 2 or 3. |
+| 4 Tools | section 5 | Radius and width of the `.prj` agree with the inserts. The depth of cut is in the range of the chip breaker. | `control_tp.py 4 --vi` | Go back to stage 4. |
+| 5 Program | section 6 | 0 errors, one G94 for each plunge, facing from X-1.6. The program agrees with the generator and with the data of stage 1. | `control_tp.py 5` | Correct the generator or the JSON. |
+| 6 Material | section 7 | Missing material 0,21 mm or less. Rest 0,45 mm or less. No G00 in the material. | `control_tp.py 6` | Go back to stage 5. |
+| 7 WinUnisoft | section 8 | 0 collisions, 0 errors, time above 0:00. | `control_tp.py 7 --vi` | Go back to stage 5. |
+| 8 Report | section 9 | Program and time agree with stages 5 and 7. No mention of other TP. You read each page of the PDF. | `control_tp.py 8 --vi` | Go back to stage 8. |
+| 9 Delivery | sections 10 to 12 | The `.nc` in the zip is equal to the `.nc` in the folder. The user said yes to this delivery. | `control_tp.py 9 --vi` | Do not send. |
+
+1. Run `herramientas/control_tp.py iniciar <folder>`. Fill `control.json`: the data, the source of each datum and the file paths.
+2. Run `herramientas/control_tp.py <folder> <stage>` after each process. Use `--vi "<what you saw or measured>"` where the table shows it.
+3. Do not continue when the result is NO PASA, FALTA MIRAR or FRENO.
+4. Do not write evidence for a check that you did not do.
+5. If you change a file, go back to its stage. The tool cancels that stage and the stages after it.
+6. If you change the program by hand, write the change and the reason in `arreglo_a_mano`. Report it, because the generator still has the error. (AG-6)
+7. A draft stops after stage 7. Show the sheet to the user and ask for the missing data. Do not make the full report. (AG-5)
+8. If the user orders the delivery of a draft, tell the user which stages did not pass. Then obey the user. Write DRAFT on each file.
+9. Before you write a fact in a mail, compare it with `control.json`. (ML-3)
+10. Send `Control.md` with the report of each stage. Keep `control.json` and `Control.md` local.
+11. The tool does not check the tool holder, the look of the drawing or the look of the report. You must look.
 
 ## 1. Receive a new TP
 
@@ -61,7 +92,7 @@ Este procedimiento está escrito en inglés técnico simplificado (ASD-STE100) p
 
 1. Run `herramientas/plano.sh <json> <output folder>`. Put the output folder inside the home folder.
 2. Run it without `HOME=/home/chagus`. It fails silently with that variable. [[Errores y correcciones#Entorno y pantalla oculta]] (EN-3).
-3. Run every graphic program with `DISPLAY=:99`. Do not open windows on the user screen. (EN-1).
+3. Run every graphic program on a hidden display. Use one display for each session. Make sure that no other session uses the number. Do not open windows on the user screen. (EN-1, EN-5).
 4. Use the line group 0,5: outlines 0,5; dimensions and axes 0,25; title block frame 0,7. [[Errores y correcciones#Planos e IRAM 4502]] (PL-19).
 5. Use the axis line 04.1 (long dash and dot). Look at the PDF. A continuous axis is wrong. (PL-18).
 6. Write the scale 1:1 in the title block. Use the real piece size in the dimensions. (PL-11).
@@ -73,7 +104,7 @@ Este procedimiento está escrito en inglés técnico simplificado (ASD-STE100) p
 12. Use `MAX_ARRIBA` = 6 diameters above the piece. Put the others below. (PL-14).
 13. Make the DWG with `HOME=/home/chagus herramientas/plano_dwg.sh <folder>`. Check the file date. [[Errores y correcciones#Entorno y pantalla oculta]] (EN-2).
 14. Convert the DWG to DXF with ODA. Draw it with `ver_dxf.py`. Look for broken characters. [[Errores y correcciones#Planos e IRAM 4502]] (PL-13).
-15. If FreeCAD stops, look for a dialog on display :99. (PL-21).
+15. If FreeCAD stops, look for a dialog on your hidden display. (PL-21).
 
 ## 5. Select the tools
 
@@ -93,7 +124,7 @@ Este procedimiento está escrito en inglés técnico simplificado (ASD-STE100) p
 Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply these rules.
 
 1. Rough with G90. Do not use G71. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-1).
-2. Start the first G90 at 1,2 mm per side or more. Use steps of 0,5 mm in diameter. (DB-2). [[Errores y correcciones#Coordenadas y redondeos]] (CR-3).
+2. Start the first G90 at 1,2 mm per side or more. Round the diameters to 0,5 mm. (DB-2). [[Errores y correcciones#Coordenadas y redondeos]] (CR-3).
 3. Round to the safe side. Round the groove walls and the parting off outward. (CR-4).
 4. Start the facing at X-1.6 (X minus 2 times the nose radius). The tool then cuts to X0. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-8).
 5. Write one F for each tool. Write F again only when the tool or the value changes. [[Errores y correcciones#Avances y F]] (AV-1, AV-5).
@@ -122,7 +153,7 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 
 1. Remember: the secondary edge of the T0101 (CNMG) is at 5° from Z toward +Z.
 2. Remember: the secondary edge of the T0303 and T0404 (VNMG) is at 52°.
-3. Run the material simulator with the secondary edges. Do not check only the tip. [[Errores y correcciones#Filo secundario]] (FS-1).
+3. Run `herramientas/control_filos.py <json> <nc>`. It simulates the material with the secondary edges. Do not check only the tip. [[Errores y correcciones#Filo secundario]] (FS-1).
 4. Check each thin ring (for example 1,5 mm). Each ring must be within 0,21 mm of the drawing.
 5. Check the corners at the bottom of each groove. The T0303 finishes a corner that the T0404 cannot reach. [[Errores y correcciones#T0303, T0404 y rincones]] (T3-1).
 6. Check the groove bottoms for a line in the middle (a mark of two tools). (T3-3).
@@ -132,7 +163,7 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 
 ## 8. Simulate and take screenshots
 
-1. Start WinUnisoft with `herramientas/winunisoft_oculto.sh`. Use `HOME=/home/chagus DISPLAY=:99`. [[Errores y correcciones#Tiempos y simulación en WinUnisoft]] (SW-6).
+1. Start WinUnisoft with `herramientas/winunisoft_oculto.sh`. Use `HOME=/home/chagus` and your own hidden display (section 4, step 3). [[Errores y correcciones#Tiempos y simulación en WinUnisoft]] (SW-6).
 2. Check that WinUnisoft is open and that the temporary folder exists after a restart. (SW-3).
 3. Simulate with `sim_lote.py`. A time of 0:00 means that the simulation did not run. Press Run. (SW-4).
 4. Do not trust a `Ttime` of 0. Look at the Abort button. (SW-1).
@@ -222,8 +253,9 @@ Rules for the report:
 
 ## 15. Final checklist
 
-Check each box before you deliver.
+Check each box before you deliver. This list does not replace the controls of section 0.
 
+- [ ] `Control.md` shows PASA in stages 1 to 9. (section 0)
 - [ ] I read [[Errores y correcciones]] and the last entries of [[Bitácora]]. (section 1)
 - [ ] I know the course, the TP number, the material and which rules apply to this TP. (section 2)
 - [ ] The JSON has round values, a diameter below the bar and no equal arcs in a row. (section 3)

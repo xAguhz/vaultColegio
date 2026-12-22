@@ -648,3 +648,12 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Corrección:** la guía [[Elegir herramienta desde el plano]] decía que el desbaste es de 1 mm por lado. En los `.nc` es de 3 mm (el TP2 también usa 1,6), así que el RP de Mitsubishi entra en rango. Ver HC-8 en [[Errores y correcciones]].
 - **Diferencia con el catálogo:** Mitsubishi recomienda ranurar por tramos para cortar la viruta; el curso baja de una sola vez. Quedó anotado en la guía. No se cambia ningún programa.
 - **Agentes:** se anotó AG-4: 11 agentes juntos agotaron el límite de uso.
+
+## 2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza
+- **Pedido:** saber si el borrador de la [[Pieza llave]] siguió todas las indicaciones, y trabajar con el método proceso → control, proceso → control.
+- **Resultado del control:** el programa, el plano y las herramientas cumplen. Fallaron el proceso y un dato del mail: se armó el TP completo con medidas supuestas (AG-5), un arreglo a mano no volvió al generador (AG-6, RG-13), no hubo informe a la sesión principal (AG-7) y el mail decía «sin compensación» (ML-3).
+- **Sistema nuevo:** nueve etapas, cada una con su control, en la sección 0 de [[Procedimiento para IA (STE100)]]. `herramientas/control_tp.py` no deja controlar una etapa si la anterior no pasó. Guarda la huella de los archivos: si uno cambia, vencen esa etapa y las siguientes. Un trabajo con datos supuestos se frena después de WinUnisoft.
+- **Control de filos:** `herramientas/control_filos.py` simula el material con el radio y el filo secundario de cada plaquita. Los controles anteriores se hacían con scripts temporales que no se habían guardado.
+- **Pruebas:** detectó cuatro errores puestos a propósito en copias de la pieza (bajada de más, arco corrido, ranura corta y G00 en el material). Los seis programas del TP3 y del TP4 pasan el control de filos. El rey del TP4 pasó las nueve etapas; en esa prueba, el zip y las evidencias eran de ensayo. En el TP5 marcó G94 encadenados en las tres piezas; las notas decían que el rey no tenía (RG-14).
+- **Límites:** no controla el portaherramienta ni el aspecto del plano y del informe. Eso se mira y se anota.
+- **Pantallas:** una pantalla oculta por sesión (EN-5).
