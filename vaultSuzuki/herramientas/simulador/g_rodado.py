@@ -154,7 +154,7 @@ def rueda(p):
             p.caja((x, y, -0.050), (0.0035, 0.0105, 0.018), 'zincado', 0.001, Matrix.Rotation(math.radians(a + i * 3.6), 3, 'Z'))
     for k in range(4):
         x, y = pol(0.050, 45 + 90 * k)
-        p.tornillo((x, y, 0.0585), (0, 0, 1), 12, 0.02, 'tuerca_rueda', 'cromo', par=85, nombre='Tuerca de rueda')
+        p.tornillo((x, y, 0.0585), (0, 0, 1), 12, 0.02, 'tuerca_rueda', 'cromo', par=85, llave=19, nombre='Tuerca de rueda')
 
 
 # ------------------------------------------------------------------ freno de disco
