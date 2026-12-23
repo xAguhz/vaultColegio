@@ -69,6 +69,9 @@ jobs:
           cp -r "vault/vaultDoñetz/Simulador/." "quartz/public/vaultDoñetz/Simulador/"
           mkdir -p quartz/public/vaultSuzuki/3D/simulador
           cp -r vault/vaultSuzuki/3D/simulador/. quartz/public/vaultSuzuki/3D/simulador/
+          # Blog «Un peón en séptima»
+          mkdir -p quartz/public/septima
+          cp -r vault/septima/. quartz/public/septima/
           # Hoja para imprimir de la charla de IA (busca el QR en ../Adjuntos/, que Quartz sí publica)
           mkdir -p quartz/public/vaultClaseProfes/hoja
           cp "vault/vaultClaseProfes/Exposición/Hoja para imprimir.html" quartz/public/vaultClaseProfes/hoja/index.html

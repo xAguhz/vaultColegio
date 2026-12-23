@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un peón en séptima</title>
+<meta name="claude:search" content="Blog personal animado que cuenta el séptimo año de un alumno de electromecánica: sus proyectos, cómo empezó a trabajar con IA y qué habilidades desarrolló. Al bajar con la rueda del mouse, una barra de acero se tornea hasta ser un peón de ajedrez, que avanza fila por fila. Rojo antióxido, acero y gris. También: portfolio, historia con scroll, scrollytelling.">
+<meta name="description" content="La historia de mi séptimo año en la técnica: proyectos, IA y un peón que se tornea mientras bajás.">
+<meta property="og:type" content="website"><meta property="og:title" content="Un peón en séptima"><meta property="og:description" content="La historia de mi séptimo año en la técnica: proyectos, IA y un peón que se tornea mientras bajás."><meta property="og:url" content="https://xaguhz.github.io/vaultColegio/septima/"><meta property="og:image" content="https://xaguhz.github.io/vaultColegio/septima/portada.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Rosario:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--rojo:#a8321d;--rojo2:#8a2513;--tinta:#1d1412;--blanco:#fff;--gris:#c6cbcf;--cielo:#c4ecff;--suave:#5b4b47}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--blanco);color:var(--tinta);font:clamp(17px,1.05vw + 13px,19px)/1.6 Rosario,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:Archivo,"Arial Black",sans-serif;font-stretch:118%;font-weight:800;line-height:1.04;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,56px)}h3{font-size:clamp(20px,2vw,25px);line-height:1.15}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}a:hover{text-decoration-thickness:4px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+img,svg,canvas{display:block;max-width:100%}
+.band{padding:clamp(80px,12vw,170px) max(5vw,18px)}
+.in{max-width:1180px;margin:auto}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+.txt{display:grid;gap:1.1em}
+.fila{font:600 16px/1.4 Archivo,sans-serif;color:var(--rojo)}
+.rojo{background:var(--rojo);color:#fff}.negro{background:var(--tinta);color:#fff}.gris{background:var(--gris)}
+.rojo .fila,.negro .fila{color:var(--cielo)}.gris .fila{color:#7d2010}
+/* --p va de 0 a 1 mientras el bloque cruza la pantalla; sin JS todo queda visible */
+.sube{--p:1;transform:translateY(calc((1 - min(1,var(--p)*2.6))*70px));opacity:calc(.25 + var(--p)*2.4)}
+
+/* portada */
+#hero{height:480vh;background:var(--rojo);color:#fff}
+#escena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#escena canvas{position:absolute;inset:0;width:100%;height:100%}
+#escena>div{position:absolute;left:max(5vw,18px);right:max(5vw,18px);max-width:1180px;margin:auto}
+#titulo{top:clamp(38px,8vh,90px);display:grid;gap:18px}
+#titulo h1{font-size:clamp(44px,6.8vw,100px);line-height:.95;font-stretch:125%}
+#titulo p{font-size:clamp(18px,1.7vw,23px);line-height:1.45;max-width:44ch}#titulo #baja{font-weight:600}
+#op{top:clamp(38px,8vh,90px);opacity:0}
+#op b{display:block;font:800 clamp(30px,4.6vw,56px)/1.05 Archivo,sans-serif;font-stretch:118%}
+#op span{font-size:clamp(17px,1.5vw,21px)}
+#listo{top:50%;transform:translateY(-50%);opacity:0;visibility:hidden}
+#listo .txt{max-width:min(48%,520px)}
+
+/* tablero de avance */
+#tab{position:fixed;z-index:9;left:50%;bottom:14px;transform:translateX(-50%);display:flex;box-shadow:0 6px 22px #0005;border:3px solid var(--tinta);background:var(--tinta)}
+#tab a{width:42px;height:44px;display:grid;place-items:end center;font:600 13px/1 Archivo,sans-serif;padding-bottom:4px;text-decoration:none;background:#fff;color:var(--tinta)}
+#tab a:nth-child(even){background:#c9998d}
+#tab a:focus-visible{outline-offset:-4px}
+#tab svg{position:absolute;left:0;top:-17px;width:42px;height:46px;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1);filter:none}
+
+/* mano */
+#mano{width:100%;max-width:470px;margin:auto;overflow:visible}
+#mano .d{transform:translateY(calc((1 - min(1,max(0,var(--p)*3 - .5 - var(--i)*.16)))*-90px));opacity:min(1,max(0,var(--p)*3 - .4 - var(--i)*.16))}
+.et{font:600 15px Archivo,sans-serif}
+/* inodoro */
+#lid{--p:1;max-width:600px;margin:auto;width:100%;overflow:visible}
+#tapa{transform-origin:352px 212px;transform:rotate(calc(min(1,max(0,var(--p)*3.2 - 1))*84deg))}
+#ondas path{opacity:calc(var(--p)*4 - var(--i)*.35)}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:clamp(56px,8vw,110px)}
+.cifras b{display:block;font:800 clamp(32px,4.4vw,56px)/1 Archivo,sans-serif;color:var(--rojo);margin-bottom:10px}
+/* escalones IA */
+.esc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-top:clamp(48px,7vw,90px)}
+.esc div{--p:1;padding:24px;display:grid;gap:12px;align-content:start;transform:translateY(calc((1 - min(1,var(--p)*2.4))*var(--h)*.5))}
+.esc div:nth-child(1){--h:200px;min-height:300px;background:#7c2010}
+.esc div:nth-child(2){--h:300px;min-height:390px;background:#e9b7ab;color:var(--tinta)}
+.esc div:nth-child(3){--h:400px;min-height:480px;background:var(--cielo);color:var(--tinta)}
+#frase{--p:1;font:800 clamp(27px,4.3vw,54px)/1.16 Archivo,sans-serif;font-stretch:112%;max-width:20em;margin-top:clamp(80px,11vw,150px);text-wrap:pretty}
+#frase span{opacity:clamp(.35,calc(var(--p)*var(--n)*1.9 - var(--n)*.35 - var(--i)),1)}
+/* noviembre */
+#torno{--p:1;width:min(100%,900px);margin:auto;transform:translateX(calc((.5 - var(--p))*16vw))}
+.pila{margin-top:60px;display:grid;gap:26px}
+.pila article{position:sticky;top:calc(28px + var(--i)*20px);min-height:min(400px,62vh);padding:clamp(24px,4vw,52px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 48px;align-content:space-between}
+.pila strong{font:800 clamp(80px,12.5vw,150px)/.8 Archivo,sans-serif;font-stretch:112%;align-self:end;letter-spacing:-.04em}
+.pila div{display:grid;gap:14px;align-content:start}
+#motor{height:300vh}
+#motor>div{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden}
+#motor .m{position:relative;width:min(100vw,calc((100svh - 190px)*1.5));aspect-ratio:3/2;margin-top:70px}
+#motor img{position:absolute;inset:0;width:100%;height:100%}
+#fuera{clip-path:inset(0 0 0 calc(var(--q,0)*100%))}
+#raya{position:absolute;top:0;bottom:0;width:4px;background:var(--rojo);left:calc(var(--q,0)*100%)}
+#motor .cap{position:absolute;z-index:1;top:clamp(28px,6vh,60px);left:max(5vw,18px);right:max(5vw,18px);max-width:1180px;margin:auto}
+#motor .cap p{margin-top:10px}
+#dias{display:flex;align-items:end;gap:clamp(1px,.4vw,5px);height:240px;border-bottom:3px solid;margin-top:44px}
+#dias i{flex:1;background:var(--rojo);height:calc(var(--v)*1% * min(1,max(0,var(--p,1)*3.4 - var(--i)*.03)));min-height:2px}
+.eje{display:flex;justify-content:space-between;font-size:16px;margin-top:8px}
+/* errores */
+.err{display:grid;margin-top:clamp(50px,7vw,90px)}
+.err>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 60px;padding:24px 0;border-top:2px solid}
+.err s{--p:1;text-decoration:none;background:linear-gradient(var(--rojo),var(--rojo)) 0 55%/calc(min(1,max(0,var(--p)*3 - .7))*100%) 3px no-repeat;box-decoration-break:slice;color:var(--suave)}
+/* plano */
+#plano{width:100%;overflow:visible}
+#plano .c{stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1,max(0,var(--p,1)*2.6 - .3)))}
+#plano .k{opacity:min(1,max(0,var(--p,1)*4 - 1.7))}
+.dic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:clamp(60px,8vw,110px)}
+.dic article{display:grid;gap:12px;align-content:start;padding-top:20px;border-top:3px solid var(--cielo)}
+#vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin-top:46px}
+#vit figure{margin:0}#vit canvas{width:100%;height:clamp(280px,34vw,430px)}#vit figcaption{border-top:3px solid var(--cielo);padding-top:14px}
+#cuenta{margin-top:clamp(50px,7vw,90px)}#cuenta b{font:800 clamp(110px,19vw,250px)/.8 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.04em;color:var(--cielo)}
+#auto{width:min(100%,640px);margin:auto;--p:1;transform:translateX(calc((1 - min(1,var(--p)*2))*34vw))}
+/* habilidades */
+#hab{margin:50px 0 0;padding:0;list-style:none}
+#hab li{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:10px 56px;padding:30px 0;border-top:2px solid var(--tinta)}
+/* final */
+#fin{min-height:100vh;display:grid;align-items:center;padding-bottom:130px}
+#fin canvas{width:100%;height:min(76vh,680px)}
+.ops{display:flex;flex-wrap:wrap;gap:10px}
+.ops button{font:600 17px Archivo,sans-serif;min-height:48px;padding:8px 20px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}
+.ops button:hover{background:#ffffff26}.ops [aria-pressed=true]{background:var(--cielo);color:var(--tinta);border-color:var(--cielo)}
+footer{background:var(--tinta);color:#fff;padding:54px max(5vw,18px) 110px}
+footer .in{display:grid;gap:18px}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px}footer a{padding:9px 0}
+footer p{font-size:16px;color:#d9cdca}
+@media(max-width:760px){
+ #vit{gap:40px}.dos,.cifras,.dic,#vit,.esc,.err>div,#hab li,.pila article{grid-template-columns:minmax(0,1fr)}
+ .esc div:nth-child(n){min-height:0;--h:90px}.pila article{align-content:start;min-height:430px}.pila strong{order:-1;align-self:start}
+ #tab a,#tab svg{width:38px}#listo{top:34px;transform:none}#listo .txt{max-width:none;gap:.6em}
+ .err s{font-size:17px}#motor .m{width:138vw}#lid{order:2}
+}
+@media(max-width:340px){#tab a,#tab svg{width:34px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#hero{height:auto}#motor{height:auto}#escena{position:relative}#tab svg{transition:none}.pila article{position:static}}
+</style></head><body>
+
+<header id="hero"><div id="escena">
+ <canvas id="torneado" role="img" aria-label="Una barra de acero en el torno que se convierte en un peón de ajedrez a medida que se baja por la página"></canvas>
+ <div id="titulo"><h1>Un peón en séptima</h1><p>Soy Agustín Calderón, alumno de electromecánica en una escuela técnica. Esta es la historia de mi séptimo año.</p><p id="baja">Girá la rueda para tornearlo ↓</p></div>
+ <div id="op" aria-hidden="true"><b></b><span></span></div>
+ <div id="listo"><div class="txt"><h2>Este peón es mío</h2><p>Fue mi primer trabajo de torno CNC, a fines de sexto: una barra de 42 mm de diámetro que termina en una pieza de 74 mm.</p><p>En ajedrez, un peón que llega a la séptima fila está a una jugada de convertirse en otra pieza. Yo estoy en séptimo.</p></div></div>
+</div></header>
+
+<nav id="tab" aria-label="Capítulos"></nav>
+
+<main>
+<section class="band" id="f2" data-t="La idea que soltamos"><div class="in dos">
+ <div class="txt sube"><span class="fila">Fila 2 · noviembre de 2025 a abril de 2026</span><h2>La primera idea la tuvimos que soltar</h2>
+ <p>Antes de séptimo hubo otro proyecto. Se llamaba <strong>Handy</strong>: una prótesis con forma de guante para operarios que perdieron parte de la mano, con herramientas intercambiables en los dedos y un tester en la palma.</p>
+ <p>Me tocaron las especificaciones técnicas. Los números no cerraban: meter motores, placa y baterías en una palma pedía un mecanizado muy fino, el tester podía dar una descarga y nos faltaba conocimiento médico.</p>
+ <p>La descartamos por costo y complejidad. Diseñar también es decir que no.</p></div>
+ <svg id="mano" data-p viewBox="0 0 460 520" role="img" aria-label="Dibujo de Handy: un guante con destornillador, llave, pinza y punta de prueba en los dedos">
+  <path d="M120 270q0-28 28-28h166q28 0 28 28v120q0 60-52 78v42H172v-42q-52-18-52-78z" fill="#a8321d"/><path d="M290 468q52-18 52-78V270q0-28-28-28h-30q22 120-40 226z" fill="#8a2513"/>
+  <path d="M126 380 62 316" stroke="#a8321d" stroke-width="50" stroke-linecap="round"/>
+  <g fill="#1d1412"><rect x="178" y="300" width="106" height="66" rx="6"/><rect x="188" y="310" width="86" height="34" fill="#c4ecff"/></g><text x="231" y="334" text-anchor="middle" class="et">tester</text>
+  <g stroke="#a8321d" stroke-width="44" stroke-linecap="round"><path d="M146 262V170M202 256V140M258 256V150M314 262V184"/></g>
+  <g class="d" style="--i:0"><path d="M134 146h24v-22h-24zM142 124h8V60l4-14h-16l4 14z" fill="#6d777d"/><text x="146" y="34" text-anchor="middle" class="et">puntas</text></g>
+  <g class="d" style="--i:1"><path d="M190 116h24V92h-24zM196 92h12V52q14-8 10-26l-9 9h-14l-9-9q-4 18 10 26z" fill="#6d777d"/><text x="202" y="14" text-anchor="middle" class="et">llaves</text></g>
+  <g class="d" style="--i:2"><path d="M246 126h24v-22h-24zM250 104q-12-34 5-66v66zM266 104q12-34-5-66v66z" fill="#6d777d"/><text x="262" y="28" text-anchor="middle" class="et">pinzas</text></g>
+  <g class="d" style="--i:3"><path d="M302 160h24v-22h-24zM309 138h10l-3-34-2-26-2 26z" fill="#6d777d"/><text x="330" y="66" text-anchor="middle" class="et">prueba</text></g>
+ </svg></div></section>
+
+<section class="band" id="f3" data-t="AutoLID" style="padding-top:0"><div class="in">
+ <div class="dos">
+ <svg id="lid" data-p viewBox="0 0 560 480" role="img" aria-label="Un inodoro visto de costado: el sensor detecta a la persona y la tapa se abre sola">
+  <path d="M0 440h560" stroke="#1d1412" stroke-width="4"/>
+  <path d="M362 60h110q14 0 14 14v150H362z" fill="#e3e7ea"/><path d="M430 60h42q14 0 14 14v150h-56z" fill="#c6cbcf"/><path d="M352 44h144v20H352z" fill="#c6cbcf"/>
+  <path d="M120 224h340q0 70-60 110v106H226v-60q-96-40-106-156z" fill="#e3e7ea"/><path d="M340 224h120q0 70-60 110v106h-70z" fill="#c6cbcf"/>
+  <path d="M112 212h270v14H112z" fill="#98a2a8"/>
+  <g id="tapa"><path d="M106 212q0-20 20-20h226v20z" fill="#a8321d"/></g>
+  <path d="M338 176h66v52h-66z" fill="#1d1412"/><circle cx="352" cy="212" r="9" fill="#c4ecff"/>
+  <g id="ondas" fill="none" stroke="#a8321d" stroke-width="5" stroke-linecap="round"><path style="--i:0" d="M196 316q-22 18-22 40"/><path style="--i:1" d="M170 298q-34 26-34 64"/><path style="--i:2" d="M144 280q-46 36-46 90"/></g>
+  <g class="et" fill="#1d1412"><text x="8" y="404">Te detecta a menos</text><text x="8" y="424">de 60 cm</text><text x="414" y="256">servo</text></g>
+ </svg>
+ <div class="txt sube"><span class="fila">Fila 3 · abril a noviembre de 2026</span><h2>AutoLID: una tapa que se abre sola</h2>
+ <p>De tres ideas quedó esta: un equipo que se monta sobre las bisagras de cualquier inodoro y mueve la tapa sin que la toques. Lo hicimos entre tres.</p>
+ <p>El 21 de abril el circuito funcionaba en simulación. En mayo compramos la protoboard y el sensor. El 4 de junio lo expusimos con un Arduino UNO de la escuela.</p>
+ <p>Después vino lo difícil, pensarlo como producto: un sensor de peso para que nunca se cierre con alguien sentado, batería para uno o dos meses, gabinete contra el agua, costos y planta.</p>
+ <p><a href="https://xaguhz.github.io/vaultColegio/vaultAutoLID/AutoLID/Web/index.html">Probar el simulador</a> o <a href="https://xaguhz.github.io/vaultColegio/vaultAutoLID/AutoLID/3D/visor/index.html">desarmarlo en 3D</a></p></div></div>
+ <div class="cifras"><p class="sube" data-p><b>USD 35</b>en materiales para la primera versión, la de junio</p><p class="sube" data-p><b>$185.800</b>el prototipo que quedó diseñado en el informe final</p><p class="sube" data-p><b>$138.000</b>por unidad, si se fabrican cien</p></div>
+</div></section>
+
+<section class="band rojo" id="f4" data-t="La IA"><div class="in">
+ <div class="txt sube"><span class="fila">Fila 4 · mientras tanto, la IA</span><h2>De hacerle preguntas a construir con ella</h2><p>No empecé con un plan. Fui probando, y cada herramienta me llevó a la siguiente.</p></div>
+ <div class="esc">
+ <div data-p><h3>Preguntar</h3><p>ChatGPT, Copilot, DeepSeek: la que me dejara hacer más preguntas gratis. Las usaba como un buscador que explica. Ahí aprendí a pedir.</p></div>
+ <div data-p><h3>Construir</h3><p>Con Gemini Pro, del plan familiar, armé el sistema que usa la empresa donde hago la pasantía. Fue mi primer proyecto grande con una IA, de muchas partes.</p></div>
+ <div data-p><h3>Trabajar juntos</h3><p>Pagué Claude para hacer un juego de Roblox. Salió <strong>Incremental Fishing</strong>, uno de pesca con 48 peces y 2 mundos. Y después terminé usándolo para la escuela.</p></div></div>
+ <p id="frase" data-p>No fue solo una IA mejor. Dejó de ser un chat y pasó a trabajar dentro de mi compu, con mis archivos. Yo pongo el criterio, reviso y decido.</p>
+</div></section>
+
+<section class="gris" id="f5" data-t="Noviembre"><div class="band"><div class="in">
+ <div class="txt sube"><span class="fila">Fila 5 · noviembre de 2026</span><h2>El mes en que ordené todo lo que sabía</h2><p>El 12 de noviembre tenía que hacer el manual de mantenimiento del torno del taller, y el de fábrica estaba en inglés. Terminó siendo un manual en castellano, con repuestos y precios, y un torno en 3D que se desarma pieza por pieza.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultTorno/3D/visor/index.html">Desarmar el torno</a></p></div>
+ <img id="torno" data-p src="torno.webp" width="1177" height="900" alt="Modelo 3D del torno Femar TM300 sobre su mesa">
+ <div class="txt sube" style="margin-top:70px"><h3>De ahí no paré. Cada tema pasó a ser una red de notas enlazadas.</h3></div>
+ <div class="pila">
+ <article style="--i:0;background:#fff"><strong>59</strong><div><h3>piezas tiene el torno del taller</h3><p>Traducción del manual, plan de mantenimiento, fallas y repuestos. Lo que no se pudo confirmar quedó marcado como «medir», en lugar de inventado.</p></div></article>
+ <article style="--i:1;background:#a8321d;color:#fff"><strong>27</strong><div><h3>videos de un profe, hechos apuntes</h3><p>Neumática, electroneumática, PLC y electrónica digital, a partir del canal de un profesor de la escuela. Con una ruta para estudiar y cinco métodos comparados.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultDo%C3%B1etz/00-Inicio">Ver los apuntes</a></p></div></article>
+ <article style="--i:2;background:#1d1412;color:#fff"><strong>1.584</strong><div><h3>páginas de manual para entender mi auto</h3><p>Un Suzuki Swift japonés de 2008. Lo rearmé en 3D siguiendo el manual de taller, para ver dónde está cada pieza y cómo se saca.</p></div></article>
+ </div></div></div>
+ <div id="motor"><div><div class="cap"><h2>Mi motor, por dentro</h2><p>Es el M15A del Swift, modelado en Blender. <a href="https://xaguhz.github.io/vaultColegio/vaultSuzuki/3D/simulador/index.html">Abrir el simulador</a></p></div>
+  <div class="m"><img src="motor-dentro.webp" width="1200" height="800" alt="El motor por dentro: cigüeñal, pistones, válvulas y cadena de distribución"><img id="fuera" src="motor-fuera.webp" width="1200" height="800" alt="El motor por fuera, con el múltiple de escape y las correas"><span id="raya"></span></div></div></div>
+ <div class="band"><div class="in"><h2 class="sube">40 días, 141 cambios publicados</h2>
+ <div id="dias" data-p role="img" aria-label="Cambios por día del 13 de noviembre al 22 de diciembre. El pico fue de 22 el 15 de noviembre."></div><div class="eje"><span>13 de noviembre</span><span>22 de diciembre</span></div>
+ <p style="margin-top:22px">Cada barra es un día. El pico, 22 cambios, fue el 15 de noviembre, entre la guía para los profes y el manual del auto.</p></div></div>
+</section>
+
+<section class="band" id="f6" data-t="Enseñar"><div class="in">
+ <div class="dos" style="align-items:start"><div class="txt sube"><span class="fila">Fila 6 · 17 de noviembre de 2026</span><h2>En la Expo terminé enseñando IA</h2></div>
+ <div class="txt sube"><p>El 17 de noviembre fue la Expo Técnica. Mis dos compañeros presentaron AutoLID, nuestro proyecto electromecánico, y yo terminé exponiendo otra cosa: mi guía para que los profes aprendan a usar la IA.</p>
+ <p>La había armado para profes que querían empezar: desde lo más básico hasta un entorno como el mío, con diapositivas y una hoja con QR.</p>
+ <p>Ahí cuento, con honestidad, cómo la uso yo. Aprendo cuando uso la IA para un trabajo que después tengo que exponer. Si es para entregar y nada más, muchas veces ni lo miro.</p>
+ <p>Por eso propongo tratarla como a la calculadora: primero el oficio, después la herramienta. Con una diferencia, que la IA se equivoca y hay que saber verificar.</p>
+ <p><a href="https://xaguhz.github.io/vaultColegio/vaultClaseProfes/">Leer la guía</a></p></div></div>
+ <div class="err"><h3 style="padding-bottom:24px">Lo que la IA hizo mal, y qué cambió</h3>
+ <div><p><s data-p>Armó mi auto con caja automática, porque así figura en el catálogo japonés.</s></p><p>El mío es manual de cinco marchas. Hubo que rehacer caja, embrague, pedales y palanca.</p></div>
+ <div><p><s data-p>Puso el escape y la admisión del lado equivocado del motor.</s></p><p>Se corrigió comparando pieza por pieza con el manual de taller.</p></div>
+ <div><p><s data-p>Inventó una anécdota mía para poner un ejemplo en la guía.</s></p><p>Se borró. Desde entonces hay una regla: si no lo sabe, pregunta.</p></div>
+ <div><p><s data-p>Eligió una polea de 200 mm sin mirar las demás.</s></p><p>Yo había usado 224 y daba mejor velocidad con las mismas correas. Ahora se compara todo el rango antes de elegir.</p></div>
+ </div></div></section>
+
+<section class="band negro" id="f7" data-t="Diciembre"><div class="in">
+ <div class="dos"><div class="txt sube"><span class="fila">Fila 7 · noviembre y diciembre de 2026</span><h2>Volví al torno, para ayudar a otros</h2>
+ <p>Este año no hice ningún TP propio de CNC. Ayudé a otros alumnos con los suyos, y esta vez aproveché la IA: ninguna de esas piezas se programó a mano, fue todo con Claude.</p>
+ <p>Cada pieza parte de un solo archivo con sus medidas. De ahí salen el plano en FreeCAD y el programa para el torno, que después se simula en WinUnisoft.</p>
+ <p>Este plano sale de las medidas de mi peón de sexto. <a href="https://xaguhz.github.io/vaultColegio/vaultCNC/00-Inicio">Ver cómo funciona</a></p></div>
+ <svg id="plano" data-p viewBox="-8 -36 104 72" role="img" aria-label="Plano del peón con sus cotas: largo 74, diámetros 40, 30 y 14 milímetros"></svg></div>
+ <div class="txt sube" style="margin-top:clamp(70px,9vw,130px)"><h3 style="font-size:clamp(26px,3.200vw,40px)">Nueve piezas, tres trabajos</h3><p>Son piezas de ajedrez de tres alumnos, dibujadas con las medidas de cada archivo. Que las programe la IA no quiere decir que salgan bien de una: hubo planos con cotas encimadas, ranuras mal bajadas y filos que se comían un anillo.</p></div>
+ <div id="vit" data-p><figure><canvas data-v="0" role="img" aria-label="Peón, alfil y reina en acero"></canvas><figcaption>Peón, alfil y reina</figcaption></figure><figure><canvas data-v="1" role="img" aria-label="Alfil, reina y rey en acero"></canvas><figcaption>Alfil, reina y rey</figcaption></figure><figure><canvas data-v="2" role="img" aria-label="Otro alfil, otra reina y otro rey en acero"></canvas><figcaption>Alfil, reina y rey, con otro diseño</figcaption></figure></div>
+ <div class="dos" id="cuenta"><p class="sube"><b>149</b></p><p class="sube">errores y correcciones quedaron anotados, cada uno con la regla para no repetirlo. Ahora cada etapa tiene su control: si algo no pasa, no se sigue.</p></div>
+ <div class="dic">
+ <article class="sube"><h3>NeumaLab</h3><p>Un simulador propio de neumática, electroneumática y PLC, hecho con IA en Rust y basado en el curso de un profe.</p></article>
+ <article class="sube"><h3>Una viga que no falla, pero se dobla</h3><p>Un monorriel de Proyecto Electromecánico, calculado con Claude: por resistencia alcanzaba un IPN 300. Por flecha hubo que ir al IPN 340.</p></article>
+ <article class="sube"><h3>Metrología entera</h3><p>Los apuntes y trabajos de dos profes, resueltos y resumidos en un solo lugar para llegar preparado al oral.</p></article></div>
+</div></section>
+
+<section class="band gris" style="padding-bottom:0;overflow:clip"><div class="in dos"><div class="txt sube"><h2>El mismo auto, hecho de nuevo</h2><p>El 22 de diciembre salió el segundo simulador del Swift, desde cero: 145 piezas, caja manual, volante a la izquierda y gris, como el mío.</p><p>Entre el primero y este pasaron cinco semanas.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultSuzuki/3D/simulador/index.html">Dar una vuelta</a></p></div>
+ <img id="auto" data-p src="swift.webp" width="777" height="548" alt="Carrocería del Suzuki Swift gris en 3D, sin puertas"></div><div style="height:clamp(60px,9vw,120px)"></div></section>
+
+<section class="band" id="hb"><div class="in"><h2 class="sube">Lo que sé hacer, y cómo lo aprendí</h2><ul id="hab"></ul></div></section>
+
+<section class="band rojo" id="f8" data-t="Coronar" style="padding-block:0"><div id="fin"><div class="in dos" style="width:100%"><div class="txt"><span class="fila">Fila 8</span><h2>Falta una jugada</h2><p>Cuando el peón llega a la última fila, elige en qué convertirse. Esa jugada todavía no la hice. Mientras tanto, probá vos:</p>
+ <div class="ops" id="ops"><button type="button" data-k="peon" aria-pressed="true">Peón</button><button type="button" data-k="torre" aria-pressed="false">Torre</button><button type="button" data-k="alfil" aria-pressed="false">Alfil</button><button type="button" data-k="dama" aria-pressed="false">Dama</button></div>
+ <p>El caballo no está porque no sale de un torno.</p></div><canvas id="corona" role="img" aria-label="La pieza elegida, torneada en acero"></canvas></div></div></section>
+</main>
+<footer><div class="in"><nav aria-label="Enlaces"><a href="https://xaguhz.github.io/vaultColegio/">Todas mis notas</a><a href="https://xaguhz.github.io/vaultColegio/red/">El mapa de la red</a><a href="https://github.com/xAguhz/vaultColegio">El código en GitHub</a><a href="#hero">Volver a la barra</a></nav><p>Agustín Calderón, 2026. Página escrita con Claude a partir de mis notas y mis trabajos.</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),suave=t=>t*t*(3-2*t);
+
+/* ---------- contenido repetido ---------- */
+$('#hab').innerHTML=[
+['Pedir bien','Al principio hacía preguntas sueltas. Ahora le doy a la IA mis fuentes, le digo cuál vale y le pido que me pregunte todo lo que no sepa antes de empezar.'],
+['Desconfiar y verificar','A fuerza de encontrar errores. Comparo contra el manual, el catálogo o la máquina, y lo que no se puede confirmar queda marcado.'],
+['Calcular y elegir','Motores, correas, vigas y planos en Proyecto Electromecánico. Aprendí a no quedarme con el primer valor de la tabla.'],
+['Programar un torno CNC','Empecé con el peón de sexto. Este año, ayudando a otros con IA, sumé las correcciones del profe sobre ranurado, cotas y ejes, y la norma IRAM para los planos.'],
+['Modelar en 3D','Un torno, un inodoro automático y un auto, en Blender y con IA. Del torno de 59 piezas al auto de 145, corrigiendo cada versión contra el manual.'],
+['Publicar lo que hago','De archivos sueltos en Drive a una página que se actualiza sola con cada cambio, para que cualquiera la abra desde el celular.'],
+['Exponer','AutoLID en junio y la guía para profes en la Expo Técnica. Es la que más me hace aprender: para explicarlo hay que entenderlo.']
+].map(([a,b])=>`<li class="sube"><h3>${a}</h3><p>${b}</p></li>`).join('');
+
+const dias=[16,3,22,7,5,0,0,1,0,0,1,10,8,3,1,6,1,1,1,3,1,4,0,0,1,0,4,5,8,1,2,6,12,1,0,0,0,0,4,3];
+$('#dias').innerHTML=dias.map((v,i)=>`<i style="--v:${v/22*100};--i:${i}"></i>`).join('');
+
+const fr=$('#frase'),pal=fr.textContent.split(' ');
+fr.style.setProperty('--n',pal.length);fr.innerHTML=pal.map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(' ');
+
+const caps=$$('[data-t]'),tab=$('#tab');
+tab.innerHTML='<a href="#hero" aria-label="Fila 1: inicio">1</a>'+caps.map((c,i)=>`<a href="#${c.id}" title="${c.dataset.t}" aria-label="Fila ${i+2}: ${c.dataset.t}">${i+2}</a>`).join('')+
+'<svg viewBox="0 0 42 46" aria-hidden="true"><path d="M21 5a7.500 7.500 0 0 1 4.500 13.500h2.500v3h-3c0 6 2 9 5 12v4H12v-4c3-3 5-6 5-12h-3v-3h2.500A7.500 7.500 0 0 1 21 5z" fill="#a8321d" stroke="#fff" stroke-width="2"/></svg>';
+const ficha=tab.querySelector('svg');
+
+/* ---------- perfil del peón: medidas reales del TP (diámetro, z, radio de arco) ---------- */
+const PEON=[[0,0],[14,17,10],[22,22],[14,27],[14,32],[22,34.5],[14,37],[14,42],[20,45],[24,47,2],[20,49,2],[30,54],[40,59,5],[30,64,5],[30,74]];
+const TORRE=[[26,0],[26,9],[19,12],[17,16],[19,44],[24,47],[24,50],[21,52],[32,60],[40,65,5.2],[36,70,5.2],[36,74]];
+const ALFIL=[[0,0],[5,2.4,2.6],[4,5],[15,16,14],[9,27,12],[16,29],[16,31],[9,33],[10,42],[14,52],[22,55],[22,57],[18,59],[40,66,9],[34,71,5],[34,74]];
+const DAMA=[[0,0],[6,2.6,3],[5,5],[22,7],[13,19],[12,21],[19,23],[19,25],[11,27],[12,42],[15,52],[24,55],[24,57],[20,59],[41,66,12],[35,71,5],[35,74]];
+function radios(pts,n=740){
+ const r=new Float32Array(n+1);
+ for(let k=1;k<pts.length;k++){
+  const [d0,z0]=pts[k-1],[d1,z1,R]=pts[k],a=d0/2,b=d1/2;let zc,rc;
+  const S=R<0?-1:1;
+  if(R){const mz=(z0+z1)/2,mr=(a+b)/2,dz=z1-z0,dr=b-a,L=Math.hypot(dz,dr),h=S*Math.sqrt(Math.max(0,R*R-L*L/4));zc=mz+dr/L*h;rc=mr-dz/L*h}
+  for(let i=Math.ceil(z0*10);i<=Math.min(n,z1*10);i++){const z=i/10,t=(z-z0)/(z1-z0||1);r[i]=Math.max(0,R?rc+S*Math.sqrt(Math.max(0,R*R-(z-zc)**2)):a+(b-a)*t)}
+ }
+ return r;
+}
+const peon=radios(PEON);
+
+/* plano técnico con el mismo perfil */
+{const pt=[];for(let i=0;i<=740;i+=2)pt.push([(740-i)/10,peon[i]]);
+const d=s=>'M'+pt.map(([x,y])=>x.toFixed(1)+' '+(s*y).toFixed(2)).join('L');
+const cota=(x,r,X,t)=>`<g class="k"><path d="M${x} ${-r}V${-X}M${x} ${r}V${X-9}" stroke="#c4ecff" stroke-width=".22"/><text x="${x}" y="${-X-1.200}" text-anchor="middle">${t}</text></g>`;
+$('#plano').innerHTML=`<g fill="none" stroke="#fff" stroke-width=".6" stroke-linejoin="round"><path class="c" pathLength="1" d="${d(-1)}"/><path class="c" pathLength="1" d="${d(1)}"/><path class="c" pathLength="1" d="M0 -15V15"/></g>
+<path class="k" d="M-5 0H80" stroke="#c4ecff" stroke-width=".25" stroke-dasharray="6 .75 .4 .75"/>
+<g font-family="Archivo,sans-serif" font-size="3.600" font-weight="600" fill="#fff">${cota(5,15,24,'Ø30')}${cota(15,20,28,'Ø40')}${cota(45,7,24,'Ø14')}
+<g class="k"><text x="80" y="-9" >R10</text><path d="M79 -9.500 70 -7.500" stroke="#c4ecff" stroke-width=".25"/><path d="M0 16V31M74 1V31M0 29H74" stroke="#c4ecff" stroke-width=".22"/><path d="M0 29l3-.7v1.400zM74 29l-3-.7v1.400z" fill="#c4ecff"/><text x="37" y="27.500" text-anchor="middle">74</text></g></g>`}
+
+/* ---------- acero: una tira de brillo que se estira por columna ---------- */
+function tira(paradas){const c=document.createElement('canvas');c.width=1;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);paradas.forEach(([p,k])=>g.addColorStop(p,k));x.fillStyle=g;x.fillRect(0,0,1,256);return c}
+const acero=tira([[0,'#59646b'],[.1,'#a9b4ba'],[.24,'#fbfdfe'],[.34,'#dfe6ea'],[.52,'#8f9aa1'],[.74,'#4a545a'],[.9,'#2b3236'],[1,'#6f5d58']]);
+const crudo=tira([[0,'#3a3f42'],[.14,'#777e82'],[.26,'#b4babd'],[.42,'#80878b'],[.7,'#42484c'],[1,'#33302f']]);
+const plato=tira([[0,'#120d0c'],[.2,'#5d5552'],[.3,'#7b7370'],[.5,'#3a3230'],[1,'#120d0c']]);
+/* dibuja con la punta (z=0) a la derecha; x0 = posición en px de z=0 */
+function cuerpo(c,x0,cy,e,h,n,col,ini=0){
+ const paso=1/e; 
+ for(let px=Math.floor(ini*e);px<n*e;px++){
+  const i=Math.min(h.length-1,Math.round(px*paso*10)),r=h[i];if(r<=.05)continue;
+  c.drawImage(col?col(i):acero,0,0,1,256,x0-px-1,cy-r*e,1.6,2*r*e);
+  const s=(h[Math.min(h.length-1,i+4)]-h[Math.max(0,i-4)])/.8,k=lim(s*.16,-.45,.4);
+  if(Math.abs(k)>.02){c.fillStyle=k>0?`rgba(255,255,255,${k*.7})`:`rgba(20,8,6,${-k})`;c.fillRect(x0-px-1,cy-r*e,1.6,2*r*e)}
+ }
+}
+function lienzo(cv){const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=b.width,H=b.height;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);return[c,W,H]}
+
+/* ---------- mecanizado: estado puro en función del avance ---------- */
+const N=1100,meta=new Float32Array(N+1).fill(21),des=new Float32Array(N+1).fill(21);
+{let m=0;for(let i=0;i<=N;i++){if(i<=740){meta[i]=peon[i];m=Math.max(m,peon[i])}des[i]=i<=740?m:i<=800?20:21;if(i>740&&i<=800)meta[i]=i<=742?15:20}}
+const h=new Float32Array(N+1),bruto=new Uint8Array(N+1);
+const PAS=[18,15,12,9,6],
+ OPS=[[.1,'Desbaste','T0101, ciclo G90. Cinco pasadas para sacar lo que sobra.'],[.4,'Terminación','T0303. Una sola pasada, siguiendo el contorno.'],[.53,'Ranurado','T0505. La cuchilla entra derecho a formar los cuellos.'],[.7,'Tronzado','T1111. Se corta la pieza de la barra.']];
+function mecanizar(p){
+ let hx=-14,hr=30,corta=false;h.fill(21);bruto.fill(1);
+ const t1=lim((p-.1)/.3)*PAS.length;
+ PAS.forEach((R,k)=>{const a=lim(t1-k),fin=[800,740,540,470,170][k],f=a*fin;for(let i=0;i<f;i++){const o=Math.max(des[i]+.5,R);if(o<h[i]){h[i]=o;bruto[i]=0}}if(a>0&&a<1){hx=f/10;hr=h[Math.max(0,Math.round(f)-1)];corta=true}});
+ const t2=lim((p-.4)/.13);if(t2>0){const f=t2*800;for(let i=0;i<f;i++){h[i]=des[i];bruto[i]=0}if(t2<1){hx=f/10;hr=h[Math.round(f)];corta=true}}
+ const t3=lim((p-.53)/.17);if(t3>0){const f=t3*740,w=30;for(let i=0;i<=740;i++){const c=Math.floor(i/w)*w;if(c+w<=f)h[i]=meta[i];else if(c<=f)h[i]=Math.max(meta[i],des[i]-(f-c)/w*14)}if(t3<1){const c=Math.floor(f/w)*w;hx=c/10+1.5;hr=h[Math.min(740,c+15)];corta=true}}
+ const t4=lim((p-.7)/.1);if(t4>0){for(let i=741;i<=790;i++){h[i]=20*(1-t4);bruto[i]=0}if(t4<1){hx=76.500;hr=20*(1-t4);corta=true}}
+ return{hx,hr,corta};
+}
+const cvT=$('#torneado'),virutas=[];let P=0,Pant=0,ang=0;
+function hero(){
+ const [c,W,H]=lienzo(cvT),ch=W<=760,p=P,q=suave(lim((p-.82)/.14));
+ const e=Math.min(W*(ch?.0090:.0082),H*.46/42),cy=H*(ch?.66:.68),x0=W*.5+e*(ch?47:46);
+ const {hx,hr,corta}=mecanizar(p);ang+=.22;
+ /* plato y barra: se retiran al terminar */
+ c.save();c.translate(-q*W*.6,0);
+ const xc=x0-100*e;
+ c.drawImage(plato,0,0,1,256,-W,cy-29*e,xc+W-7*e,58*e);
+ c.fillStyle='#0b0706';c.fillRect(xc-7*e-3,cy-29*e,3,58*e);
+ for(let k=0;k<3;k++){const a=ang*.5+k*2.094,y=Math.sin(a),v=Math.cos(a);if(v>-.35){c.fillStyle=`rgb(${90+v*50},${82+v*50},${79+v*50})`;const y1=cy+y*23*e,hh=9*e*Math.max(.35,Math.abs(v));c.fillRect(xc-7*e,y1-hh/2,9*e,hh);c.fillStyle='#0006';c.fillRect(xc-7*e,y1+hh/2-3,9*e,3)}}
+ cuerpo(c,x0,cy,e,h,101,i=>bruto[i]?crudo:acero,p>=.8?79:p>=.7?74:0);
+ c.restore();
+ /* pieza: al separarse gira y se para */
+ const alto=ch?Math.min(H*.44,W*1.1):H*.74,e2=alto/74,s=1+(e2/e-1)*q,cx0=x0-37*e;
+ const tx=ch?W/2:W*.74,ty=ch?H*.69:H*.47;
+ if(p>=.7){c.save();c.translate(cx0+(tx-cx0)*q,cy+(ty-cy)*q);
+  if(q>.6){c.fillStyle=`rgba(40,6,0,${(q-.6)*.9})`;c.beginPath();c.ellipse(0,alto/2,e2*30*q,e2*4,0,0,7);c.fill()}
+  c.rotate(-Math.PI/2*q);c.scale(s,s);cuerpo(c,37*e,0,e,peon,74);c.restore()}
+ /* herramienta */
+ if(corta){const X=x0-hx*e,Y=cy-hr*e,ra=p>=.53;c.fillStyle='#1d1412';c.beginPath();
+  if(ra)c.rect(X-1.300*e,Y-26*e,2.600*e,24*e);else{c.moveTo(X+1.500*e,Y-3*e);c.lineTo(X+12*e,Y-5*e);c.lineTo(X+12*e,Y-30*e);c.lineTo(X+2*e,Y-30*e)}c.fill();
+  c.fillStyle='#c4ecff';c.beginPath();if(ra)c.rect(X-1.500*e,Y-4*e,3*e,4*e);else{c.moveTo(X,Y);c.lineTo(X+6.500*e,Y-1*e);c.lineTo(X+7*e,Y-7*e);c.lineTo(X+.8*e,Y-6*e)}c.fill();
+  if(Math.abs(p-Pant)>.0002&&virutas.length<70)for(let k=0;k<3;k++)virutas.push({x:X,y:Y,vx:2+Math.random()*7,vy:-3-Math.random()*8,a:Math.random()*6,r:.6+Math.random()*1.500,t:1})}
+ Pant=p;
+ for(let k=virutas.length;k--;){const v=virutas[k];v.x+=v.vx;v.y+=v.vy;v.vy+=.5;v.a+=.2;v.t-=.014;if(v.t<=0||v.y>H){virutas.splice(k,1);continue}
+  c.strokeStyle=v.r>1.300?'#c4ecff':'#f2d9d2';c.lineWidth=2;c.beginPath();c.arc(v.x,v.y,v.r*e*.8,v.a,v.a+3.700);c.stroke()}
+}
+const tit=$('#titulo'),op=$('#op'),lis=$('#listo'),baja=$('#baja');
+function textos(){
+ const a=lim((P-.03)/.07);tit.style.opacity=1-a;tit.style.transform=`translateY(${-a*70}px)`;
+ const o=OPS.filter(x=>P>=x[0]).pop();op.style.opacity=o?lim((P-.1)/.03)*lim((.81-P)/.03):0;
+ if(o&&op.firstChild.textContent!==o[1]){op.firstChild.textContent=o[1];op.lastElementChild.textContent=o[2]}
+ const l=lim((P-.9)/.07);lis.style.opacity=l;lis.style.visibility=l?'visible':'hidden';
+}
+
+/* ---------- vitrina: perfiles de los tres trabajos (solo medidas) ---------- */
+const VIT=[[[[0,0],[7.2,7.2,4.5],[14,14.5],[8.5,16],[8.5,21.5],[16.5,25.5,-4],[19,25.5],[19,27.0],[26,31.0],[23,32.5],[26,34.0],[26,36.5]],[[0,0],[10,5],[14,9,4],[10,13],[10,16],[17,19],[17,21],[10,24],[10,29],[16.5,32.25,-3.25],[19,32.25],[19,33.75],[26,37.75],[23,39.25],[26,40.75],[26,43.25]],[[0,0],[3.5,0],[6.5,2.5],[5,4],[16,4],[19,5.5],[12,16],[18,18.5],[13,20.5],[13,21.5],[7,34.5],[16.5,50],[19,50],[19,51.5],[26,55.5],[23,57],[26,58.5],[26,61]]],[[[0,0],[3,4.5,2.5],[19,18.5,17],[26,18.5],[26,22],[20,22],[13,25.5,-3.5],[13,53.5],[26,66.5],[26,72.5],[26,77.5,3],[26,82.5],[23,84.0]],[[0,0],[4,4,2.5],[12,9.5,6],[26,9.5],[18,17.5],[13,20.5,-3],[13,47],[26,60],[26,66],[26,71,3],[26,76],[23,77.5]],[[0,0],[5,2.5,2.5],[5,4],[11.0,4.0],[13.0,5.0,1.0],[13,8.5],[26,8.5],[14,22],[17.0,22.0],[19.0,23.0,1.0],[19.0,24.5],[17.0,25.5,1.0],[13,25.5],[13,53.5],[26,66.5],[26,72.5],[26,77.5,3],[26,82.5],[23,84.0]]],[[[0,0],[3,4.5,2.5],[24,16.5],[24,18],[24,23,-2.5],[24,24.5],[12,30.5,-6],[12,54],[26,61,-7],[26,64.5],[26,70.5,-3],[26,74]],[[0,0],[5,4],[5,6.5],[18,17.5],[18,23.5,-3],[10,28.5],[10,54],[26,62,-8],[26,65.5],[26,71.5,-3],[26,75]],[[0,0],[7,0],[7,2.5],[4,2.5],[4,6],[8,6],[8,8.5],[22,14.5],[22,18.5,2],[19.5,23.5],[19.5,54],[26,59],[26,62.5],[26,68.5,-3],[26,72]]]].map(g=>g.map(q=>{const z=q[q.length-1][1];return{z,r:radios(q,Math.round(z*10))}}));
+const vits=$$('#vit canvas');
+function vitrina(p){vits.forEach((cv,k)=>{const [c,W,Hh]=lienzo(cv),e=Math.min(Hh*.95/84,W/88),g=VIT[k];
+ g.forEach((o,i)=>{const q=suave(lim(p*3.6-.5-(k*3+i)*.12)),x=W/2+(i-1)*29*e;if(!q)return;
+  c.save();c.beginPath();c.rect(0,0,W,Hh);c.clip();c.translate(x,Hh+(1-q)*o.z*e*1.050);c.rotate(-Math.PI/2);cuerpo(c,o.z*e,0,e,o.r,o.z);c.restore()})})}
+let vp=-1;
+
+/* ---------- desplazamiento ---------- */
+$$('.sube').forEach(x=>x.dataset.p='');
+const pes=$$('[data-p]'),H1=$('#hero'),mot=$('#motor'),fin=$('#fin');
+let pend=false,meta1=0;
+function medir(){
+ pend=false;const V=innerHeight;
+ const b=H1.getBoundingClientRect();meta1=quieto?1:lim(-b.top/(b.height-V));
+ if(!quieto){
+  const lect=pes.map(x=>{const r=x.getBoundingClientRect();return[x,r.top,r.height]});
+  lect.forEach(([x,t,a])=>{if(t<V*1.200&&t+a>-V*.2)x.style.setProperty('--p',lim((V-t)/(V+a)).toFixed(3))});
+ }
+ const vb=$('#vit').getBoundingClientRect();if(vb.top<V*1.200&&vb.bottom>-V*.2){const q=quieto?1:lim((V-vb.top)/(V+vb.height));if(q!==vp){vp=q;vitrina(q)}}
+ const m=mot.getBoundingClientRect();mot.style.setProperty('--q',quieto?.5:suave(lim(-m.top/(m.height-V)*1.250-.1)).toFixed(3));
+ let k=0;caps.forEach((c,i)=>{if(c.getBoundingClientRect().top<V*.55)k=i+1});
+ ficha.style.transform=`translateX(${k*100}%)`;[...tab.querySelectorAll('a')].forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+}
+const pedir=()=>{if(!pend){pend=true;requestAnimationFrame(medir)}};
+addEventListener('scroll',pedir,{passive:true});addEventListener('resize',()=>{vp=-1;pedir();hero();corona()});
+
+let vivo=false;
+function bucle(){if(!vivo)return;P+=(meta1-P)*.14;if(Math.abs(meta1-P)<.0004)P=meta1;hero();textos();if(P<.82||P!==meta1||virutas.length)requestAnimationFrame(bucle);else vivo=false}
+const arrancar=()=>{if(!vivo&&!quieto){vivo=true;requestAnimationFrame(bucle)}};
+let visto=true;new IntersectionObserver(([x])=>{visto=x.isIntersecting;if(visto)arrancar();else vivo=false}).observe($('#escena'));
+addEventListener('scroll',()=>{if(visto)arrancar()},{passive:true});
+
+/* ---------- coronación ---------- */
+const formas={peon,torre:radios(TORRE),alfil:radios(ALFIL),dama:radios(DAMA)},act=Float32Array.from(peon);let dest=peon,anim=false;
+function corona(){const [c,W,Hh]=lienzo($('#corona')),e=Math.min(Hh*.88/74,W*.9/44);c.fillStyle='#4a0f04aa';c.beginPath();c.ellipse(W/2,Hh/2+37*e,30*e,4*e,0,0,7);c.fill();c.translate(W/2,Hh/2);c.rotate(-Math.PI/2);cuerpo(c,37*e,0,e,act,74)}
+function pasoC(){let m=0;for(let i=0;i<=740;i++){const d=dest[i]-act[i];act[i]+=quieto?d:d*.13;m=Math.max(m,Math.abs(d))}corona();if(m>.03&&!quieto)requestAnimationFrame(pasoC);else anim=false}
+$('#ops').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$$('#ops button').forEach(x=>x.setAttribute('aria-pressed',x===b));dest=formas[b.dataset.k];if(!anim){anim=true;pasoC()}});
+
+if(quieto)P=1;
+if(matchMedia('(hover:none)').matches)baja.textContent='Deslizá para tornearlo ↓';
+medir();P=meta1;hero();textos();corona();arrancar();
+}
+</script></body></html>

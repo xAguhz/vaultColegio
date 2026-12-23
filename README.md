@@ -19,6 +19,8 @@ Notas del colegio en Obsidian, publicadas como página web: **https://xaguhz.git
 
 **Toda la red en una página:** https://xaguhz.github.io/vaultColegio/red/ (grafo interactivo de todos los vaults, con modo presentación).
 
+**Blog, «Un peón en séptima»:** https://xaguhz.github.io/vaultColegio/septima/ (carpeta `septima/`).
+
 Cada vault se abre por separado en Obsidian con *Abrir carpeta como vault*.
 
 ## Cómo se publica
