@@ -2,9 +2,9 @@
 <html lang="es-AR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Un peón en séptima</title>
-<meta name="claude:search" content="Blog personal animado que cuenta el séptimo año de un alumno de electromecánica: sus proyectos, cómo empezó a trabajar con IA y qué habilidades desarrolló. Al bajar con la rueda del mouse, una barra de acero se tornea hasta ser un peón de ajedrez, que avanza fila por fila. Rojo antióxido, acero y gris. También: portfolio, historia con scroll, scrollytelling.">
-<meta name="description" content="La historia de mi séptimo año en la técnica: proyectos, IA y un peón que se tornea mientras bajás.">
-<meta property="og:type" content="website"><meta property="og:title" content="Un peón en séptima"><meta property="og:description" content="La historia de mi séptimo año en la técnica: proyectos, IA y un peón que se tornea mientras bajás."><meta property="og:url" content="https://xaguhz.github.io/vaultColegio/septima/"><meta property="og:image" content="https://xaguhz.github.io/vaultColegio/septima/portada.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Blog personal animado que cuenta el último año de un egresado de escuela técnica: sus proyectos, cómo empezó a trabajar con IA y qué habilidades desarrolló. Tiene una red de notas para tocar y una polea que gira. Al bajar con la rueda del mouse, una barra de acero se tornea hasta ser un peón de ajedrez, que avanza fila por fila. Rojo antióxido, acero y gris. También: portfolio, historia con scroll, scrollytelling.">
+<meta name="description" content="La historia de mi último año en la escuela técnica: inventos, IA y un peón de acero que toma forma mientras bajás.">
+<meta property="og:type" content="website"><meta property="og:title" content="Un peón en séptima"><meta property="og:description" content="La historia de mi último año en la escuela técnica: inventos, IA y un peón de acero que toma forma mientras bajás."><meta property="og:url" content="https://xaguhz.github.io/vaultColegio/septima/"><meta property="og:image" content="https://xaguhz.github.io/vaultColegio/septima/portada.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Rosario:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@ h2{font-size:clamp(32px,4.6vw,56px)}h3{font-size:clamp(20px,2vw,25px);line-heigh
 p{margin:0;max-width:62ch;text-wrap:pretty}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}a:hover{text-decoration-thickness:4px}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
-img,svg,canvas{display:block;max-width:100%}
+img,svg,canvas{display:block;max-width:100%}img{height:auto}
 .band{padding:clamp(80px,12vw,170px) max(5vw,18px)}
 .in{max-width:1180px;margin:auto}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
@@ -39,7 +39,7 @@ img,svg,canvas{display:block;max-width:100%}
 #titulo p{font-size:clamp(18px,1.7vw,23px);line-height:1.45;max-width:44ch}#titulo #baja{font-weight:600}
 #op{top:clamp(38px,8vh,90px);opacity:0}
 #op b{display:block;font:800 clamp(30px,4.6vw,56px)/1.05 Archivo,sans-serif;font-stretch:118%}
-#op span{font-size:clamp(17px,1.5vw,21px)}
+#op span{display:block;margin-top:10px;max-width:46ch;line-height:1.45;font-size:clamp(17px,1.5vw,21px)}
 #listo{top:50%;transform:translateY(-50%);opacity:0;visibility:hidden}
 #listo .txt{max-width:min(48%,520px)}
 
@@ -69,11 +69,7 @@ img,svg,canvas{display:block;max-width:100%}
 #frase{--p:1;font:800 clamp(27px,4.3vw,54px)/1.16 Archivo,sans-serif;font-stretch:112%;max-width:20em;margin-top:clamp(80px,11vw,150px);text-wrap:pretty}
 #frase span{opacity:clamp(.35,calc(var(--p)*var(--n)*1.9 - var(--n)*.35 - var(--i)),1)}
 /* noviembre */
-#torno{--p:1;width:min(100%,900px);margin:auto;transform:translateX(calc((.5 - var(--p))*16vw))}
-.pila{margin-top:60px;display:grid;gap:26px}
-.pila article{position:sticky;top:calc(28px + var(--i)*20px);min-height:min(400px,62vh);padding:clamp(24px,4vw,52px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 48px;align-content:space-between}
-.pila strong{font:800 clamp(80px,12.5vw,150px)/.8 Archivo,sans-serif;font-stretch:112%;align-self:end;letter-spacing:-.04em}
-.pila div{display:grid;gap:14px;align-content:start}
+#torno{--p:1;width:min(100%,820px);margin:auto;transform:translateX(calc((.5 - var(--p))*16vw))}
 #motor{height:300vh}
 #motor>div{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden}
 #motor .m{position:relative;width:min(100vw,calc((100svh - 190px)*1.5));aspect-ratio:3/2;margin-top:70px}
@@ -93,12 +89,24 @@ img,svg,canvas{display:block;max-width:100%}
 #plano{width:100%;overflow:visible}
 #plano .c{stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1,max(0,var(--p,1)*2.6 - .3)))}
 #plano .k{opacity:min(1,max(0,var(--p,1)*4 - 1.7))}
-.dic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:clamp(60px,8vw,110px)}
-.dic article{display:grid;gap:12px;align-content:start;padding-top:20px;border-top:3px solid var(--cielo)}
 #vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin-top:46px}
 #vit figure{margin:0}#vit canvas{width:100%;height:clamp(280px,34vw,430px)}#vit figcaption{border-top:3px solid var(--cielo);padding-top:14px}
 #cuenta{margin-top:clamp(50px,7vw,90px)}#cuenta b{font:800 clamp(110px,19vw,250px)/.8 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.04em;color:var(--cielo)}
-#auto{width:min(100%,640px);margin:auto;--p:1;transform:translateX(calc((1 - min(1,var(--p)*2))*34vw))}
+/* red de notas */
+#red{position:relative;height:540px;margin-top:44px}
+#red svg{position:absolute;inset:0;width:100%;height:100%}
+#red line{stroke:#ffffff70;stroke-width:2}#red line.v{stroke:var(--cielo);stroke-width:5;stroke-dasharray:14 9;animation:pulso .7s linear infinite}
+@keyframes pulso{to{stroke-dashoffset:-23}}
+#red button{position:absolute;transform:translate(-50%,-50%);min-height:44px;padding:8px 15px;border:0;background:#fff;color:var(--tinta);font:600 16px/1.15 Archivo,sans-serif;cursor:pointer;transition:background .25s,opacity .25s}
+#red button:hover{background:#ffe3dc}#red button.v{background:var(--cielo)}#red button.no{background:#d99a8c}#red button[aria-pressed=true]{background:var(--tinta);color:#fff}
+#nota{margin-top:26px;padding:26px clamp(20px,3vw,36px);background:#7c2010;min-height:150px;display:grid;gap:8px;align-content:start}
+/* polea */
+.datos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:48px 0 clamp(50px,7vw,90px)}
+.datos p{border-top:3px solid var(--rojo);padding-top:14px}.datos b{display:block;font:800 clamp(28px,3.4vw,44px)/1.05 Archivo,sans-serif;margin-bottom:6px}
+#correa,#planop{width:100%;overflow:visible}
+#chica{transform:rotate(calc(var(--p,1)*1586deg))}#grande{transform:rotate(calc(var(--p,1)*1000deg))}
+#planop .c{stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1,max(0,var(--p,1)*2.8 - .4)))}#planop .k{opacity:min(1,max(0,var(--p,1)*4 - 1.7))}
+#auto{width:min(100%,700px);margin:auto;--p:1;transform:translateX(calc((1 - min(1,var(--p)*2))*34vw))}
 /* habilidades */
 #hab{margin:50px 0 0;padding:0;list-style:none}
 #hab li{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:10px 56px;padding:30px 0;border-top:2px solid var(--tinta)}
@@ -112,20 +120,21 @@ footer{background:var(--tinta);color:#fff;padding:54px max(5vw,18px) 110px}
 footer .in{display:grid;gap:18px}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px}footer a{padding:9px 0}
 footer p{font-size:16px;color:#d9cdca}
 @media(max-width:760px){
- #vit{gap:40px}.dos,.cifras,.dic,#vit,.esc,.err>div,#hab li,.pila article{grid-template-columns:minmax(0,1fr)}
- .esc div:nth-child(n){min-height:0;--h:90px}.pila article{align-content:start;min-height:430px}.pila strong{order:-1;align-self:start}
+ #vit{gap:40px}.dos,.cifras,#vit,.esc,.err>div,#hab li{grid-template-columns:minmax(0,1fr)}
+ .esc div:nth-child(n){min-height:0;--h:90px}
+ #planop text{font-size:17px}#red{height:640px}#red button{font-size:14px;padding:6px 9px;max-width:42%}.datos{grid-template-columns:repeat(2,minmax(0,1fr))}
  #tab a,#tab svg{width:38px}#listo{top:34px;transform:none}#listo .txt{max-width:none;gap:.6em}
  .err s{font-size:17px}#motor .m{width:138vw}#lid{order:2}
 }
 @media(max-width:340px){#tab a,#tab svg{width:34px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#hero{height:auto}#motor{height:auto}#escena{position:relative}#tab svg{transition:none}.pila article{position:static}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#hero{height:auto}#motor{height:auto}#escena{position:relative}#tab svg{transition:none}}
 </style></head><body>
 
 <header id="hero"><div id="escena">
  <canvas id="torneado" role="img" aria-label="Una barra de acero en el torno que se convierte en un peón de ajedrez a medida que se baja por la página"></canvas>
- <div id="titulo"><h1>Un peón en séptima</h1><p>Soy Agustín Calderón, alumno de electromecánica en una escuela técnica. Esta es la historia de mi séptimo año.</p><p id="baja">Girá la rueda para tornearlo ↓</p></div>
+ <div id="titulo"><h1>Un peón en séptima</h1><p>La historia de mi último año en la escuela técnica, contada mientras un pedazo de acero se convierte en otra cosa.</p><p id="baja">Girá la rueda para empezar ↓</p></div>
  <div id="op" aria-hidden="true"><b></b><span></span></div>
- <div id="listo"><div class="txt"><h2>Este peón es mío</h2><p>Fue mi primer trabajo de torno CNC, a fines de sexto: una barra de 42 mm de diámetro que termina en una pieza de 74 mm.</p><p>En ajedrez, un peón que llega a la séptima fila está a una jugada de convertirse en otra pieza. Yo estoy en séptimo.</p></div></div>
+ <div id="listo"><div class="txt"><h2>Este peón es mío</h2><p>La máquina que viste se llama torno: hace girar una barra de acero mientras una cuchilla le saca lo que sobra. Este fue mi primer trabajo con uno programado, a fines de sexto.</p><p>En ajedrez, al peón que llega a la séptima fila le falta un solo paso para convertirse en otra pieza. Así estaba yo: en séptimo, el último año de la técnica.</p></div></div>
 </div></header>
 
 <nav id="tab" aria-label="Capítulos"></nav>
@@ -133,9 +142,9 @@ footer p{font-size:16px;color:#d9cdca}
 <main>
 <section class="band" id="f2" data-t="La idea que soltamos"><div class="in dos">
  <div class="txt sube"><span class="fila">Fila 2 · noviembre de 2025 a abril de 2026</span><h2>La primera idea la tuvimos que soltar</h2>
- <p>Antes de séptimo hubo otro proyecto. Se llamaba <strong>Handy</strong>: una prótesis con forma de guante para operarios que perdieron parte de la mano, con herramientas intercambiables en los dedos y un tester en la palma.</p>
- <p>Me tocaron las especificaciones técnicas. Los números no cerraban: meter motores, placa y baterías en una palma pedía un mecanizado muy fino, el tester podía dar una descarga y nos faltaba conocimiento médico.</p>
- <p>La descartamos por costo y complejidad. Diseñar también es decir que no.</p></div>
+ <p>El trabajo más grande de séptimo fue un proyecto en grupo: inventar un producto y desarrollarlo durante el año. El nuestro arrancó un poco antes, a fines de sexto, con una idea que se llamaba <strong>Handy</strong>: una prótesis con forma de guante para trabajadores que habían perdido parte de la mano. En lugar de dedos comunes, llevaba herramientas que se podían cambiar.</p>
+ <p>A mí me tocó la parte técnica, es decir, pensar cómo se fabricaba. Ahí aparecieron los problemas. Había que meter motores, una placa electrónica y baterías en el espacio de una palma. Además, el medidor eléctrico que llevaba incorporado podía darle una descarga a quien lo usara. Y, sobre todo, ninguno de nosotros sabía de medicina.</p>
+ <p>Por eso la descartamos: era muy cara y muy compleja. Entonces buscamos otra idea, una que sí pudiéramos construir.</p></div>
  <svg id="mano" data-p viewBox="0 0 460 520" role="img" aria-label="Dibujo de Handy: un guante con destornillador, llave, pinza y punta de prueba en los dedos">
   <path d="M120 270q0-28 28-28h166q28 0 28 28v120q0 60-52 78v42H172v-42q-52-18-52-78z" fill="#a8321d"/><path d="M290 468q52-18 52-78V270q0-28-28-28h-30q22 120-40 226z" fill="#8a2513"/>
   <path d="M126 380 62 316" stroke="#a8321d" stroke-width="50" stroke-linecap="round"/>
@@ -160,77 +169,91 @@ footer p{font-size:16px;color:#d9cdca}
   <g class="et" fill="#1d1412"><text x="8" y="404">Te detecta a menos</text><text x="8" y="424">de 60 cm</text><text x="414" y="256">servo</text></g>
  </svg>
  <div class="txt sube"><span class="fila">Fila 3 · abril a noviembre de 2026</span><h2>AutoLID: una tapa que se abre sola</h2>
- <p>De tres ideas quedó esta: un equipo que se monta sobre las bisagras de cualquier inodoro y mueve la tapa sin que la toques. Lo hicimos entre tres.</p>
- <p>El 21 de abril el circuito funcionaba en simulación. En mayo compramos la protoboard y el sensor. El 4 de junio lo expusimos con un Arduino UNO de la escuela.</p>
- <p>Después vino lo difícil, pensarlo como producto: un sensor de peso para que nunca se cierre con alguien sentado, batería para uno o dos meses, gabinete contra el agua, costos y planta.</p>
- <p><a href="https://xaguhz.github.io/vaultColegio/vaultAutoLID/AutoLID/Web/index.html">Probar el simulador</a> o <a href="https://xaguhz.github.io/vaultColegio/vaultAutoLID/AutoLID/3D/visor/index.html">desarmarlo en 3D</a></p></div></div>
- <div class="cifras"><p class="sube" data-p><b>USD 35</b>en materiales para la primera versión, la de junio</p><p class="sube" data-p><b>$185.800</b>el prototipo que quedó diseñado en el informe final</p><p class="sube" data-p><b>$138.000</b>por unidad, si se fabrican cien</p></div>
+ <p>Así llegamos a <strong>AutoLID</strong>, un aparato que se coloca en cualquier inodoro y levanta la tapa cuando te acercás, sin que la toques. Lo hicimos entre tres, pensando en la higiene y en las personas a las que les cuesta agacharse.</p>
+ <p>Funciona parecido a la puerta automática de un supermercado. Un sensor mide la distancia con ultrasonido, que es un sonido que no llegamos a oír. Si alguien se queda cerca unos segundos, un motor chico mueve la tapa.</p>
+ <p>Primero lo probamos en una simulación por computadora. Después compramos las piezas, y en junio presentamos una versión sencilla. A partir de ahí tuvimos que pensarlo como un producto de verdad: le sumamos al diseño un sensor de peso, para que nunca se cierre con alguien sentado, una batería y una caja resistente al agua. También calculamos cuánto costaría fabricarlo.</p>
+ <p>Si querés verlo en acción, podés <a href="https://xaguhz.github.io/vaultColegio/vaultAutoLID/AutoLID/Web/index.html">probar el simulador</a> o <a href="https://xaguhz.github.io/vaultColegio/vaultAutoLID/AutoLID/3D/visor/index.html">desarmarlo en 3D</a>.</p></div></div>
+ <div class="cifras"><p class="sube" data-p><b>USD 35</b>costaron los materiales de la primera versión, la que mostramos en junio</p><p class="sube" data-p><b>$185.800</b>costaría armar una sola unidad del diseño final, según nuestro informe</p><p class="sube" data-p><b>$138.000</b>costaría cada una si se fabricaran cien juntas</p></div>
 </div></section>
 
 <section class="band rojo" id="f4" data-t="La IA"><div class="in">
- <div class="txt sube"><span class="fila">Fila 4 · mientras tanto, la IA</span><h2>De hacerle preguntas a construir con ella</h2><p>No empecé con un plan. Fui probando, y cada herramienta me llevó a la siguiente.</p></div>
+ <div class="txt sube"><span class="fila">Fila 4 · mientras tanto, la IA</span><h2>De hacerle preguntas a construir con ella</h2><p>Mientras avanzaba el proyecto, también cambiaba mi forma de usar la inteligencia artificial. No tenía un plan: fui probando, y cada herramienta me llevó a la siguiente.</p></div>
  <div class="esc">
- <div data-p><h3>Preguntar</h3><p>ChatGPT, Copilot, DeepSeek: la que me dejara hacer más preguntas gratis. Las usaba como un buscador que explica. Ahí aprendí a pedir.</p></div>
- <div data-p><h3>Construir</h3><p>Con Gemini Pro, del plan familiar, armé el sistema que usa la empresa donde hago la pasantía. Fue mi primer proyecto grande con una IA, de muchas partes.</p></div>
- <div data-p><h3>Trabajar juntos</h3><p>Pagué Claude para hacer un juego de Roblox. Salió <strong>Incremental Fishing</strong>, uno de pesca con 48 peces y 2 mundos. Y después terminé usándolo para la escuela.</p></div></div>
+ <div data-p><h3>Primero, preguntar</h3><p>Empecé con las gratuitas, como ChatGPT, Copilot o DeepSeek. Las usaba como un buscador que explica: una duda, una respuesta. Me sirvieron para aprender a pedir las cosas.</p></div>
+ <div data-p><h3>Después, construir</h3><p>Más adelante usé Gemini Pro, que venía en el plan familiar. Con él armé el sistema que usa la empresa de mi pasantía. Era mi primer proyecto grande, y ahí noté la diferencia entre consultar a una IA y fabricar algo con ella.</p></div>
+ <div data-p><h3>Por último, trabajar juntos</h3><p>Finalmente pagué Claude para crear juegos en Roblox, una plataforma donde cualquiera publica los suyos. De ahí salió <strong>Incremental Fishing</strong>, un juego de pesca con 48 peces y dos mundos. Al final, lo terminé usando sobre todo para la escuela.</p></div></div>
  <p id="frase" data-p>No fue solo una IA mejor. Dejó de ser un chat y pasó a trabajar dentro de mi compu, con mis archivos. Yo pongo el criterio, reviso y decido.</p>
 </div></section>
 
-<section class="gris" id="f5" data-t="Noviembre"><div class="band"><div class="in">
- <div class="txt sube"><span class="fila">Fila 5 · noviembre de 2026</span><h2>El mes en que ordené todo lo que sabía</h2><p>El 12 de noviembre tenía que hacer el manual de mantenimiento del torno del taller, y el de fábrica estaba en inglés. Terminó siendo un manual en castellano, con repuestos y precios, y un torno en 3D que se desarma pieza por pieza.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultTorno/3D/visor/index.html">Desarmar el torno</a></p></div>
- <img id="torno" data-p src="torno.webp" width="1177" height="900" alt="Modelo 3D del torno Femar TM300 sobre su mesa">
- <div class="txt sube" style="margin-top:70px"><h3>De ahí no paré. Cada tema pasó a ser una red de notas enlazadas.</h3></div>
- <div class="pila">
- <article style="--i:0;background:#fff"><strong>59</strong><div><h3>piezas tiene el torno del taller</h3><p>Traducción del manual, plan de mantenimiento, fallas y repuestos. Lo que no se pudo confirmar quedó marcado como «medir», en lugar de inventado.</p></div></article>
- <article style="--i:1;background:#a8321d;color:#fff"><strong>27</strong><div><h3>videos de un profe, hechos apuntes</h3><p>Neumática, electroneumática, PLC y electrónica digital, a partir del canal de un profesor de la escuela. Con una ruta para estudiar y cinco métodos comparados.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultDo%C3%B1etz/00-Inicio">Ver los apuntes</a></p></div></article>
- <article style="--i:2;background:#1d1412;color:#fff"><strong>1.584</strong><div><h3>páginas de manual para entender mi auto</h3><p>Un Suzuki Swift japonés de 2008. Lo rearmé en 3D siguiendo el manual de taller, para ver dónde está cada pieza y cómo se saca.</p></div></article>
- </div></div></div>
- <div id="motor"><div><div class="cap"><h2>Mi motor, por dentro</h2><p>Es el M15A del Swift, modelado en Blender. <a href="https://xaguhz.github.io/vaultColegio/vaultSuzuki/3D/simulador/index.html">Abrir el simulador</a></p></div>
-  <div class="m"><img src="motor-dentro.webp" width="1200" height="800" alt="El motor por dentro: cigüeñal, pistones, válvulas y cadena de distribución"><img id="fuera" src="motor-fuera.webp" width="1200" height="800" alt="El motor por fuera, con el múltiple de escape y las correas"><span id="raya"></span></div></div></div>
- <div class="band"><div class="in"><h2 class="sube">40 días, 141 cambios publicados</h2>
- <div id="dias" data-p role="img" aria-label="Cambios por día del 13 de noviembre al 22 de diciembre. El pico fue de 22 el 15 de noviembre."></div><div class="eje"><span>13 de noviembre</span><span>22 de diciembre</span></div>
- <p style="margin-top:22px">Cada barra es un día. El pico, 22 cambios, fue el 15 de noviembre, entre la guía para los profes y el manual del auto.</p></div></div>
-</section>
-
-<section class="band" id="f6" data-t="Enseñar"><div class="in">
- <div class="dos" style="align-items:start"><div class="txt sube"><span class="fila">Fila 6 · 17 de noviembre de 2026</span><h2>En la Expo terminé enseñando IA</h2></div>
- <div class="txt sube"><p>El 17 de noviembre fue la Expo Técnica. Mis dos compañeros presentaron AutoLID, nuestro proyecto electromecánico, y yo terminé exponiendo otra cosa: mi guía para que los profes aprendan a usar la IA.</p>
- <p>La había armado para profes que querían empezar: desde lo más básico hasta un entorno como el mío, con diapositivas y una hoja con QR.</p>
- <p>Ahí cuento, con honestidad, cómo la uso yo. Aprendo cuando uso la IA para un trabajo que después tengo que exponer. Si es para entregar y nada más, muchas veces ni lo miro.</p>
- <p>Por eso propongo tratarla como a la calculadora: primero el oficio, después la herramienta. Con una diferencia, que la IA se equivoca y hay que saber verificar.</p>
- <p><a href="https://xaguhz.github.io/vaultColegio/vaultClaseProfes/">Leer la guía</a></p></div></div>
- <div class="err"><h3 style="padding-bottom:24px">Lo que la IA hizo mal, y qué cambió</h3>
- <div><p><s data-p>Armó mi auto con caja automática, porque así figura en el catálogo japonés.</s></p><p>El mío es manual de cinco marchas. Hubo que rehacer caja, embrague, pedales y palanca.</p></div>
- <div><p><s data-p>Puso el escape y la admisión del lado equivocado del motor.</s></p><p>Se corrigió comparando pieza por pieza con el manual de taller.</p></div>
- <div><p><s data-p>Inventó una anécdota mía para poner un ejemplo en la guía.</s></p><p>Se borró. Desde entonces hay una regla: si no lo sabe, pregunta.</p></div>
- <div><p><s data-p>Eligió una polea de 200 mm sin mirar las demás.</s></p><p>Yo había usado 224 y daba mejor velocidad con las mismas correas. Ahora se compara todo el rango antes de elegir.</p></div>
+<section class="gris" id="f5" data-t="Los apuntes"><div class="band"><div class="in">
+ <div class="dos" style="align-items:start"><div class="txt sube"><span class="fila">Fila 5 · noviembre de 2026</span><h2>Todo empezó con un manual en inglés</h2></div><div class="txt sube"><p>Con esa forma de trabajar llegué a noviembre, cuando tuve que hacer el manual de mantenimiento del torno del taller. El problema era que el manual de fábrica estaba en inglés y tenía 56 páginas.</p><p>Entonces le pedí a Claude que lo tradujera y lo ordenara conmigo. El resultado explica cómo cuidar la máquina, qué hacer cuando falla y cuánto cuestan los repuestos. Además, armamos una copia en 3D de 59 piezas: tocás una y te cuenta para qué sirve.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultTorno/3D/visor/index.html">Desarmar el torno</a></p></div></div>
+ <img id="torno" data-p src="torno.webp" width="1177" height="900" alt="Modelo 3D del torno del taller sobre su mesa">
  </div></div></section>
 
-<section class="band negro" id="f7" data-t="Diciembre"><div class="in">
- <div class="dos"><div class="txt sube"><span class="fila">Fila 7 · noviembre y diciembre de 2026</span><h2>Volví al torno, para ayudar a otros</h2>
- <p>Este año no hice ningún TP propio de CNC. Ayudé a otros alumnos con los suyos, y esta vez aproveché la IA: ninguna de esas piezas se programó a mano, fue todo con Claude.</p>
- <p>Cada pieza parte de un solo archivo con sus medidas. De ahí salen el plano en FreeCAD y el programa para el torno, que después se simula en WinUnisoft.</p>
- <p>Este plano sale de las medidas de mi peón de sexto. <a href="https://xaguhz.github.io/vaultColegio/vaultCNC/00-Inicio">Ver cómo funciona</a></p></div>
- <svg id="plano" data-p viewBox="-8 -36 104 72" role="img" aria-label="Plano del peón con sus cotas: largo 74, diámetros 40, 30 y 14 milímetros"></svg></div>
- <div class="txt sube" style="margin-top:clamp(70px,9vw,130px)"><h3 style="font-size:clamp(26px,3.200vw,40px)">Nueve piezas, tres trabajos</h3><p>Son piezas de ajedrez de tres alumnos, dibujadas con las medidas de cada archivo. Que las programe la IA no quiere decir que salgan bien de una: hubo planos con cotas encimadas, ranuras mal bajadas y filos que se comían un anillo.</p></div>
- <div id="vit" data-p><figure><canvas data-v="0" role="img" aria-label="Peón, alfil y reina en acero"></canvas><figcaption>Peón, alfil y reina</figcaption></figure><figure><canvas data-v="1" role="img" aria-label="Alfil, reina y rey en acero"></canvas><figcaption>Alfil, reina y rey</figcaption></figure><figure><canvas data-v="2" role="img" aria-label="Otro alfil, otra reina y otro rey en acero"></canvas><figcaption>Alfil, reina y rey, con otro diseño</figcaption></figure></div>
- <div class="dos" id="cuenta"><p class="sube"><b>149</b></p><p class="sube">errores y correcciones quedaron anotados, cada uno con la regla para no repetirlo. Ahora cada etapa tiene su control: si algo no pasa, no se sigue.</p></div>
- <div class="dic">
- <article class="sube"><h3>NeumaLab</h3><p>Un simulador propio de neumática, electroneumática y PLC, hecho con IA en Rust y basado en el curso de un profe.</p></article>
- <article class="sube"><h3>Una viga que no falla, pero se dobla</h3><p>Un monorriel de Proyecto Electromecánico, calculado con Claude: por resistencia alcanzaba un IPN 300. Por flecha hubo que ir al IPN 340.</p></article>
- <article class="sube"><h3>Metrología entera</h3><p>Los apuntes y trabajos de dos profes, resueltos y resumidos en un solo lugar para llegar preparado al oral.</p></article></div>
+<section class="band rojo" id="juanito"><div class="in">
+ <div class="dos" style="align-items:start"><div class="txt sube"><h2>Las clases del Profe Juanito, convertidas en una red</h2></div>
+ <div class="txt sube"><p><a href="https://www.youtube.com/@juanitoprofe">El Profe Juanito</a> es docente de mi escuela y tiene un canal de YouTube donde enseña automatización: cómo lograr que una máquina trabaje sola, con aire comprimido, electricidad y programación.</p>
+ <p>Como sus videos explican tan bien el tema, quise poder estudiarlos como un apunte. Para eso, Claude leyó los subtítulos de los 27 videos y escribió un resumen de cada idea. Después unió las que se relacionan, y por eso el resultado se parece a una red de neuronas.</p>
+ <p>Todo el contenido es suyo, y el mérito también. Yo solamente lo ordené.</p></div></div>
+ <p class="sube" style="margin-top:50px"><strong>Tocá una idea</strong> y mirá con cuáles se conecta. Es una muestra de 13; la red completa tiene 71 notas.</p>
+ <div id="red" role="group" aria-label="Muestra de la red de notas"></div>
+ <div id="nota" aria-live="polite"></div>
+ <p style="margin-top:28px"><a href="https://www.youtube.com/@juanitoprofe">Ver el canal del Profe Juanito</a> · <a href="https://xaguhz.github.io/vaultColegio/vaultDo%C3%B1etz/00-Inicio">Abrir la red completa</a></p>
+ <p class="sube" style="margin-top:28px">Más tarde, a partir de ese mismo curso, hice con IA un simulador propio llamado NeumaLab. Sirve para dibujar estos circuitos en la pantalla y ver si funcionan antes de armarlos.</p>
 </div></section>
 
-<section class="band gris" style="padding-bottom:0;overflow:clip"><div class="in dos"><div class="txt sube"><h2>El mismo auto, hecho de nuevo</h2><p>El 22 de diciembre salió el segundo simulador del Swift, desde cero: 145 piezas, caja manual, volante a la izquierda y gris, como el mío.</p><p>Entre el primero y este pasaron cinco semanas.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultSuzuki/3D/simulador/index.html">Dar una vuelta</a></p></div>
- <img id="auto" data-p src="swift.webp" width="777" height="548" alt="Carrocería del Suzuki Swift gris en 3D, sin puertas"></div><div style="height:clamp(60px,9vw,120px)"></div></section>
+<section class="gris">
+ <div class="band" style="padding-bottom:0"><div class="in dos"><div class="txt sube"><h2>Después quise entender mi propio auto</h2><p>Es un Suzuki Swift japonés de 2008. Su manual de taller, el que usan los mecánicos, tiene 1.584 páginas, y encontrar algo ahí adentro no es fácil.</p><p>Por eso hice con el auto lo mismo que con el torno: lo reconstruí en 3D, siguiendo el manual. La primera versión salió en noviembre. En diciembre la rehíce desde cero, con 145 piezas, el volante a la izquierda y la caja manual, igual que el mío.</p><p>Ahora se puede girar, desarmar y ver por dentro desde el navegador.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultSuzuki/3D/simulador/index.html">Abrir el simulador</a></p></div>
+ <img id="auto" data-p src="swift.webp" width="1060" height="690" alt="Suzuki Swift gris completo, reconstruido en 3D"></div></div>
+ <div id="motor"><div><div class="cap"><h2>Mi motor, por dentro</h2><p>Seguí bajando y la línea roja le saca la tapa.</p></div>
+  <div class="m"><img src="motor-dentro.webp" width="1200" height="800" alt="El motor por dentro: cigüeñal, pistones, válvulas y cadena"><img id="fuera" src="motor-fuera.webp" width="1200" height="800" alt="El motor por fuera"><span id="raya"></span></div></div></div>
+ <div class="band"><div class="in"><div class="txt sube"><h2>Actualicé mis apuntes más de 140 veces</h2><p>Todo lo que fui haciendo quedó en una página web pública, que funciona como mi carpeta de la escuela. Cada vez que agregaba un tema o corregía un error, la página se actualizaba sola.</p><p>El gráfico muestra cuántas veces pasó eso cada día, durante 40 días. Las barras altas son los días de más trabajo: el 15 de noviembre, por ejemplo, hubo 22 actualizaciones.</p></div>
+ <div id="dias" data-p role="img" aria-label="Actualizaciones por día, del 13 de noviembre al 22 de diciembre. El máximo fue de 22, el 15 de noviembre."></div><div class="eje"><span>13 de noviembre</span><span>22 de diciembre</span></div>
+ <p style="margin-top:22px"><a href="https://xaguhz.github.io/vaultColegio/">Visitar mis apuntes</a></p></div></div>
+</section>
 
-<section class="band" id="hb"><div class="in"><h2 class="sube">Lo que sé hacer, y cómo lo aprendí</h2><ul id="hab"></ul></div></section>
+<section class="band" id="f6" data-t="La Expo"><div class="in">
+ <div class="dos" style="align-items:start"><div class="txt sube"><span class="fila">Fila 6 · 17 de noviembre de 2026</span><h2>En la Expo terminé enseñando IA</h2></div>
+ <div class="txt sube"><p>La Expo Técnica es el día en que la escuela abre sus puertas y los alumnos muestran lo que hicieron. Mis dos compañeros presentaron AutoLID. Yo, en cambio, terminé exponiendo otra cosa: una guía para que los profes aprendieran a usar la inteligencia artificial.</p>
+ <p>La había escrito para quienes nunca la habían usado. Empieza por lo más básico, como qué es y cómo pedirle algo, y avanza de a poco hasta llegar a un entorno de trabajo como el mío.</p>
+ <p>En esa guía también conté mi propia experiencia, con honestidad. Cuando usaba la IA para un trabajo que después tenía que exponer, aprendía. En cambio, si era para entregar y nada más, muchas veces ni lo miraba.</p>
+ <p>Por eso propuse tratarla como a la calculadora: primero se aprende a hacer la cuenta y después se usa la herramienta. Aunque hay una diferencia importante: la calculadora no se equivoca, y la IA sí.</p>
+ <p><a href="https://xaguhz.github.io/vaultColegio/vaultClaseProfes/">Leer la guía</a></p></div></div>
+ <div class="err"><div style="border:0;padding-bottom:30px"><h3>Lo que la IA hizo mal, y cómo se arregló</h3><p>Estos son algunos errores reales. Los cuento porque revisar también es parte del trabajo.</p></div>
+ <div><p><s data-p>Armó mi auto con caja automática.</s></p><p>El catálogo japonés lo muestra así, pero el mío tiene palanca de cambios y tres pedales. Hubo que rehacer toda esa parte.</p></div>
+ <div><p><s data-p>Puso piezas del motor del lado equivocado.</s></p><p>El escape va adelante, y lo había puesto atrás. Se corrigió comparando el modelo con el manual de los mecánicos.</p></div>
+ <div><p><s data-p>Inventó una anécdota mía para poner un ejemplo en la guía.</s></p><p>Se borró. Desde ese momento hay una regla: si no sabe algo sobre mí, tiene que preguntarme.</p></div>
+ <div><p><s data-p>Eligió la medida de una polea sin comparar las otras opciones.</s></p><p>Yo había usado una un poco más grande, que funcionaba mejor. A partir de ahí, siempre compara todas antes de decidir.</p></div>
+ </div></div></section>
 
-<section class="band rojo" id="f8" data-t="Coronar" style="padding-block:0"><div id="fin"><div class="in dos" style="width:100%"><div class="txt"><span class="fila">Fila 8</span><h2>Falta una jugada</h2><p>Cuando el peón llega a la última fila, elige en qué convertirse. Esa jugada todavía no la hice. Mientras tanto, probá vos:</p>
+<section class="band" id="polea" style="padding-top:0"><div class="in">
+ <div class="dos" style="align-items:start"><div class="txt sube"><h2>Cómo cuatro datos se convierten en un plano</h2></div><div class="txt sube"><p>Justamente, ese trabajo de la polea muestra bien cómo se pasa de un problema a una pieza que se puede fabricar. Era para aprobar una materia, Proyecto Electromecánico, y lo resolví con IA.</p><p>El problema era este: hay que mover un lavarropas industrial con un motor que gira demasiado rápido para él. La solución es la misma que en una bicicleta, con dos ruedas de distinto tamaño. Acá las ruedas se llaman poleas, y en lugar de una cadena las une una correa de goma.</p></div></div>
+ <h3 class="sube" style="margin-top:clamp(50px,7vw,90px)">Primero, lo que se sabe</h3>
+ <div class="datos"><p><b>22 kW</b>es la potencia del motor, unos 30 caballos de fuerza</p><p><b>1.450</b>vueltas por minuto da el motor</p><p><b>900</b>vueltas por minuto necesita el lavarropas</p><p><b>12 horas</b>por día va a estar funcionando</p></div>
+ <div class="dos"><svg id="correa" data-p viewBox="-125 -190 1110 380" role="img" aria-label="Una polea chica en el motor y una grande en el lavarropas, unidas por una correa"></svg>
+ <div class="txt sube"><h3>Después, las cuentas</h3><p>Con esos datos se calcula el tamaño de cada polea: 224 milímetros la del motor y 355 la del lavarropas. Como la segunda es más grande, gira más despacio, a 915 vueltas por minuto. Es casi lo que se pedía.</p><p>Luego se revisa cuánta fuerza aguanta cada correa. En este caso, una sola no alcanzaba y hacían falta tres.</p><p>En el dibujo, las dos poleas giran con la rueda del mouse y respetan esa diferencia de velocidad.</p></div></div>
+ <div class="dos" style="margin-top:clamp(60px,9vw,120px)"><div class="txt sube"><h3>Por último, el plano</h3><p>Con las medidas resueltas, un programa que hice con Claude dibuja la polea del motor. A la izquierda se la ve de frente. A la derecha, como si la hubieran cortado al medio con un cuchillo: las zonas rayadas son metal macizo.</p><p>Los tres canales de arriba son el lugar donde calzan las correas, y el agujero del centro es por donde entra el eje del motor. Con esta hoja, un tornero ya sabe qué forma tiene que darle al metal.</p></div>
+ <svg id="planop" data-p viewBox="-132 -150 420 298" role="img" aria-label="Plano de la polea del motor, de frente y en corte, con sus medidas en milímetros"></svg></div>
+</div></section>
+
+<section class="band negro" id="f7" data-t="El torno"><div class="in">
+ <div class="dos"><div class="txt sube"><span class="fila">Fila 7 · noviembre y diciembre de 2026</span><h2>Volví al torno, para ayudar a otros</h2>
+ <p>Antes de terminar el año volví al lugar donde había empezado: las piezas de ajedrez. Esta vez no tenía que entregar ninguna propia, sino que ayudé a otros alumnos con las suyas.</p>
+ <p>También cambió la manera de hacerlas. El torno obedece un programa, una lista de instrucciones que le dice a la cuchilla adónde moverse. Ninguno de esos programas se escribió a mano: los hicimos con Claude.</p>
+ <p>El recorrido era siempre igual. Partíamos de las medidas de la pieza, de ahí salían el plano y el programa, y luego se probaba todo en un simulador. Así se veía el resultado sin gastar metal. Este plano, por ejemplo, sale de las medidas de mi primer peón.</p><p><a href="https://xaguhz.github.io/vaultColegio/vaultCNC/00-Inicio">Ver cómo funciona</a></p></div>
+ <svg id="plano" data-p viewBox="-8 -36 104 72" role="img" aria-label="Plano del peón con sus medidas: 74 milímetros de largo"></svg></div>
+ <div class="txt sube" style="margin-top:clamp(70px,9vw,130px)"><h3 style="font-size:clamp(26px,3.200vw,40px)">Nueve piezas para tres alumnos</h3><p>Estas son algunas de las piezas, dibujadas con sus medidas reales. Que las programara la IA no significaba que salieran bien de entrada. Hubo planos con números encimados y hasta una cuchilla que se comía parte de la pieza.</p></div>
+ <div id="vit" data-p><figure><canvas data-v="0" role="img" aria-label="Peón, alfil y reina en acero"></canvas><figcaption>Peón, alfil y reina</figcaption></figure><figure><canvas data-v="1" role="img" aria-label="Alfil, reina y rey en acero"></canvas><figcaption>Alfil, reina y rey</figcaption></figure><figure><canvas data-v="2" role="img" aria-label="Otro alfil, otra reina y otro rey en acero"></canvas><figcaption>Alfil, reina y rey, con otro diseño</figcaption></figure></div>
+ <div class="dos" id="cuenta"><p class="sube"><b>149</b></p><p class="sube">errores y correcciones quedaron anotados, cada uno con una regla para no repetirlo. Gracias a esa lista, al final cada paso tenía su propio control: si algo no estaba bien, no se seguía adelante.</p></div>
+</div></section>
+
+<section class="band" id="hb"><div class="in"><div class="txt sube"><h2>Lo que aprendí a hacer, y cómo</h2><p>Mirando el año completo, estas son las habilidades que me quedaron. Todas aparecieron resolviendo algo concreto.</p></div><ul id="hab"></ul></div></section>
+
+<section class="band rojo" id="f8" data-t="Lo que sigue" style="padding-block:0"><div id="fin"><div class="in dos" style="width:100%"><div class="txt"><span class="fila">Fila 8 · lo que sigue</span><h2>El peón llegó al otro lado</h2><p>El 27 de noviembre me gradué, y en diciembre ya tenía todas las materias aprobadas. Ahora estoy anotado en Ingeniería Mecánica, en la Universidad Tecnológica Nacional, esperando que empiece el seminario de ingreso.</p><p>En ajedrez, el peón que llega a la última fila elige en qué convertirse. Yo ya elegí. ¿Vos en qué lo convertirías?</p>
  <div class="ops" id="ops"><button type="button" data-k="peon" aria-pressed="true">Peón</button><button type="button" data-k="torre" aria-pressed="false">Torre</button><button type="button" data-k="alfil" aria-pressed="false">Alfil</button><button type="button" data-k="dama" aria-pressed="false">Dama</button></div>
- <p>El caballo no está porque no sale de un torno.</p></div><canvas id="corona" role="img" aria-label="La pieza elegida, torneada en acero"></canvas></div></div></section>
+ <p>El caballo no está porque un torno solo hace piezas redondas.</p></div><canvas id="corona" role="img" aria-label="La pieza elegida, torneada en acero"></canvas></div></div></section>
 </main>
-<footer><div class="in"><nav aria-label="Enlaces"><a href="https://xaguhz.github.io/vaultColegio/">Todas mis notas</a><a href="https://xaguhz.github.io/vaultColegio/red/">El mapa de la red</a><a href="https://github.com/xAguhz/vaultColegio">El código en GitHub</a><a href="#hero">Volver a la barra</a></nav><p>Agustín Calderón, 2026. Página escrita con Claude a partir de mis notas y mis trabajos.</p></div></footer>
+<footer><div class="in"><nav aria-label="Enlaces"><a href="https://xaguhz.github.io/vaultColegio/">Todas mis notas</a><a href="https://xaguhz.github.io/vaultColegio/red/">El mapa de la red</a><a href="https://github.com/xAguhz/vaultColegio">El código en GitHub</a><a href="#hero">Volver a la barra</a></nav><p>Agustín Calderón, 2026. Página escrita con Claude a partir de mis notas y mis trabajos. Los contenidos de automatización son de <a href="https://www.youtube.com/@juanitoprofe">El Profe Juanito</a>.</p></div></footer>
 
 <script>
 {
@@ -240,13 +263,12 @@ const lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),suave=t=>t*t*(3-2*t);
 
 /* ---------- contenido repetido ---------- */
 $('#hab').innerHTML=[
-['Pedir bien','Al principio hacía preguntas sueltas. Ahora le doy a la IA mis fuentes, le digo cuál vale y le pido que me pregunte todo lo que no sepa antes de empezar.'],
-['Desconfiar y verificar','A fuerza de encontrar errores. Comparo contra el manual, el catálogo o la máquina, y lo que no se puede confirmar queda marcado.'],
-['Calcular y elegir','Motores, correas, vigas y planos en Proyecto Electromecánico. Aprendí a no quedarme con el primer valor de la tabla.'],
-['Programar un torno CNC','Empecé con el peón de sexto. Este año, ayudando a otros con IA, sumé las correcciones del profe sobre ranurado, cotas y ejes, y la norma IRAM para los planos.'],
-['Modelar en 3D','Un torno, un inodoro automático y un auto, en Blender y con IA. Del torno de 59 piezas al auto de 145, corrigiendo cada versión contra el manual.'],
-['Publicar lo que hago','De archivos sueltos en Drive a una página que se actualiza sola con cada cambio, para que cualquiera la abra desde el celular.'],
-['Exponer','AutoLID en junio y la guía para profes en la Expo Técnica. Es la que más me hace aprender: para explicarlo hay que entenderlo.']
+['Pedir bien','Al principio hacía preguntas sueltas. Con el tiempo aprendí a darle a la IA mis propios documentos, a decirle cuál era el correcto y a pedirle que me preguntara lo que no supiera antes de empezar.'],
+['Desconfiar y verificar','Fue a fuerza de encontrar errores. Me acostumbré a comparar cada dato con el manual, el catálogo o la máquina, y a dejar marcado lo que no se podía confirmar.'],
+['Leer y hacer planos','Empecé con el peón de sexto y seguí con la polea y las piezas de ajedrez. En el camino incorporé las correcciones de los profes y las normas que se usan para dibujar.'],
+['Modelar en 3D','Pasé de un torno de 59 piezas a un auto de 145. Los hice en Blender, un programa gratuito de modelado, con ayuda de la IA y corrigiendo cada versión.'],
+['Ordenar y publicar','Tenía todo en archivos sueltos. Ahora está en una página que se actualiza sola y que cualquiera puede abrir desde el celular.'],
+['Explicar','Presenté AutoLID en junio y la guía para profes en la Expo. Es lo que más me hizo aprender, porque para explicar algo primero hay que entenderlo.']
 ].map(([a,b])=>`<li class="sube"><h3>${a}</h3><p>${b}</p></li>`).join('');
 
 const dias=[16,3,22,7,5,0,0,1,0,0,1,10,8,3,1,6,1,1,1,3,1,4,0,0,1,0,4,5,8,1,2,6,12,1,0,0,0,0,4,3];
@@ -286,6 +308,47 @@ $('#plano').innerHTML=`<g fill="none" stroke="#fff" stroke-width=".6" stroke-lin
 <g font-family="Archivo,sans-serif" font-size="3.600" font-weight="600" fill="#fff">${cota(5,15,24,'Ø30')}${cota(15,20,28,'Ø40')}${cota(45,7,24,'Ø14')}
 <g class="k"><text x="80" y="-9" >R10</text><path d="M79 -9.500 70 -7.500" stroke="#c4ecff" stroke-width=".25"/><path d="M0 16V31M74 1V31M0 29H74" stroke="#c4ecff" stroke-width=".22"/><path d="M0 29l3-.7v1.400zM74 29l-3-.7v1.400z" fill="#c4ecff"/><text x="37" y="27.500" text-anchor="middle">74</text></g></g>`}
 
+/* ---------- red de notas: enlaces reales del apunte. [id, nombre, x, y, x celular, y celular, explicación] ---------- */
+{const R=[['H','Cilindros',9,22,24,6,'Son los músculos de la máquina: un vástago que avanza y vuelve empujado por aire comprimido.'],
+['A','Diagrama de movimientos',12,80,72,9,'Un dibujo que muestra, paso a paso, qué parte de la máquina se mueve. El profe empieza casi todos los ejercicios por acá.'],
+['G','Válvulas',27,10,18,21,'Como las canillas de una casa, pero para el aire: deciden hacia dónde va.'],
+['N','Electroválvulas',31,48,60,28,'Las mismas válvulas, abiertas o cerradas por una señal eléctrica.'],
+['F','Electroneumática',47,30,28,38,'La combinación de las dos cosas: la electricidad da las órdenes y el aire hace la fuerza.'],
+['O','Contactos eléctricos',52,8,24,55,'Interruptores que dejan pasar la corriente o la cortan.'],
+['E','Autorretención',55,57,62,49,'Un circuito que recuerda. Tocás el botón una vez y la máquina sigue en marcha aunque lo sueltes.'],
+['B','Señales superpuestas',39,90,72,40,'Un problema clásico: llegan juntas la orden de avanzar y la de volver, y la máquina se traba.'],
+['C','Método cascada',66,86,77,61,'Una forma ordenada de evitar esa traba: se le da energía al circuito por partes, de a una.'],
+['K','Set y Reset',73,52,58,71,'La misma memoria, pero dentro de un programa: una orden guarda el dato y otra lo borra.'],
+['I','PLC',89,80,82,83,'Una computadora resistente, pensada para manejar máquinas en una fábrica.'],
+['J','Lenguaje Ladder',89,34,42,92,'El lenguaje con el que se programa esa computadora. Parece un circuito dibujado como una escalera.'],
+['L','Funciones lógicas',74,14,20,79,'Las reglas del sí y el no con las que decide cualquier circuito digital.']];
+const U='HA HG AB GN GO NF NE NB FE FB FO OL EC EK BC CK KI KJ IJ JL'.split(' '),red=$('#red'),por=Object.fromEntries(R.map(q=>[q[0],q]));
+const pintar=()=>{const ch=innerWidth<=760,x=q=>q[ch?4:2],y=q=>q[ch?5:3];
+ red.innerHTML='<svg aria-hidden="true">'+U.map(u=>{const a=por[u[0]],b=por[u[1]];return`<line data-u="${u}" x1="${x(a)}%" y1="${y(a)}%" x2="${x(b)}%" y2="${y(b)}%"/>`}).join('')+'</svg>'+R.map(q=>`<button type="button" data-n="${q[0]}" style="left:${x(q)}%;top:${y(q)}%">${q[1]}</button>`).join('');elegir(sel)};
+let sel='B';
+function elegir(n){sel=n;const v=U.filter(u=>u.includes(n)).map(u=>u.replace(n,''));
+ red.querySelectorAll('line').forEach(l=>l.classList.toggle('v',l.dataset.u.includes(n)));
+ red.querySelectorAll('button').forEach(b=>{const k=b.dataset.n;b.setAttribute('aria-pressed',k===n);b.classList.toggle('v',v.includes(k));b.classList.toggle('no',k!==n&&!v.includes(k))});
+ $('#nota').innerHTML=`<h3>${por[n][1]}</h3><p>${por[n][6]}</p><p>Se conecta con: ${v.map(k=>por[k][1].replace(/^(?!PLC|Set)./,c=>c.toLowerCase())).join(', ')}.</p>`}
+red.addEventListener('click',e=>{const b=e.target.closest('button');if(b)elegir(b.dataset.n)});
+let an=innerWidth<=760;pintar();addEventListener('resize',()=>{const c=innerWidth<=760;if(c!==an){an=c;pintar()}})}
+
+/* ---------- polea: medidas del trabajo, en milímetros ---------- */
+{const e=792.8,r1=112,r2=177.5,sn=(r2-r1)/e,cs=Math.sqrt(1-sn*sn);
+const rueda=(id,x,r,n)=>`<g transform="translate(${x} 0)"><g id="${id}"><circle r="${r-6}" fill="#98a2a8"/><circle r="${r-22}" fill="#c6cbcf"/>${Array.from({length:n},(_,k)=>{const a=k/n*6.2832,d=r*.52;return`<circle cx="${d*Math.cos(a)}" cy="${d*Math.sin(a)}" r="${r*.17}" fill="#fff"/>`}).join('')}<path d="M0 0V${-r+24}" stroke="#a8321d" stroke-width="13"/><circle r="26" fill="#1d1412"/></g></g>`;
+const f=(x,r,s)=>`${x-r*sn} ${s*r*cs}`;
+$('#correa').innerHTML=`<path d="M${f(0,r1,-1)}L${f(e,r2,-1)}A${r2} ${r2} 0 1 1 ${f(e,r2,1)}L${f(0,r1,1)}A${r1} ${r1} 0 1 1 ${f(0,r1,-1)}Z" fill="none" stroke="#1d1412" stroke-width="13"/>${rueda('chica',0,r1,5)}${rueda('grande',e,r2,6)}<g font-family="Archivo,sans-serif" font-weight="600" font-size="34" fill="#1d1412" text-anchor="middle"><text x="${e/2-20}" y="-8">motor: 1.450</text><text x="${e/2-20}" y="36">lavarropas: 915</text></g>`;
+const X=150,gar=[10,25,40].map(g=>`L${X+31+g-6.45} -114.8L${X+31+g-1.63} -100.8H${X+31+g+1.63}L${X+31+g+6.45} -114.8`).join(''),
+ mitad=`M${X} -27.500V-80H${X+31}V-114.8${gar}H${X+81}V-80H${X+112}V-27.500Z`,
+ cota=(x1,y1,x2,y2,t,tx,ty)=>`<g class="k"><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#a8321d" stroke-width=".8"/><text x="${tx}" y="${ty}">${t}</text></g>`;
+$('#planop').innerHTML=`<defs><pattern id="ray" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#1d1412" stroke-width=".8"/></pattern></defs>
+<g class="k" fill="url(#ray)"><path d="${mitad}"/><path d="M${X} 24V80H${X+31}V114.8${gar.replace(/-(114\.8|100\.8)/g,'$1')}H${X+81}V80H${X+112}V24Z"/></g>
+<g fill="none" stroke="#1d1412" stroke-width="1.8"><circle class="c" pathLength="1" r="114.8"/><circle class="c" pathLength="1" r="80"/><path class="c" pathLength="1" d="M-7 -22.960A24 24 0 1 0 7 -22.960V-27.500H-7Z"/>
+<path class="c" pathLength="1" d="${mitad}"/><path class="c" pathLength="1" d="M${X} 24V80H${X+31}V114.8${gar.replace(/-(114\.8|100\.8)/g,'$1')}H${X+81}V80H${X+112}V24Z"/><path class="c" pathLength="1" d="M${X} -27.500V24M${X+112} -27.500V24"/></g>
+<g class="k" fill="none" stroke="#1d1412" stroke-width=".7"><circle r="100.8" stroke-dasharray="5 3"/><circle r="112" stroke-dasharray="14 3 2 3"/><path d="M-126 0H126M0 -126V126M${X-10} 0H${X+122}" stroke-dasharray="14 3 2 3"/></g>
+<g font-family="Archivo,sans-serif" font-weight="600" font-size="12.500" fill="#a8321d" text-anchor="middle">
+${cota(X+31,-124,X+81,-124,'50',X+56,-129)}${cota(X,126,X+112,126,'112',X+56,141)}${cota(X+12,-24,X+12,24,'Ø48',X+34,-6)}${cota(X+122,-80,X+122,80,'Ø160',X+118,-86)}<text class="k" x="0" y="-130">Ø224</text></g>`}
+
 /* ---------- acero: una tira de brillo que se estira por columna ---------- */
 function tira(paradas){const c=document.createElement('canvas');c.width=1;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);paradas.forEach(([p,k])=>g.addColorStop(p,k));x.fillStyle=g;x.fillRect(0,0,1,256);return c}
 const acero=tira([[0,'#59646b'],[.1,'#a9b4ba'],[.24,'#fbfdfe'],[.34,'#dfe6ea'],[.52,'#8f9aa1'],[.74,'#4a545a'],[.9,'#2b3236'],[1,'#6f5d58']]);
@@ -308,7 +371,7 @@ const N=1100,meta=new Float32Array(N+1).fill(21),des=new Float32Array(N+1).fill(
 {let m=0;for(let i=0;i<=N;i++){if(i<=740){meta[i]=peon[i];m=Math.max(m,peon[i])}des[i]=i<=740?m:i<=800?20:21;if(i>740&&i<=800)meta[i]=i<=742?15:20}}
 const h=new Float32Array(N+1),bruto=new Uint8Array(N+1);
 const PAS=[18,15,12,9,6],
- OPS=[[.1,'Desbaste','T0101, ciclo G90. Cinco pasadas para sacar lo que sobra.'],[.4,'Terminación','T0303. Una sola pasada, siguiendo el contorno.'],[.53,'Ranurado','T0505. La cuchilla entra derecho a formar los cuellos.'],[.7,'Tronzado','T1111. Se corta la pieza de la barra.']];
+ OPS=[[.1,'Hola, soy Agustín','En 2026 terminé la escuela técnica, en la orientación electromecánica: máquinas, motores y electricidad.'],[.28,'Me gradué hace poco','Fue el 27 de noviembre. En diciembre ya tenía todas las materias aprobadas.'],[.45,'Aprendo armando cosas','Un auto en 3D, un juego, una tapa de inodoro que se abre sola. En el camino hubo errores, y también te los cuento.'],[.63,'Ahora voy por ingeniería','Ya estoy anotado en Ingeniería Mecánica, en la UTN, y espero que empiece el seminario.']];
 function mecanizar(p){
  let hx=-14,hr=30,corta=false;h.fill(21);bruto.fill(1);
  const t1=lim((p-.1)/.3)*PAS.length;
@@ -332,8 +395,8 @@ function hero(){
  cuerpo(c,x0,cy,e,h,101,i=>bruto[i]?crudo:acero,p>=.8?79:p>=.7?74:0);
  c.restore();
  /* pieza: al separarse gira y se para */
- const alto=ch?Math.min(H*.44,W*1.1):H*.74,e2=alto/74,s=1+(e2/e-1)*q,cx0=x0-37*e;
- const tx=ch?W/2:W*.74,ty=ch?H*.69:H*.47;
+ const alto=ch?Math.min(H*.44,W*1.1,H-430):H*.74,e2=alto/74,s=1+(e2/e-1)*q,cx0=x0-37*e;
+ const tx=ch?W/2:W*.74,ty=ch?H-75-alto/2:H*.47;
  if(p>=.7){c.save();c.translate(cx0+(tx-cx0)*q,cy+(ty-cy)*q);
   if(q>.6){c.fillStyle=`rgba(40,6,0,${(q-.6)*.9})`;c.beginPath();c.ellipse(0,alto/2,e2*30*q,e2*4,0,0,7);c.fill()}
   c.rotate(-Math.PI/2*q);c.scale(s,s);cuerpo(c,37*e,0,e,peon,74);c.restore()}
@@ -349,7 +412,7 @@ function hero(){
 const tit=$('#titulo'),op=$('#op'),lis=$('#listo'),baja=$('#baja');
 function textos(){
  const a=lim((P-.03)/.07);tit.style.opacity=1-a;tit.style.transform=`translateY(${-a*70}px)`;
- const o=OPS.filter(x=>P>=x[0]).pop();op.style.opacity=o?lim((P-.1)/.03)*lim((.81-P)/.03):0;
+ const k=OPS.filter(x=>P>=x[0]).length,o=OPS[k-1];op.style.opacity=o?lim((P-o[0])/.025)*lim(((OPS[k]?OPS[k][0]:.82)-P)/.02):0;
  if(o&&op.firstChild.textContent!==o[1]){op.firstChild.textContent=o[1];op.lastElementChild.textContent=o[2]}
  const l=lim((P-.9)/.07);lis.style.opacity=l;lis.style.visibility=l?'visible':'hidden';
 }
@@ -394,7 +457,7 @@ function pasoC(){let m=0;for(let i=0;i<=740;i++){const d=dest[i]-act[i];act[i]+=
 $('#ops').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$$('#ops button').forEach(x=>x.setAttribute('aria-pressed',x===b));dest=formas[b.dataset.k];if(!anim){anim=true;pasoC()}});
 
 if(quieto)P=1;
-if(matchMedia('(hover:none)').matches)baja.textContent='Deslizá para tornearlo ↓';
+if(matchMedia('(hover:none)').matches)baja.textContent='Deslizá para empezar ↓';
 medir();P=meta1;hero();textos();corona();arrancar();
 }
 </script></body></html>
