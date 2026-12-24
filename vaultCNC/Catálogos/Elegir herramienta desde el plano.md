@@ -31,6 +31,9 @@ Los índices de Mitsubishi por sección: [[00 Placas de torneado]] (A), [[00 Por
 | 2 | `herramientas/elegir_herramienta.py <pieza.json> --marca mit --nc <programa.nc> --detalle` | Todas las reglas en `[ok]`. `INCOMPLETA` no vale | Otra marca, o cambiar pasada o avance |
 | 3 | `herramientas/capturas_manual.py <pieza.json> --marca mit --nc <programa.nc>` | Cada captura muestra marcado el dato que prueba | Mirar las `REVISAR` y anotarlo |
 
+> [!warning] La primera elección es provisoria
+> Después de generar el programa, repetí el paso 2 con `--nc` y ese programa. Si la pasada o el avance real no entran, elegí otra plaquita y generá de nuevo (HC-15). `herramientas/probar_marcas.py` hace esa vuelta solo. Resultados por marca: [[Pruebas con varias marcas]].
+
 La etapa 4 de `control_tp.py` repite los tres controles y compara lo que se eligió. Los datos de los catálogos (`Catálogos/datos/`) son locales. Si no los tenés, seguí el procedimiento de abajo a mano: llega al mismo resultado.
 
 ### Las diez reglas que descartan una herramienta
@@ -41,7 +44,7 @@ La etapa 4 de `control_tp.py` repite los tres controles y compara lo que se elig
 5. **Alcance:** la forma llega al fondo de cada garganta con 0,45 mm de resto o menos (HC-12).
 6. **Incidencia:** la 2.ª letra de la plaquita es igual a la 4.ª del porta. V**N**MG va en DVJ**N**R; V**B**MT va en SVJ**B**R (HC-11).
 7. **Asiento:** mismo tamaño (16 con 1604, 12 con 1204), y en ranurado, mismo sistema y mismo asiento.
-8. **Profundidad:** el porta de ranurar llega al eje si también tronza (15 mm con barra Ø30).
+8. **Profundidad:** el porta de ranurar llega al eje si también tronza y pasa 0,5 mm (X-1), con 1 mm de luz: 16,5 mm con barra Ø30 (HC-17).
 9. **Canal recto:** la cuchilla es igual o más angosta que el canal (RG-16). El filo es neutro (N), no en ángulo.
 10. **Mango y stock:** 20×20, mano derecha, y que se consiga (no «solo Japón»).
 
@@ -151,7 +154,7 @@ Data: [[Rompevirutas - clasificación y rangos]], [[05 Rompevirutas y áreas de 
 8. Use hand R for the blade and the holder together.
 9. Use a neutral insert (N). Do not use an R or L insert with an angled edge for a groove.
 10. Use the insert and the holder of the same system and the same seat size: A4 with A4, GY with GY, 123G with 123G. (HC-11)
-11. If the same tool parts off, the depth must be half of the bar diameter or more (15 mm for Ø30). Use the bar, not the piece.
+11. If the same tool parts off, the depth must be half of the bar diameter plus 1,5 mm or more (16,5 mm for Ø30). (HC-17) Use the bar, not the piece.
 12. Use one insert for grooving and parting. A grooving insert can part off; an angled parting insert cannot make a groove.
 13. If two inserts are in the range, use the one for low feed: Mitsubishi GS before GM, Sandvik GF before GM. The course uses F0,1 and F0,08. Kennametal has no equivalent; use GMN for steel and the nose radius.
 

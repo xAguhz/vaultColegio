@@ -111,6 +111,11 @@ Do one stage at a time. Do the process. Then do the control. Start the next stag
 1. Read [[Elegir herramienta desde el plano]]. Then use these commands. The catalogs are local only.
    - `herramientas/alcance.py <json>`: it tells you if each insert shape reaches the profile. (HC-12)
    - `herramientas/elegir_herramienta.py <json> --marca <ken|mit|san|kor|isc>`: it gives the tools and the reason for each rejected tool. (HC-11)
+   - `herramientas/probar_marcas.py <output folder> <json> --juegos san-v,mit-v`: it selects, generates, controls and measures the program for each tool set. It works on copies.
+   - Select the insert again after you generate the program. Use the measured passes and feeds. The first selection is temporary. (HC-15)
+   - If the insert shape changes, put `radio`, `alfa`, `filo`, `sep_x`, `sep_z` and `ang_mango` in `herramientas_prj`. (FS-6)
+   - A D55 insert that needs the T0505 to complete the profile is on trial until `control_filos.py` passes. (HC-16)
+   - Do not copy `"ranurado": "g90"` from the TP2 to a new piece. (RG-19)
    - `herramientas/capturas_manual.py <json> --marca <brand> --nc <nc> --salida <folder>`: it makes one capture for each datum. (CI-16)
    - `herramientas/ficha_herramientas.py <json> --marca <brand> --nc <nc> --dueno "<owner>"`: it makes one sheet for the user. Keep it local.
    - If a capture shows REVISAR, look at the image. Make sure that the marked row is for your material. Then write the result in `Catálogos/datos/ajustes_capturas.json`. (CI-17)

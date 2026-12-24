@@ -21,13 +21,13 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Coordenadas y redondeos]] (6)
 - [[#Radio de punta y compensación]] (8)
 - [[#Desbaste T0101 y refrentado]] (9)
-- [[#Filo secundario]] (5)
+- [[#Filo secundario]] (6)
 - [[#T0303, T0404 y rincones]] (8)
-- [[#Ranurado T0505 y G94]] (18)
+- [[#Ranurado T0505 y G94]] (19)
 - [[#Avances y F]] (6)
 - [[#Líneas del programa]] (4)
 - [[#Tiempos y simulación en WinUnisoft]] (9)
-- [[#Herramientas y catálogo]] (14)
+- [[#Herramientas y catálogo]] (17)
 - [[#Capturas e informes]] (17)
 - [[#Google Docs]] (8)
 - [[#Mails y adjuntos]] (3)
@@ -37,7 +37,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 167 errores y correcciones.
+Total: 172 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -124,6 +124,7 @@ El filo secundario de la plaquita también corta (T0101 CNMG a 5°; T0303/T0404 
 | FS-3 | 2026-12-15 | Pendiente: el profesor marcó que el rey del TP4 «no queda a semejanza del plano»; la parte de arriba coincide en la simulación. | Profesor. | Se corrigió la punta (ver T3-2). Queda por confirmar qué marcó. | Pedí al usuario la corrección exacta del profesor. | [[Bitácora#2026-12-15: anillos del alfil del TP4, filo secundario y capturas de la hoja de proceso]] |
 | FS-4 | 2026-12-24 | Al empezar una pasada pegada a un anillo, el filo secundario de la T0101 comía el anillo de adelante. Apareció en piezas inventadas, no en los TP. | Banco de pruebas (`entrenar_programa.py`). | El generador recorta el comienzo de la pasada; lo que queda lo toman las otras herramientas. | El filo secundario se controla también donde la pasada empieza. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | FS-5 | 2026-12-24 | Con la compensación de radio, un tramo más corto que el corrimiento quedaba al revés y la herramienta retrocedía. | Banco de pruebas. | Se saca ese tramo y se cruzan los vecinos. | Un escalón más chico que el radio no se compensa tramo por tramo. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| FS-6 | 2026-12-24 | Con una plaquita de 55° la T0404 comía 0,72 mm de un canto. El generador miraba solo 12 mm detrás de la punta; alcanza para la V35 (52°), pero el filo de la D55 (32°) es más acostado y toca más lejos. | Prueba con otra marca (`control_filos.py`). | El largo que se mira depende del ángulo del filo (`alcance_filo`): 24 mm con 32°. | Si cambia la forma de la plaquita, cambian el ángulo y el largo a controlar. Pasá los dos al `.prj` y al control. | [[Bitácora#2026-12-24 (4): trece piezas con herramientas de cuatro marcas]] |
 
 ## T0303, T0404 y rincones
 
@@ -164,6 +165,7 @@ La T0505 corta solo bajando en X. Hay una bajada G94 por cada Z.
 | RG-16 | 2026-12-24 | Un canal de paredes rectas más angosto que la cuchilla (3,05 mm) no se puede hacer y el generador lo intentaba. | Banco de pruebas. | `alcance.py` avisa y la etapa 2 frena. | Medí el canal antes de elegir la cuchilla. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | RG-17 | 2026-12-24 | Un G94 con una Z distinta de la del G00 anterior arrastra la cuchilla de costado. Los controles de forma no lo ven. | Errores puestos a propósito. | `control_programa.py` compara las dos Z. | La Z del G94 es la del G00 anterior. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | RG-18 | 2026-12-24 | Al repartir parejas las bajadas de la T0505, el generador perdía la que iba junto a una pared. El acabado quedaba con hasta 7,65 mm por lado. | Piezas inventadas y `control_filos.py` (límite de HC-9). | El generador mide su propio programa. Si al acabado le queda una pasada honda, recupera solo las bajadas que faltan. | Si se mueve una bajada, volvé a medir lo que queda para el acabado. | [[Bitácora#2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas]] |
+| RG-19 | 2026-12-24 | Las piezas de prueba hechas a partir del TP2 heredaban `"ranurado": "g90"`: la T0505 cilindraba en Z a F0,2, y ninguna plaquita de 2 o 2,5 mm admite ese avance. | Al volver a pasar las reglas del catálogo con el avance del programa. | El banco saca esa clave: bajadas verticales a F0,1. | El G90 con la T0505 es solo del TP2 entregado (RG-2). No lo copies a una pieza nueva. | [[Bitácora#2026-12-24 (4): trece piezas con herramientas de cuatro marcas]] |
 
 ## Avances y F
 
@@ -225,6 +227,9 @@ Elección de herramientas, Vc y rangos del catálogo Kennametal.
 | HC-12 | 2026-12-24 | Una plaquita correcta por catálogo puede no llegar al perfil: la D 55° deja más de 1 mm en algunos cuellos. | `alcance.py`. | La etapa 2 mide el sobrante mínimo de cada forma. | La forma tiene que dejar 0,45 mm o menos. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | HC-13 | 2026-12-24 | El control de la etapa 4 pedía siempre radio 0,2 en la T0505 del `.prj`, y el informe escribía siempre la plaquita U02. | Al pasar a la U04. | El control compara el `.prj` con la plaquita elegida. El informe lee el radio del `.prj`. | El radio del `.prj`, la plaquita del informe y la de `control.json` son la misma. | [[Bitácora#2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas]] |
 | HC-14 | 2026-12-24 | Se tomó la profundidad de la ranuradora Mitsubishi de la lama (20 mm). | Nota *1 de la página F022. | Vale la de la plaquita: 18,5 mm (GS, pág. F014). | Leé las notas al pie de la tabla: la profundidad útil es la menor entre lama y plaquita. | [[Bitácora#2026-12-24 (3): informe con otra marca]] |
+| HC-15 | 2026-12-24 | Una plaquita elegida con pasadas supuestas, o con las de otro programa, no cumplía con el programa nuevo: rompevirutas PF hasta 1,5 mm y pasada real de 1,8. | Medir el programa generado. | Después de generar se repiten todas las reglas con las pasadas y los avances reales; si falla, se elige otra vez. Pasó en 12 de 117 pruebas. | Elegir → generar → medir → volver a controlar la plaquita. La primera elección es provisoria. | [[Bitácora#2026-12-24 (4): trece piezas con herramientas de cuatro marcas]] |
+| HC-16 | 2026-12-24 | La regla de alcance aceptaba la D55 cuando la cuchilla podía limpiar lo que ella no alcanza, pero el generador no siempre hace esa limpieza: quedaban de 0,46 a 1,6 mm. | `control_filos.py`. | Ninguna en el selector: el control del programa frena esos casos (12 de 117). | Si el alcance «sola» pasa de 0,45 mm, la plaquita queda a prueba hasta que pase `control_filos.py`. En estas piezas conviene la V35. | [[Bitácora#2026-12-24 (4): trece piezas con herramientas de cuatro marcas]] |
+| HC-17 | 2026-12-24 | El porta de la cuchilla de 2 mm (15 mm de profundidad) chocaba al tronzar barra Ø30. La regla pedía «medio diámetro», pero el programa baja hasta X-1: son 15,5 mm. | WinUnisoft (colisión del portaherramienta); los demás controles no lo vieron. | El selector pide medio diámetro + 0,5 + 1 mm de luz. | Con barra Ø30, porta y plaquita de 16,5 mm o más para tronzar. Simulá siempre: el mango solo se controla en WinUnisoft. | [[Bitácora#2026-12-24 (4): trece piezas con herramientas de cuatro marcas]] |
 
 ## Capturas e informes
 

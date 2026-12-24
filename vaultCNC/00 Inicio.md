@@ -64,6 +64,7 @@ La explicación y las diez reglas para descartar una herramienta están en [[Ele
 > | `elegir_herramienta.py pieza.json --marca mit` | ¿Qué porta, plaquita y calidad, y por qué? |
 > | `capturas_manual.py pieza.json --marca mit` | La página del manual con el dato marcado |
 > | `ficha_herramientas.py pieza.json --marca mit` | Todo junto en una lámina |
+> | `probar_marcas.py salida pieza.json` | ¿Con qué marcas y formas de plaquita sale la pieza? Ver [[Pruebas con varias marcas]] |
 
 > [!example] Hacer la pieza
 > | Comando | Qué hace |

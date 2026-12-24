@@ -130,7 +130,7 @@ def requisitos(d):
     R["valles"] = can; R["canal_recto_min"] = canal_recto(P)
     R["d_min_cuello"] = min((c["fondo_d"] for c in can), default=None)
     R["prof_ranura"] = round(max((R["bruto"] - c["fondo_d"]) / 2 for c in can), 2) if can else 0
-    R["prof_tronzado"] = R["bruto"] / 2
+    R["prof_tronzado"] = R["bruto"] / 2 + 1.5      # hasta X-1 (0,5) y 1 mm de luz del porta (HC-17)
     return R
 
 

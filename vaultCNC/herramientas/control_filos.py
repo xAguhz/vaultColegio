@@ -8,6 +8,7 @@ Sale con codigo 1 si falta material en la pieza (mordida) o sobra mas que la tol
 No reemplaza a WinUnisoft: no controla el portaherramienta ni las colisiones.
 """
 import argparse, json, math, os, re, sys
+import numpy as np
 
 PASO = 0.02
 # herramienta: (radio de punta, angulo del filo secundario, lado: +1 derecha, -1 izquierda)
@@ -21,6 +22,15 @@ def radio_t5(nc):
     p = os.path.splitext(nc)[0] + ".prj"
     m = re.search(r"^Tool=T5\^.*?\sr=([\d.]+)", open(p, encoding="latin-1").read(), re.M) if os.path.isfile(p) else None
     return float(m[1]) if m else RADIO_T5
+
+
+def plaquitas(nc):
+    """Radio y angulo del filo secundario de la T01, la T03 y la T04, del .prj (otras marcas y formas)."""
+    p = os.path.splitext(nc)[0] + ".prj"
+    if os.path.isfile(p):
+        for m in re.finditer(r"^Tool=T([134])\^.*?\sOrient\.=([\d.]+).*?\sr=([\d.]+)", open(p, encoding="latin-1").read(), re.M):
+            t = int(m[1])
+            PLAQ[t] = (float(m[3]) or PLAQ[t][0], float(m[2]), PLAQ[t][2])
 
 
 def ancho_t5(nc):
@@ -72,7 +82,7 @@ def main():
     zt, zb = 3.0, -L - 12
     N = int(round((zt - zb) / PASO))
     Z = [zt - i * PASO for i in range(N + 1)]
-    R = [D / 2 if z <= 0.5 else 0.0 for z in Z]
+    R = np.array([D / 2 if z <= 0.5 else 0.0 for z in Z])
     # perfil: minimo y maximo por celda (los escalones tienen los dos valores)
     pmin, pmax = [None] * (N + 1), [None] * (N + 1)
     P = d["perfil"]
@@ -87,7 +97,8 @@ def main():
                 if 0 <= i <= N:
                     pmin[i] = r if pmin[i] is None else min(pmin[i], r)
                     pmax[i] = r if pmax[i] is None else max(pmax[i], r)
-    forma = {t: cuchilla(*v) for t, v in PLAQ.items()}
+    plaquitas(a.nc)
+    forma = {t: np.array(cuchilla(*v)) for t, v in PLAQ.items()}
     r5 = radio_t5(a.nc)
     global ANCHO_T5
     ANCHO_T5 = ancho_t5(a.nc)
@@ -98,19 +109,23 @@ def main():
         r = max(r, 0.0)
         prof = 0.0
         if t == 5:
-            celdas = range(max(0, math.ceil((zt - z - ANCHO_T5) / PASO - 1e-6)), min(N, math.floor((zt - z) / PASO + 1e-6)) + 1)
-            it = []
-            for i in celdas:       # el radio de punta redondea los dos extremos del filo
-                u = max(0.0, r5 - max(0.0, min(zt - i * PASO - z, z + ANCHO_T5 - zt + i * PASO)))
-                it.append((i, r + r5 - math.sqrt(max(r5 * r5 - u * u, 0))))
+            i = np.arange(max(0, math.ceil((zt - z - ANCHO_T5) / PASO - 1e-6)), min(N, math.floor((zt - z) / PASO + 1e-6)) + 1)
+            # el radio de punta redondea los dos extremos del filo
+            u = np.maximum(0.0, r5 - np.maximum(0.0, np.minimum(zt - i * PASO - z, z + ANCHO_T5 - zt + i * PASO)))
+            h = r + r5 - np.sqrt(np.maximum(r5 * r5 - u * u, 0))
         else:
             lado = PLAQ[t][2]
             i0 = (math.floor((zt - z) / PASO + 1e-6) if lado > 0 else math.ceil((zt - z) / PASO - 1e-6))
-            it = [(i0 - lado * k, r + h) for k, h in enumerate(forma[t]) if 0 <= i0 - lado * k <= N]
-        for i, h in it:
-            if h < R[i] - 1e-6:
-                prof = max(prof, R[i] - h)
-                R[i] = h; quien[i] = (t, linea)
+            i = i0 - lado * np.arange(len(forma[t]))
+            v = (i >= 0) & (i <= N)
+            i, h = i[v], r + forma[t][v]
+        c = h < R[i] - 1e-6
+        if c.any():
+            i, h = i[c], h[c]
+            prof = float((R[i] - h).max())
+            R[i] = h
+            for k in i.tolist():
+                quien[k] = (t, linea)
         return prof
 
     pasada = {}
@@ -138,7 +153,7 @@ def main():
         else:
             pts = [(x / 2, z), (X / 2, ZZ)]; rapido = [modo == 0]
         mide = tool in PLAQ and modo in (1, 2, 3) and z > ZZ + 0.05 or tool == 4 and modo in (1, 2, 3) and ZZ > z + 0.05 or tool == 1 and modo == 90
-        antes = R[:] if mide else None
+        antes = R.copy() if mide else None
         for (r0, z0), (r1, z1), rap in zip(pts, pts[1:], rapido):
             m = max(1, int(math.hypot(r1 - r0, z1 - z0) / (PASO * 2)))
             c = max((toca(tool, r0 + (r1 - r0) * k / m, z0 + (z1 - z0) * k / m, n) for k in range(m + 1)), default=0) if (min(z0, z1) < 4 and tool) else 0
@@ -146,11 +161,12 @@ def main():
                 fallas.append("linea %d: G00 corta %.2f mm de material (T%02d)" % (n, c, tool))
         if mide:
             # espesor normal al avance; tiene que darse en 1 mm de largo (si no, es la cara de un escalon)
-            q = sorted((a_ - b_ for a_, b_ in zip(antes, R)), reverse=True)[int(1.0 / PASO)]
+            q = float(np.sort(antes - R)[::-1][int(1.0 / PASO)])
             if modo != 90: q *= abs(ZZ - z) / math.hypot(ZZ - z, (X - x) / 2)
             if q > pasada.get(tool, (0, 0))[0]: pasada[tool] = (q, n)
         if modo not in (90, 94):
             x, z = X, ZZ
+    R = R.tolist()
     mord, sobra = [], []
     for i, zz in enumerate(Z):
         if pmin[i] is None or not (-L + 0.03 < zz < -0.01):

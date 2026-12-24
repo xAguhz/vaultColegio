@@ -529,7 +529,7 @@ class Prog:
 
 # ------------------------------------------------------------------ lectura de datos
 
-def g94_ranurado(lineas, ancho=None, paso=2.5):
+def g94_ranurado(lineas, ancho=None, paso=None):
     """Cambia los G90 de la cuchilla de ranurar (T0505) por G94, como pide el curso:
     la cuchilla entra en X (radial) y no tornea a lo largo de Z.
     Cada G90 X(D) Z(zend) que salia del punto de partida (xs, z0) saca el rectangulo
@@ -539,6 +539,7 @@ def g94_ranurado(lineas, ancho=None, paso=2.5):
     regreso del G94 (en Z, hacia z0) va por dentro del rectangulo de ese mismo G90.
     El material que se saca es el mismo; cambia el orden y la direccion del corte."""
     ancho = ancho or ANCHO_T5
+    paso = paso or min(2.5, ancho - 0.15)
     import re as _re
     num = lambda c, l: (lambda m: float(m.group(1)) if m else None)(_re.search(c + r"(-?[0-9.]+)", l))
     def f1(v):
@@ -756,6 +757,12 @@ def zona_base(per, largo):
 # del radio de punta tiene que recorrer el perfil corrido "r" hacia afuera; la punta teórica está
 # a (-r, -r) del centro con código de forma 3 (herramienta derecha) y a (+r, -r) con el 4 (izquierda).
 R_PUNTA = {1: 0.8, 3: 0.4, 4: 0.4}     # CNMG120408 y VNMG160404 (catálogo A10 y A14)
+
+
+def alcance_filo(a):
+    """Largo en Z (mm) donde el filo secundario puede tocar la pieza: hasta subir 15 mm de radio. Con la V35
+    (52 grados) son 12 mm; una D55 (32 grados) es mas acostada y toca hasta 24 mm mas alla (FS-6)."""
+    return max(12.0, 15.0 / math.tan(a))
 
 
 def _tangente(s, t):
@@ -1820,14 +1827,14 @@ def generar_par(d, avisos):
         a = math.radians(ANG_FILO[3])
         ez, er = cz + rn * math.sin(a), cr - rn * math.cos(a)  # donde empieza el filo secundario
         return all(pmax[i] <= er + math.tan(a) * (mapa.z[i] - ez) + 0.05
-                   for i in mapa.celdas(ez, min(ez + 12.0, 0.0)) if ez + 1e-6 < mapa.z[i] < -DZ / 2)
+                   for i in mapa.celdas(ez, min(ez + alcance_filo(a), 0.0)) if ez + 1e-6 < mapa.z[i] < -DZ / 2)
 
     def filo_pasada(q, codigo):
         """Punta teorica en q (X, Z): el filo secundario (52 grados) no corta la pieza terminada."""
         sg = 1 if codigo == 3 else -1
         rn, a = R_PUNTA[codigo], math.radians(ANG_FILO[codigo])
         ez, er = q[1] + sg * rn * (1 + math.sin(a)), q[0] / 2 + rn - rn * math.cos(a)
-        lejos = min(ez + 12.0, 0.0) if sg > 0 else max(ez - 12.0, -largo)
+        lejos = min(ez + alcance_filo(a), 0.0) if sg > 0 else max(ez - alcance_filo(a), -largo)
         if (lejos - ez) * sg <= 0:
             return True
         return all(pmax[i] <= er + math.tan(a) * sg * (mapa.z[i] - ez) + 0.06
@@ -1908,7 +1915,7 @@ def generar_par(d, avisos):
         cz, cr = q[1] + rn * nz, q[0] / 2 + rn * nr          # centro del radio de punta
         a = math.radians(ANG_FILO[4])
         tz, tr = cz - rn * math.sin(a), cr - rn * math.cos(a)  # donde empieza el filo secundario
-        for i in mapa.celdas(tz - 12.0, tz):
+        for i in mapa.celdas(tz - alcance_filo(a), tz):
             dz = tz - mapa.z[i]
             if dz > 1e-6 and pmax[i] > tr + tgf4 * dz + 0.02:
                 return False
@@ -2628,7 +2635,9 @@ def herramientas_nuevas(l, r5=RADIO_T5):
 
 def otra_marca(l, h):
     """Herramientas de otro catalogo: "herramientas_prj" en la pieza, por numero de herramienta:
-    {"5": {"nombre": "GYHR2020K00-M25R", "ancho": 3.0, "largo": 20}}."""
+    {"5": {"nombre": "GYHR2020K00-M25R", "ancho": 3.0, "largo": 18.5}}. Para torneado, ademas:
+    "radio", "alfa" (angulo de la plaquita), "filo" (angulo del filo secundario = 180 - posicion - alfa),
+    "ic", "sep_x", "sep_z" y "ang_mango" (forma del porta que controla WinUnisoft)."""
     m = re.match(rb"Tool=T(\d+)\^", l)
     e = h.get(m.group(1).decode()) if m else None
     if not e:
@@ -2639,6 +2648,10 @@ def otra_marca(l, h):
     if "ancho" in e:
         for k in (b"IC", b"_IC"):
             l = _campo(l, k, b"%.5f" % e["ancho"])
+    for c, k in (("radio", b"r"), ("alfa", b"Alpha"), ("filo", b"Orient."), ("ic", b"IC"), ("ic", b"_IC"),
+                 ("sep_x", b"H_Clr_X"), ("sep_z", b"H_Clr_Z"), ("ang_mango", b"H_Ang")):
+        if c in e:
+            l = _campo(l, k, b"%.5f" % e[c])
     if "largo" in e:      # el mango queda 1 mm mas atras que el fondo util, como en la A4SM
         l = _campo(l, b"Height", b"%.5f" % e["largo"])
         l = _campo(l, b"H_Clr_X", b"%.5f" % (e["largo"] - 1))
@@ -2699,11 +2712,19 @@ def main():
         return 2
     nombre = d["nombre"].strip().capitalize() + " TP"
     os.makedirs(args.salida, exist_ok=True)
-    global ANCHO_T5, PASO_BAJADA
+    global ANCHO_T5, PASO_BAJADA, PASO_T5, PASO_MIN_T5
     marca = d.get("herramientas_prj")
+    for k, e in (marca or {}).items():              # plaquitas de torneado de otra forma o radio
+        if "radio" in e and k != "5":
+            R_PUNTA[int(k)] = float(e["radio"])
+        if "filo" in e:                              # el porta deja 6 grados menos que el filo, como el DVJN
+            ANG_FILO[int(k)] = float(e["filo"])
+            ANG_PORTA[int(k)] = float(e["filo"]) - (6.0 if k != "1" else 0.0)
     if marca and "ancho" in marca.get("5", {}):     # plaquita de ranurar de otro ancho
         ANCHO_T5 = float(marca["5"]["ancho"])
         PASO_BAJADA = round(ANCHO_T5 - 0.15, 3)
+        PASO_T5 = min(PASO_T5, PASO_BAJADA)          # una cuchilla angosta necesita pasos mas chicos
+        PASO_MIN_T5 = min(PASO_MIN_T5, 0.6 * ANCHO_T5)
 
     # se genera, se mide con control_filos.py y, solo si a la T0303 o a la T0404 le queda una pasada
     # honda (HC-9), se rehace recuperando bajadas de la T0505. Si rehacerlo no sirve, queda el primero.

@@ -406,9 +406,9 @@ def construir(args):
         if rango:
             av = f'Avance: {f_usado} ({rango})'
         else:
-            av = f'Avance: según gráfico {RANURADO["pag"]} (en el programa: {f_usado})'
+            av = f'Avance: según {RANURADO.get("que", "gráfico")} {RANURADO["pag"]} (en el programa: {f_usado})'
         pl = prof.split('\n')
-        extra = [f'Ver gráfico de avance {RANURADO["pag"]}.'] if not tira else []
+        extra = [RANURADO.get("ver", f'Ver gráfico de avance {RANURADO["pag"]}.')] if not tira else []
         con_tira = bool(tira and img(tira))
         for l in (vel, av, f'Profundidad de corte máxima: {pl[0]}', *pl[1:], f'Código de forma: {forma}', *extra):
             cuerpo.append(para([run(l)], 'left', 60, keep=con_tira))  # con tira: título, líneas y tira juntos

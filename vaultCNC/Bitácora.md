@@ -701,3 +701,17 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Control:** `control_filos.py` y `control_programa.py` PASA. WinUnisoft: 31:22, 0 colisiones. Los 16 programas anteriores salen idénticos y 3 informes de Kennametal también.
 - **Límite:** los mangos se simularon con las separaciones de los Kennametal equivalentes (20x20, mismo ángulo), no con las medidas de Mitsubishi.
 - **Errores:** SW-9 y HC-14 en [[Errores y correcciones]].
+
+## 2026-12-24 (4): trece piezas con herramientas de cuatro marcas
+- **Pedido:** seguir probando piezas con distintos portas e insertos de distintos manuales.
+- **Hecho:** 13 piezas × 9 juegos de herramientas (Mitsubishi, Sandvik, Kennametal y Korloy completado con otra marca), en copias. Pasan 69 de 117; las otras las frenan los controles. WinUnisoft: 69 de 69 con 0 colisiones y 0 errores. Tabla completa: [[Pruebas con varias marcas]].
+- **Conclusión:** la V35 sirve para todas las piezas; la D55 solo para dos.
+- **Errores encontrados:** FS-6 (el generador comía un canto con plaquita de 55°), RG-19 (G90 heredado), HC-15 (elegir con pasadas supuestas), HC-16 (alcance con ayuda de la cuchilla) y HC-17 (porta corto para tronzar; lo encontró WinUnisoft), en [[Errores y correcciones]].
+- **Cambios en los scripts:**
+  - `probar_marcas.py` (nuevo): elige, genera, controla, mide y vuelve a elegir.
+  - `generar_winunisoft.py`: `herramientas_prj` acepta radio, ángulo de plaquita, filo secundario y forma del mango.
+  - `control_filos.py`: lee el radio y el filo de cada plaquita del `.prj`, y tarda un tercio.
+  - `alcance.py` y `elegir_herramienta.py`: el tronzado pide medio diámetro de la barra + 1,5 mm (16,5 con Ø30).
+  - `informe_tp.py`: el catálogo puede decir «tabla» en vez de «gráfico».
+- **Informe de ejemplo:** una torre con Sandvik CoroKey 2007 (local). Porta SVJBR/L2020K16 + VBMT160404-PF. WinUnisoft: 23:12, 0 colisiones.
+- **Sin cambios en lo entregado:** los 16 programas anteriores salen idénticos.
