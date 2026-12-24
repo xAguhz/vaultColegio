@@ -26,8 +26,8 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Ranurado T0505 y G94]] (18)
 - [[#Avances y F]] (6)
 - [[#Líneas del programa]] (4)
-- [[#Tiempos y simulación en WinUnisoft]] (8)
-- [[#Herramientas y catálogo]] (13)
+- [[#Tiempos y simulación en WinUnisoft]] (9)
+- [[#Herramientas y catálogo]] (14)
 - [[#Capturas e informes]] (17)
 - [[#Google Docs]] (8)
 - [[#Mails y adjuntos]] (3)
@@ -37,7 +37,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 165 errores y correcciones.
+Total: 167 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -203,6 +203,7 @@ Lectura del .LOG, .ERR y control de la simulación.
 | SW-6 | 2026-12-11 | Los scripts usan `~`, que en la otra compu es otro usuario. Wine pide Mono al abrir WinUnisoft. | Falla. | `HOME=/home/chagus` para WinUnisoft; se cancela Mono. | `HOME=/home/chagus` solo para WinUnisoft y `plano_dwg.sh`. | [[Bitácora#2026-12-11: rediseño del peón y del alfil del TP2, ejes como línea de ejes]] |
 | SW-7 | 2026-12-10 | Los tiempos de los informes del TP2 quedaron con el valor de otra versión del programa. | Revisión de pendientes. | Se actualizaron al simular. | Después de cambiar un .nc, simulá y actualizá el tiempo en el informe. | [[Bitácora#2026-12-10: TP2 vuelve al ranurado con G90]] |
 | SW-8 | 2026-12-13 | Avisos de posible choque del porta, en todos los TP. | Simulador. | Se acepta: el modelo del porta es aproximado. | Anotá los avisos conocidos. | [[Bitácora#2026-12-12: TP3, misma base en las tres piezas con chaflán]] |
+| SW-9 | 2026-12-24 | Las capturas por operación salían vacías o una sola. | `esquemas_wus.py` guardaba solo op1. | Xvfb nuevo da un escritorio de 1280x1024 en vez de 1920x1080. El script mira el tamaño y usa las posiciones de esa ventana. | Tienen que salir tantas capturas como operaciones del programa. | [[Bitácora#2026-12-24 (3): informe con otra marca]] |
 
 ## Herramientas y catálogo
 
@@ -223,6 +224,7 @@ Elección de herramientas, Vc y rangos del catálogo Kennametal.
 | HC-11 | 2026-12-24 | Se podía elegir una plaquita que no entra en el porta (otra incidencia, otro asiento u otra profundidad). | Casos malos de prueba. | `elegir_herramienta.py` cruza plaquita y porta. | La 2.ª letra de la plaquita es la 4.ª del porta; el asiento y el sistema coinciden. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | HC-12 | 2026-12-24 | Una plaquita correcta por catálogo puede no llegar al perfil: la D 55° deja más de 1 mm en algunos cuellos. | `alcance.py`. | La etapa 2 mide el sobrante mínimo de cada forma. | La forma tiene que dejar 0,45 mm o menos. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | HC-13 | 2026-12-24 | El control de la etapa 4 pedía siempre radio 0,2 en la T0505 del `.prj`, y el informe escribía siempre la plaquita U02. | Al pasar a la U04. | El control compara el `.prj` con la plaquita elegida. El informe lee el radio del `.prj`. | El radio del `.prj`, la plaquita del informe y la de `control.json` son la misma. | [[Bitácora#2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas]] |
+| HC-14 | 2026-12-24 | Se tomó la profundidad de la ranuradora Mitsubishi de la lama (20 mm). | Nota *1 de la página F022. | Vale la de la plaquita: 18,5 mm (GS, pág. F014). | Leé las notas al pie de la tabla: la profundidad útil es la menor entre lama y plaquita. | [[Bitácora#2026-12-24 (3): informe con otra marca]] |
 
 ## Capturas e informes
 

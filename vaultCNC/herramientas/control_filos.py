@@ -23,6 +23,13 @@ def radio_t5(nc):
     return float(m[1]) if m else RADIO_T5
 
 
+def ancho_t5(nc):
+    """Ancho de la T0505, del .prj que esta al lado del programa."""
+    p = os.path.splitext(nc)[0] + ".prj"
+    m = re.search(r"^Tool=T5\^.*?\sIC=([\d.]+)", open(p, encoding="latin-1").read(), re.M) if os.path.isfile(p) else None
+    return float(m[1]) if m else ANCHO_T5
+
+
 def arco(x0, z0, x1, z1, r, cw, n=80):
     """Puntos (radio, z) del arco G02/G03 de menos de 180 grados."""
     a, b, c, d = z0, x0 / 2, z1, x1 / 2
@@ -82,6 +89,8 @@ def main():
                     pmax[i] = r if pmax[i] is None else max(pmax[i], r)
     forma = {t: cuchilla(*v) for t, v in PLAQ.items()}
     r5 = radio_t5(a.nc)
+    global ANCHO_T5
+    ANCHO_T5 = ancho_t5(a.nc)
     quien = [None] * (N + 1)
     fallas = []
 

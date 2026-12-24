@@ -187,7 +187,7 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 
 ## 9. Write the report
 
-1. Run `herramientas/informe_tp.py`. Follow [[01 Método de trabajo]].
+1. Run `herramientas/informe_tp.py`. Follow [[01 Método de trabajo]]. For a brand that is not Kennametal, put `herramientas_prj` in the part JSON and use `--catalogo data.json`. (HC-14).
 2. Put a row with the drawing of the piece in the process sheet (height 150 pt). (CI-7).
 3. Do not add the page «Aclaraciones». Put the speed screenshots (A5, A71) in «Características pieza». (CI-5).
 4. Write only about the pieces of this TP. Do not write «original», «anterior», «grupo M» or other TP. [[Errores y correcciones#Capturas e informes]] (CI-4).

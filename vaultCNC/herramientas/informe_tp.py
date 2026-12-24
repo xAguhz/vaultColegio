@@ -39,6 +39,27 @@ PAGINAS_CAT = [('T0101', 'T0101.png', ('T0101',)), ('T0303', 'T0303.png', ('T030
                ('T0505', 'T0505_GMN.png', ('T0505',)), ('T1111', 'T1111.png', ('T1111',)),
                ('T0909 (8)', 'T0909_DVVNN.png', ('T0909',)),
                ('T0909 (3) / T1010 (4)', 'T0909_T1010.png', ('T1010',))]
+# velocidades de la página "Características pieza": (torneado o ranurado, imagen, pág.)
+VELOCIDADES = [('torneado', 'vel_A5_P.png', 'A5'), ('ranurado', 'vel_A71_P.png', 'A71')]
+MANUAL = 'Kennametal Universal'
+# gráfico de avance de la ranuradora: página, imágenes (la primera que exista) y texto
+RANURADO = {'pag': 'A70', 'imgs': ['avance_A70_GMN.png', 'avance_A70.png'],
+            'texto': 'El tamaño del inserto de {t} es {tam}, por eso la herramienta se usa con un avance de {f} mm/vuelta (PÁG A70).'}
+
+
+def otro_catalogo(ruta):
+    """--catalogo datos.json: cambia las herramientas y las páginas por las de otra marca. Claves:
+    manual, herr, info, paginas, velocidades y ranurado, con la misma forma que las tablas de arriba."""
+    global MANUAL
+    c = json.load(open(ruta, encoding='utf-8'))
+    MANUAL = c['manual']
+    HERR.clear(); HERR.update({k: tuple(v) for k, v in c['herr'].items()})
+    INFO.clear(); INFO.update({k: tuple(v) for k, v in c['info'].items()})
+    PAGINAS_CAT[:] = [(a, b, tuple(d)) for a, b, d in c['paginas']]
+    VELOCIDADES[:] = [tuple(v) for v in c['velocidades']]
+    RANURADO.update(c['ranurado'])
+
+
 TITULOS = {'PEON': 'PEÓN'}
 CICLOS = ['G90', 'G94', 'G01', 'G02', 'G03']
 
@@ -203,7 +224,9 @@ def construir(args):
     pieza = json.load(open(args.pieza, encoding='utf-8'))
     nombre = pieza['nombre'].upper()
     par = pieza.get('estrategia') == 'par'   # TP con herramientas derecha e izquierda
-    if par:
+    if args.catalogo:
+        otro_catalogo(args.catalogo)
+    elif par:
         HERR['T0505'] = ('A4SM R/L 2020K0317', 'A75', 'A4G0305M03U02GMN', 'A73')
         INFO['T0303'] = ('TERMINACIÓN LADO DERECHO: PERFIL HACIA LA BASE',) + INFO['T0303'][1:]
         PAGINAS_CAT[:] = [('T0101', 'T0101.png', ('T0101',)),
@@ -216,12 +239,12 @@ def construir(args):
         sys.exit('No hay .nc en ' + args.winunisoft)
     nc = ncs[0]
     prj = nc[:-3] + '.prj'
-    if radio_t5(prj) == 0.4:      # trabajos nuevos: U04, que admite F0,1 (HC-10)
+    if not args.catalogo and radio_t5(prj) == 0.4:      # trabajos nuevos: U04, que admite F0,1 (HC-10)
         HERR['T0505'] = HERR['T0505'][:2] + ('A4G0305M03U04GMN', 'A73')
         PAGINAS_CAT[:] = [(a, b.replace('T0505_2020_GMN.png', 'T0505_2020_GMN_U04.png'), c) for a, b, c in PAGINAS_CAT]
     bloques = parsear_nc(nc)
     usa4 = any(b['t'] == 'T0404' for b in bloques)
-    if par and not usa4:
+    if par and not usa4 and not args.catalogo:
         PAGINAS_CAT[1] = ('T0303', 'T0303.png', ('T0303',))
     formas = forma_desde_prj(prj)
     prog = [l.strip() for l in open(nc, encoding='utf-8', errors='replace').read().splitlines() if l.strip()]
@@ -352,7 +375,7 @@ def construir(args):
              ('Punto cero', f'G54, Z = {fmt(bruto["l"] - 1)} mm'),
              ('Torno', 'Apolo, control Fanuc 16i-TA (simulador WinUnisoft)'),
              *([('Tiempo de mecanizado', args.tiempo + ' (simulación en WinUnisoft)')] if args.tiempo else []),
-             ('Catálogo de herramientas', 'Kennametal Universal')]
+             ('Catálogo de herramientas', MANUAL)]
     for t in dict.fromkeys(b['t'] for b in bloques):
         _, _, gr, sfm, pg, _, _, _ = INFO[t]
         carac.append((f'Velocidad {t}', f'{vcs(t)} m/min (grupo P, {gr}, pág. {pg})'))
@@ -360,9 +383,9 @@ def construir(args):
     cuerpo.append(table([row([tc(a, wc[0], b=True, jc='left'), tc(v, wc[1], jc='left')], 400) for a, v in carac], wc))
     cuerpo.append(para([], after=200))
     # velocidades de corte del catálogo (antes iban en la página de aclaraciones, que se sacó)
-    for nom, pg in (('vel_A5_P.png', 'A5'), ('vel_A71_P.png', 'A71')):
+    for que, nom, pg in VELOCIDADES:
         if img(nom):
-            cuerpo.append(para([run(f'Velocidad de las herramientas de {"torneado" if pg == "A5" else "ranurado"} ', sz=22),
+            cuerpo.append(para([run(f'Velocidad de las herramientas de {que} ', sz=22),
                                 run(f'(P) (PÁG {pg})', hl=True)], 'left', 60, keep=True))
             cuerpo.append(para([im.inline(img(nom), 15.5)], 'left', 200))
 
@@ -379,13 +402,13 @@ def construir(args):
             cuerpo.append(para([run(f'HERRAMIENTA {nom} ({t})', sz=40, color='C00000')], 'center', 120, pb=True, keep=True))
             cuerpo.append(para([im.inline(ficha, ANCHO_CM, 14.0)], 'center', 160))
         cuerpo.append(roja(f'CARACTERÍSTICAS {t}:', pb=False))
-        vel = f'Velocidad: {bl["vc"]} m/min o {sfm}sfm (grupo P, grado {gr}, pág. {pg})'
+        vel = f'Velocidad: {bl["vc"]} m/min' + (f' o {sfm}sfm' if sfm else '') + f' (grupo P, grado {gr}, pág. {pg})'
         if rango:
             av = f'Avance: {f_usado} ({rango})'
         else:
-            av = f'Avance: según gráfico A70 (en el programa: {f_usado})'
+            av = f'Avance: según gráfico {RANURADO["pag"]} (en el programa: {f_usado})'
         pl = prof.split('\n')
-        extra = ['Ver gráfico de avance A70.'] if not tira else []
+        extra = [f'Ver gráfico de avance {RANURADO["pag"]}.'] if not tira else []
         con_tira = bool(tira and img(tira))
         for l in (vel, av, f'Profundidad de corte máxima: {pl[0]}', *pl[1:], f'Código de forma: {forma}', *extra):
             cuerpo.append(para([run(l)], 'left', 60, keep=con_tira))  # con tira: título, líneas y tira juntos
@@ -396,7 +419,7 @@ def construir(args):
     cuerpo.append(para([run('HERRAMIENTAS USADAS', sz=48, b=True)], 'left', 200, pb=True, keep=True))
     if alumno:
         cuerpo.append(para([run('ALUMNO: ' + alumno)]))
-    cuerpo.append(para([run('MANUAL USADO: “Kennametal Universal”')], 'left', 200))
+    cuerpo.append(para([run(f'MANUAL USADO: “{MANUAL}”')], 'left', 200))
     cuerpo.append(para([run('HERRAMIENTAS USADAS:')], 'left', 100))
     base = lambda t: (HERR[t][0].split(' (')[0], HERR[t][2])
     ordenadas = list(dict.fromkeys(b['t'] for b in bloques))
@@ -415,12 +438,12 @@ def construir(args):
     ran = [t for t in ('T1111', 'T0505') if t in {b['t'] for b in bloques}]
     if ran:
         cuerpo.append(para([run('AVANCE ' + ' / '.join(ran) + ':', sz=40, color='C00000')], 'left', 120, keep=True))
-        a70 = 'avance_A70_GMN.png' if img('avance_A70_GMN.png') else 'avance_A70.png'
-        if img(a70):
+        a70 = next((x for x in RANURADO['imgs'] if img(x)), None)
+        if a70:
             cuerpo.append(para([im.inline(img(a70), 15.0, 15.0)], 'left', 120))
         for t in ran:
             f = ' / '.join(fmt(v) for v in next(b for b in bloques if b['t'] == t)['f'])
-            cuerpo.append(para([run(f'El tamaño del inserto de {t} es {TAMANO[t]}, por eso la herramienta se usa con un avance de {f} mm/vuelta (PÁG A70).')], 'left', 100))
+            cuerpo.append(para([run(RANURADO['texto'].format(t=t, tam=TAMANO[t], f=f))], 'left', 100))
 
     # 11. páginas de catálogo: una por herramienta, al final
     usadas = {b['t'] for b in bloques}
@@ -540,6 +563,7 @@ def main():
     ap.add_argument('--fecha', default='')
     ap.add_argument('--profesor', default='')
     ap.add_argument('--capturas', default='')
+    ap.add_argument('--catalogo', default='', help='datos .json de otra marca (ver otro_catalogo)')
     ap.add_argument('--esquemas', default='', help='carpeta con op1.png, op2.png... (pieza después de cada operación, WinUnisoft)')
     ap.add_argument('--fichas', default='', help='carpeta con T0101.png... (ficha de cada herramienta en WinUnisoft)')
     ap.add_argument('--tiempo', default='', help='tiempo de mecanizado de la simulación, p. ej. 10:53 min')

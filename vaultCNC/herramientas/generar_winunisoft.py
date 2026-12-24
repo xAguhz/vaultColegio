@@ -529,7 +529,7 @@ class Prog:
 
 # ------------------------------------------------------------------ lectura de datos
 
-def g94_ranurado(lineas, ancho=ANCHO_T5, paso=2.5):
+def g94_ranurado(lineas, ancho=None, paso=2.5):
     """Cambia los G90 de la cuchilla de ranurar (T0505) por G94, como pide el curso:
     la cuchilla entra en X (radial) y no tornea a lo largo de Z.
     Cada G90 X(D) Z(zend) que salia del punto de partida (xs, z0) saca el rectangulo
@@ -538,6 +538,7 @@ def g94_ranurado(lineas, ancho=ANCHO_T5, paso=2.5):
     hasta esa Z. Tambien entra en cada zend, asi no queda ningun escalon sin sacar. El
     regreso del G94 (en Z, hacia z0) va por dentro del rectangulo de ese mismo G90.
     El material que se saca es el mismo; cambia el orden y la direccion del corte."""
+    ancho = ancho or ANCHO_T5
     import re as _re
     num = lambda c, l: (lambda m: float(m.group(1)) if m else None)(_re.search(c + r"(-?[0-9.]+)", l))
     def f1(v):
@@ -2625,7 +2626,26 @@ def herramientas_nuevas(l, r5=RADIO_T5):
     return l
 
 
-def escribir_prj(plantilla, destino, bruto_d, bruto_l, par=False, r5=RADIO_T5):
+def otra_marca(l, h):
+    """Herramientas de otro catalogo: "herramientas_prj" en la pieza, por numero de herramienta:
+    {"5": {"nombre": "GYHR2020K00-M25R", "ancho": 3.0, "largo": 20}}."""
+    m = re.match(rb"Tool=T(\d+)\^", l)
+    e = h.get(m.group(1).decode()) if m else None
+    if not e:
+        return l
+    n = e["nombre"].encode("ascii").replace(b" ", b"^")
+    l = re.sub(rb"^(Tool=T\d+\^\d+:\^+)[^ ]*", lambda k: k.group(1) + n, l)
+    l = _campo(l, b"_Descrip", n)
+    if "ancho" in e:
+        for k in (b"IC", b"_IC"):
+            l = _campo(l, k, b"%.5f" % e["ancho"])
+    if "largo" in e:      # el mango queda 1 mm mas atras que el fondo util, como en la A4SM
+        l = _campo(l, b"Height", b"%.5f" % e["largo"])
+        l = _campo(l, b"H_Clr_X", b"%.5f" % (e["largo"] - 1))
+    return l
+
+
+def escribir_prj(plantilla, destino, bruto_d, bruto_l, par=False, r5=RADIO_T5, marca=None):
     with open(plantilla, "rb") as f:
         datos = f.read()
     lineas = datos.split(b"\r\n")
@@ -2656,6 +2676,8 @@ def escribir_prj(plantilla, destino, bruto_d, bruto_l, par=False, r5=RADIO_T5):
                      (b"Quadrant", b"2"), (b"_CodForma", b"4")):
             l4 = _campo(l4, k, v)
         lineas[i4] = l4
+    if marca:
+        lineas = [otra_marca(l, marca) if l.startswith(b"Tool=T") else l for l in lineas]
     with open(destino, "wb") as f:
         f.write(b"\r\n".join(lineas))
 
@@ -2677,6 +2699,11 @@ def main():
         return 2
     nombre = d["nombre"].strip().capitalize() + " TP"
     os.makedirs(args.salida, exist_ok=True)
+    global ANCHO_T5, PASO_BAJADA
+    marca = d.get("herramientas_prj")
+    if marca and "ancho" in marca.get("5", {}):     # plaquita de ranurar de otro ancho
+        ANCHO_T5 = float(marca["5"]["ancho"])
+        PASO_BAJADA = round(ANCHO_T5 - 0.15, 3)
 
     # se genera, se mide con control_filos.py y, solo si a la T0303 o a la T0404 le queda una pasada
     # honda (HC-9), se rehace recuperando bajadas de la T0505. Si rehacerlo no sirve, queda el primero.
@@ -2699,7 +2726,7 @@ def main():
     # el .prj va primero: control_filos.py lee de ahi el radio de la T0505
     escribir_prj(os.path.join(plant, args.base + ".prj"), os.path.join(args.salida, nombre + ".prj"),
                  float(d["bruto"]["d"]), float(d["bruto"]["l"]), d.get("estrategia") == "par",
-                 float(d.get("radio_t5", RADIO_T5)))
+                 float(d.get("radio_t5", RADIO_T5)), marca)
 
     try:
         RECUPERAR_BAJADAS = False

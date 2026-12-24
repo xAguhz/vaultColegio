@@ -688,3 +688,16 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Pruebas:** las 10 piezas del TP2, TP3 y TP4 dan el mismo programa que antes de esta corrección y pasan con R0,4. El rey del TP5, regenerado en una copia, ahora pasa el control de filos. Piezas inventadas: [[Entrenamiento 2026-12-24]].
 - **WinUnisoft:** el rey del TP4 con R0,4 (copia) termina en 31:38 y una pieza inventada en 32:02, las dos con 0 colisiones y 0 errores.
 - **No se tocó** ningún programa entregado. El TP5 sigue en espera.
+
+## 2026-12-24 (3): informe con otra marca
+- **Pedido:** ver un informe con el formato de siempre y un catálogo que no sea Kennametal.
+- **Hecho:** informe de ejemplo de un rey con Mitsubishi C006S. Es una prueba local; los TP aprobados no cambiaron.
+- **Herramientas:** T0101 DCLNR2020K12 + CNMG120408-RP (180 m/min); T0303 PVJNR2020K16 y T0404 PVJNL2020K16 + VNMG160404-LP (210 m/min); T0505 GYHR2020K00-M25R con lama GYM25RA-F20 + GY2M0300F020N-GS (120 m/min, F0,1 y F0,08).
+- **Cambios en los scripts:**
+  - `generar_winunisoft.py`: la clave `herramientas_prj` de la pieza pone el nombre, el ancho y el largo útil de otra marca.
+  - `control_filos.py` lee el ancho de la T0505 del `.prj`; `control_tp.py` lo compara con el de la pieza.
+  - `informe_tp.py --catalogo datos.json` cambia herramientas, páginas, velocidades y gráfico de avance.
+  - `esquemas_wus.py` se adapta al tamaño de la ventana.
+- **Control:** `control_filos.py` y `control_programa.py` PASA. WinUnisoft: 31:22, 0 colisiones. Los 16 programas anteriores salen idénticos y 3 informes de Kennametal también.
+- **Límite:** los mangos se simularon con las separaciones de los Kennametal equivalentes (20x20, mismo ángulo), no con las medidas de Mitsubishi.
+- **Errores:** SW-9 y HC-14 en [[Errores y correcciones]].

@@ -112,7 +112,9 @@ class Tp:
             if n not in r: f.append("T%02d no tiene plaquita conocida en este control" % n)
             elif not m or abs(float(m[1]) - r[n]) > 1e-6: f.append("T%02d: el radio del .prj no es %g (RP-1)" % (n, r[n]))
         m = re.search(r"^Tool=T5\^.*", t, re.M)
-        if 5 in usa and not (m and " IC=3.05" in m[0] and "2020K0317" in m[0]): f.append("T05: ancho 3,05 o porta 2020K0317 (HC-4, HC-5)")
+        otra = (json.load(open(s.ruta("json"), encoding="utf8")).get("herramientas_prj") or {}).get("5")   # otra marca (HC-14)
+        ic, porta = (otra.get("ancho", 3.05), otra["nombre"].replace(" ", "^")) if otra else (3.05, "2020K0317")
+        if 5 in usa and not (m and " IC=%.5f " % ic in m[0] and porta in m[0]): f.append("T05: ancho %g o porta %s (HC-4, HC-5, HC-14)" % (ic, porta))
         # la eleccion tiene que estar entre las opciones que pasan todas las reglas del catalogo
         nota_f = []
         if marca not in ("ken", "mit", "san", "kor", "isc"): f.append("falta 'herramientas': marca, desbaste, acabado, ranurado y tronzado (HC-11). Usa elegir_herramienta.py")

@@ -20,6 +20,7 @@ sys.argv = _argv
 CAMBIO_HTA = (1460, 1057)          # casilla "Cambio Hta." (coordenadas de pantalla, escritorio virtual)
 VISTA = (905, 105, 1790, 985)      # vista de corte (derecha)
 ZOOM_MENOS = (572, 80)             # boton Zoom(-) de la barra de herramientas
+ZOOM = True
 DENTRO_VISTA = (1300, 800)         # un punto vacio de la vista de corte (la activa para el zoom)
 
 
@@ -33,6 +34,11 @@ def vista():
 
 def main(sub, archivo, salida):
     os.makedirs(salida, exist_ok=True)
+    # Xvfb nuevo da un escritorio de 1280x1024 en vez de 1920x1080 (SW-9): las posiciones cambian
+    global VISTA, CAMBIO_HTA, DENTRO_VISTA, ZOOM
+    if w.imagen(w.buscar("Wine Desktop")).size == (1280, 1024):
+        VISTA, CAMBIO_HTA, DENTRO_VISTA = (581, 112, 1140, 938), (824, 1001), (860, 780)
+        ZOOM = False                   # con el zoom la pieza queda muy chica en esta ventana
     boton("abortar")
     time.sleep(1.0)
     w.combo("Escape")
@@ -47,7 +53,8 @@ def main(sub, archivo, salida):
     # vista de corte deja lugar alrededor de la pieza.
     w.clic(*DENTRO_VISTA)
     time.sleep(0.5)
-    w.clic(*ZOOM_MENOS)
+    if ZOOM:
+        w.clic(*ZOOM_MENOS)
     time.sleep(1.5)
     w.clic(*CAMBIO_HTA)
     time.sleep(0.5)
