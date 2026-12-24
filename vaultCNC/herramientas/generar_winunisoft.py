@@ -845,6 +845,7 @@ def _compensar(grupo, extra, rn, codigo, antes=None, despues=None):
         e = _corrido(s, d) if s is not None else None
         if e is not None:
             e["vecino"] = s is antes or s is despues
+            e["dir"] = (e["p1"][0] - e["p0"][0], e["p1"][1] - e["p0"][1])
             els.append(e)
             esquinas.append((s.p0[1], s.p0[0] / 2))
     out = []
@@ -897,6 +898,23 @@ def _compensar(grupo, extra, rn, codigo, antes=None, despues=None):
                         e = dict(e)
                         e["p0"] = I
         out.append(e)
+    # escalon mas corto que el corrimiento: el tramo queda al reves y la punta bajaria a morder.
+    # Se saca y se unen los dos tramos de al lado (FS-4).
+    k = 1
+    while k < len(out) - 1:
+        e = out[k]
+        v = e["p1"][0] - e["p0"][0], e["p1"][1] - e["p0"][1]
+        if e["tipo"] == "L" and "dir" in e and v[0] * e["dir"][0] + v[1] * e["dir"][1] < -1e-6:
+            a_, b_ = out[k - 1], out[k + 1]
+            cand = [q for q in _cortes(a_, b_) if math.hypot(q[0] - e["p0"][0], q[1] - e["p0"][1]) < 4 * d]
+            if cand:
+                I = min(cand, key=lambda q: math.hypot(q[0] - e["p0"][0], q[1] - e["p0"][1]))
+                a_["p1"] = I
+                b_["p0"] = I
+                del out[k]
+                k = max(1, k - 1)
+                continue
+        k += 1
     # los vecinos solo sirvieron para recortar: no se recorren (ni el arco de esquina hacia ellos)
     while out and (out[0].get("vecino") or (len(out) > 1 and out[1].get("vecino") is False and False)):
         out.pop(0)
@@ -1236,6 +1254,17 @@ def generar_par(d, avisos):
             else:
                 orden[-1] = u.cortar(k / n)[0]
                 break
+        # al principio, la entrada en X: el mismo filo no puede tocar el anillo de adelante (FS-4)
+        toca1 = lambda q: any(pmax[i] > q[0] / 2 + tgf1 * (mapa.z[i] - q[1]) + 0.05
+                              for i in mapa.celdas(q[1], min(q[1] + 12.0, 0.0)) if q[1] + 1e-6 < mapa.z[i] < -DZ / 2)
+        while COMPENSAR_PUNTA and orden and toca1(orden[0].p0):
+            u = orden[0]
+            n = max(4, int(u.largo() / 0.05))
+            k = next((k for k in range(1, n) if not toca1(u.pt(k / n))), None)
+            if k is not None:
+                orden[0] = u.cortar(k / n)[1]
+                break
+            orden = orden[1:]
         if not orden:
             continue
         a = orden[0].p0
@@ -1737,6 +1766,14 @@ def generar_par(d, avisos):
                 continue
             if codigo == 4:
                 rec = [s.invertido() for s in reversed(rec)]
+            if COMPENSAR_PUNTA:
+                ini = rec[0].p0
+                rec, sacado = arranque(rec, codigo)
+                if sacado > 0.15:
+                    aviso(avisos, "T%02d%02d: %.1f mm sin terminar desde X%s Z%s, el filo secundario tocaria la pieza"
+                          % (codigo, codigo, sacado, fmt(ini[0]), fmt(ini[1])))
+                if not rec:
+                    continue
             a = rec[0].p0
             P.aproximar(a[0], a[1], feed)
             for s in rec:
@@ -1746,13 +1783,54 @@ def generar_par(d, avisos):
                     P.g01(None if abs(s.dx) < 1e-9 else s.p1[0], None if abs(s.dz) < 1e-9 else s.p1[1], feed)
             P.salir()
 
+    def filo3_libre(s, t):
+        """Punto t del tramo con la T0303: el filo secundario (52 grados, hacia +Z) no corta la pieza
+        terminada. El porta se controla con holgura; el filo, contra el perfil exacto (FS-4)."""
+        rn = R_PUNTA[3]
+        tz, tr = _tangente(s, t)
+        nz, nr = tr, -tz                                       # normal hacia afuera, como en _corrido
+        q = s.pt(t)
+        cz, cr = q[1] + rn * nz, q[0] / 2 + rn * nr            # centro del radio de punta
+        a = math.radians(ANG_FILO[3])
+        ez, er = cz + rn * math.sin(a), cr - rn * math.cos(a)  # donde empieza el filo secundario
+        return all(pmax[i] <= er + math.tan(a) * (mapa.z[i] - ez) + 0.05
+                   for i in mapa.celdas(ez, min(ez + 12.0, 0.0)) if ez + 1e-6 < mapa.z[i] < -DZ / 2)
+
+    def filo_pasada(q, codigo):
+        """Punta teorica en q (X, Z): el filo secundario (52 grados) no corta la pieza terminada."""
+        sg = 1 if codigo == 3 else -1
+        rn, a = R_PUNTA[codigo], math.radians(ANG_FILO[codigo])
+        ez, er = q[1] + sg * rn * (1 + math.sin(a)), q[0] / 2 + rn - rn * math.cos(a)
+        lejos = min(ez + 12.0, 0.0) if sg > 0 else max(ez - 12.0, -largo)
+        if (lejos - ez) * sg <= 0:
+            return True
+        return all(pmax[i] <= er + math.tan(a) * sg * (mapa.z[i] - ez) + 0.06
+                   for i in mapa.celdas(ez, lejos) if sg * (mapa.z[i] - ez) > 1e-6 and -largo + DZ / 2 < mapa.z[i] < -DZ / 2)
+
+    def arranque(rec, codigo):
+        """rec en el sentido de corte: saca del principio lo que el filo secundario no deja hacer."""
+        rec, sacado = list(rec), 0.0
+        while rec:
+            s0 = rec[0]
+            n = max(4, int(s0.largo() / 0.05))
+            k = next((k for k in range(n + 1) if filo_pasada(s0.pt(k / n), codigo)), None)
+            if k is None or k == n:
+                sacado += s0.largo()
+                rec = rec[1:]
+                continue
+            if k > 0:
+                sacado += s0.largo() * k / n
+                rec[0] = s0.cortar(k / n)[1]
+            break
+        return rec, sacado
+
     def inicio_libre(s, hacia_mas_z, tang, tol):
         """Primer t (0..1) del tramo desde el que el porta no toca la pieza terminada."""
         L = max(s.largo(), 1e-9)
         t = 0.0
         while t < 0.999:
             q = s.pt(t)
-            if P.m.porta_libre(q[1], q[0] / 2, hacia_mas_z, tang, tol):
+            if P.m.porta_libre(q[1], q[0] / 2, hacia_mas_z, tang, tol) and (not COMPENSAR_PUNTA or filo3_libre(s, t)):
                 return t
             t += 0.1 / L
         return None
@@ -1764,17 +1842,22 @@ def generar_par(d, avisos):
     P.herramienta(3, 200, 0.0, ANG_PORTA[3])
     for g in grupos(lambda s: s.herr == 3):
         g = list(g)
-        t0 = inicio_libre(g[0], True, tg3, TOL_PORTA[3])
-        idx = segs.index(g[0])
-        if t0 is None:
-            a_cubrir[idx] = 1.0
-            g = g[1:]
-            if not g:
+        while g:
+            # si el primer tramo no se puede empezar, tampoco vale empezar en el siguiente sin mirar (FS-4)
+            t0 = inicio_libre(g[0], True, tg3, TOL_PORTA[3])
+            idx = segs.index(g[0])
+            if t0 is None:
+                a_cubrir[idx] = 1.0
+                g = g[1:]
+                if not COMPENSAR_PUNTA:
+                    break
                 continue
-        elif t0 > 0:
-            a_cubrir[idx] = t0
-            g[0] = g[0].cortar(t0)[1]
-        pasada(g, ff)
+            if t0 > 0:
+                a_cubrir[idx] = t0
+                g[0] = g[0].cortar(t0)[1]
+            break
+        if g:
+            pasada(g, ff)
     P.fin_herramienta()
 
     # ------------------------------------------------ T0404 acabado hacia +Z
@@ -1809,8 +1892,9 @@ def generar_par(d, avisos):
     for g in grupos(lambda s: s.herr == 4):
         i_fin = segs.index(g[-1]) + 1
         orden = list(g)          # en orden de perfil; pasada() lo recorre hacia +Z
-        if i_fin in a_cubrir and COMPENSAR_PUNTA:
+        while i_fin in a_cubrir and COMPENSAR_PUNTA:
             s = segs[i_fin]
+            entero = a_cubrir[i_fin] >= 1.0
             t = min(1.0, a_cubrir[i_fin] + 0.5 / max(s.largo(), 1e-9))
             # el filo secundario de la T0404 (52 grados, hacia -Z) no puede tocar la pared de enfrente
             L = max(s.largo(), 1e-9)
@@ -1830,6 +1914,12 @@ def generar_par(d, avisos):
             if t > 1e-9:
                 orden.append(s.cortar(t)[0] if t < 1.0 else s)
             del a_cubrir[i_fin]
+            i_fin += 1
+            if not (entero and t >= 1.0):       # el tramo que sigue solo si este quedo hecho entero
+                while i_fin in a_cubrir:        # lo que falta lo intenta la T0303 al final
+                    rinc[i_fin] = (0.0, a_cubrir.pop(i_fin))
+                    i_fin += 1
+                break
         trabajos.append(orden)
     pend = dict(a_cubrir) if not COMPENSAR_PUNTA else {}
     if not COMPENSAR_PUNTA:
@@ -1921,6 +2011,8 @@ def generar_par(d, avisos):
         celdas = list(mapa.celdas(z0 + 0.1, z0 + ANCHO_T5 - 0.1))   # sin las paredes
         if not celdas or max(pmax[i] for i in celdas) > xr / 2 + 1e-3:
             continue                                          # la cuchilla comeria el perfil
+        if any(z0 + 1e-6 < float(p["z"]) < z0 + ANCHO_T5 - 1e-6 and float(p["x"]) > xr + 1e-6 for p in per):
+            continue                                          # canal mas angosto que la cuchilla (RG-16)
         if any(abs(x - xr) < 0.011 and abs(z - z0) < 0.06 for x, z in bajadas5):
             continue                                          # ya la hizo la T0505
         hechos5.append((z0, xr))

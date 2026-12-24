@@ -15,7 +15,7 @@ import datetime, hashlib, json, os, re, subprocess, sys, tempfile, zipfile
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ETAPAS = {1: "Datos", 2: "JSON de la pieza", 3: "Plano", 4: "Herramientas", 5: "Programa",
           6: "Material y filos", 7: "WinUnisoft", 8: "Informe", 9: "Entrega"}
-USA = {1: [], 2: ["json"], 3: ["json", "plano_pdf", "plano_dwg"], 4: ["prj"], 5: ["json", "nc"],
+USA = {1: [], 2: ["json"], 3: ["json", "plano_pdf", "plano_dwg"], 4: ["json", "nc", "prj"], 5: ["json", "nc"],
        6: ["json", "nc"], 7: ["nc", "prj"], 8: ["nc", "plano_pdf", "informe_pdf"], 9: ["nc", "zip", "informe_pdf"]}
 MIRAR = {3: "mira el PDF y el DWG", 4: "compara la pasada con el rango del rompevirutas",
          7: "0 colisiones, 0 errores, tiempo mm:ss", 8: "lee el PDF pagina por pagina",
@@ -82,6 +82,8 @@ class Tp:
                 if p["z"] > a["z"]: f.append("punto %d: Z vuelve hacia la punta" % (i + 1))
                 if "arco" in p and L > 2 * p["arco"]["r"] + 0.01: f.append("punto %d: arco imposible" % (i + 1))
                 if "arco" in p and p["arco"] == a.get("arco"): f.append("punto %d: dos arcos iguales seguidos (PL-6)" % (i + 1))
+        c, o = correr(os.path.join(AQUI, "alcance.py"), s.ruta("json"))
+        if c: f.append("las herramientas del curso no hacen esta pieza (HC-12, RG-16): " + "; ".join(l.strip() for l in o.splitlines() if "OJO" in l or "del curso)" in l))
         return f, []
 
     def e3(s):
@@ -104,12 +106,34 @@ class Tp:
             elif not m or abs(float(m[1]) - r[n]) > 1e-6: f.append("T%02d: el radio del .prj no es %g (RP-1)" % (n, r[n]))
         m = re.search(r"^Tool=T5\^.*", t, re.M)
         if 5 in usa and not (m and " IC=3.05" in m[0] and "2020K0317" in m[0]): f.append("T05: ancho 3,05 o porta 2020K0317 (HC-4, HC-5)")
-        return f, ["herramientas: " + ", ".join("T%02d" % n for n in sorted(usa))]
+        # la eleccion tiene que estar entre las opciones que pasan todas las reglas del catalogo
+        import elegir_herramienta as E
+        nota_f = []; h = s.d.get("herramientas") or {}; marca = h.get("marca", "")
+        if marca not in ("ken", "mit", "san", "kor", "isc"): f.append("falta 'herramientas': marca, desbaste, acabado, ranurado y tronzado (HC-11). Usa elegir_herramienta.py")
+        else:
+            nn = lambda x: re.sub(r"[^A-Z0-9]", "", x.upper())
+            res = E.elegir(json.load(open(s.ruta("json"), encoding="utf8")), marca, E.medir_nc(s.ruta("nc"), s.ruta("json")), s.d["datos"]["material"]["valor"])
+            if res.get("error"): f.append(res["error"])
+            for op, r in res["ops"].items():
+                v = nn(h.get(op, "")); it = next((x for x in r["opciones"] if x["seguro"] and v and nn(x["plaquita"]["codigo"]) in v), None)
+                if not v: f.append("%s: falta elegir porta + plaquita" % op)
+                elif not it:
+                    m = next((x for x in r["descartes"] + r["opciones"] if nn(x["plaquita"]["codigo"]) in v), None)
+                    f.append("%s: %s no pasa las reglas (%s)" % (op, h[op], "; ".join(x[0] + ": " + x[2] for x in m["reglas"] if x[1] is not True) if m else "no esta en el catalogo"))
+                elif not any(nn(c) in v for c in [it["porta"]["codigo"]] + it["otros_portas"]): f.append("%s: el porta de '%s' no es de los que llevan esa plaquita (%s)" % (op, h[op], ", ".join([it["porta"]["codigo"]] + it["otros_portas"])))
+                elif it["baja_f"] and h.get("acepta_avance"): nota_f.append("avance aceptado en %s: %s" % (op, h["acepta_avance"]))
+                elif it["baja_f"]: f.append("%s: con esa plaquita hay que bajar el avance a F%g (HC-10)" % (op, it["f"]))
+        i = os.path.join(s.ruta("capturas") or s.c, "indice.md")
+        t = open(i, encoding="utf8").read() if os.path.isfile(i) else ""
+        if not t: f.append("faltan las capturas del manual (CI-16): capturas_manual.py")
+        elif "| REVISAR" in t or "| NO PASA" in t: f.append("hay capturas en REVISAR o NO PASA (CI-17)")
+        return f, ["herramientas: " + ", ".join("T%02d" % n for n in sorted(usa))] + nota_f
 
     def e5(s):
         L = s.nc(); f, notas = [], []
         c, o = correr(os.path.join(AQUI, "simular_nc.py"), s.ruta("nc"), "--prj", s.ruta("prj"), "--dibujo", os.path.join(tempfile.mkdtemp(), "t.svg"))
         if c or "0 errores" not in o: f.append("simular_nc: " + "; ".join(l for l in o.splitlines() if re.match("ERROR|Resultado|Traceback", l)))
+        c, o = correr(os.path.join(AQUI, "control_programa.py"), s.ruta("nc")); f += [l[6:] for l in o.splitlines() if l.startswith("FALLA")]
         modo = ult = fv = None; ant = ""
         for n, l in enumerate(L, 1):
             m = re.search(r"\bG0*(\d+)", l)
@@ -214,7 +238,8 @@ def main():
         p = os.path.join(a[1], "control.json")
         if os.path.exists(p): print("Ya existe:", p); return 1
         json.dump({"datos": {k: {"valor": "", "fuente": ""} for k in DATOS},
-                   "archivos": {k: "" for k in ("json", "nc", "prj", "plano_pdf", "plano_dwg", "informe_pdf", "zip")},
+                   "archivos": {k: "" for k in ("json", "nc", "prj", "plano_pdf", "plano_dwg", "informe_pdf", "zip", "capturas")},
+                   "herramientas": {"marca": "", "desbaste": "", "acabado": "", "ranurado": "", "tronzado": "", "acepta_avance": ""},
                    "arreglo_a_mano": ""}, open(p, "w", encoding="utf8"), ensure_ascii=False, indent=1)
         print("Creado %s. Completa datos y archivos. fuente: alumno, usuario, profesor, consigna o supuesto." % p); return 0
     vi = a[a.index("--vi") + 1] if "--vi" in a else None

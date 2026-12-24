@@ -21,13 +21,14 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Coordenadas y redondeos]] (6)
 - [[#Radio de punta y compensación]] (8)
 - [[#Desbaste T0101 y refrentado]] (9)
-- [[#Filo secundario]] (3)
+- [[#Filo secundario]] (5)
 - [[#T0303, T0404 y rincones]] (8)
-- [[#Ranurado T0505 y G94]] (15)
+- [[#Ranurado T0505 y G94]] (17)
 - [[#Avances y F]] (6)
+- [[#Líneas del programa]] (4)
 - [[#Tiempos y simulación en WinUnisoft]] (8)
-- [[#Herramientas y catálogo]] (8)
-- [[#Capturas e informes]] (15)
+- [[#Herramientas y catálogo]] (12)
+- [[#Capturas e informes]] (17)
 - [[#Google Docs]] (8)
 - [[#Mails y adjuntos]] (3)
 - [[#Pendrive y Drive]] (5)
@@ -36,7 +37,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 149 errores y correcciones.
+Total: 163 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -121,6 +122,8 @@ El filo secundario de la plaquita también corta (T0101 CNMG a 5°; T0303/T0404 
 | FS-1 | 2026-12-15 | En el alfil del TP4 un anillo de 1,5 mm salía más corto que el otro: la T0101 comía 0,71 mm de la cara del anillo y la T0404 0,76 mm del canto del anillo de enfrente. En la base comía 1,02 mm y en el Ø18 de la reina 0,71 mm. | Las alumnas, en la simulación de WinUnisoft (audio). | `ANG_FILO`, `filo1_libre` y `filo4_libre`. Con el simulador de material, los anillos quedan dentro de 0,21 mm. | Después de cambiar el generador, simulá el material con el filo secundario, no solo con la punta. | [[Bitácora#2026-12-15: anillos del alfil del TP4, filo secundario y capturas de la hoja de proceso]] |
 | FS-2 | 2026-12-15 | Quedaron rincones internos con sobrante de hasta 0,8 mm. | Simulador de material. | Pasada de rincones de la T0303 (ver T3-1). | — | [[Bitácora#2026-12-15: anillos del alfil del TP4, filo secundario y capturas de la hoja de proceso]] |
 | FS-3 | 2026-12-15 | Pendiente: el profesor marcó que el rey del TP4 «no queda a semejanza del plano»; la parte de arriba coincide en la simulación. | Profesor. | Se corrigió la punta (ver T3-2). Queda por confirmar qué marcó. | Pedí al usuario la corrección exacta del profesor. | [[Bitácora#2026-12-15: anillos del alfil del TP4, filo secundario y capturas de la hoja de proceso]] |
+| FS-4 | 2026-12-24 | Al empezar una pasada pegada a un anillo, el filo secundario de la T0101 comía el anillo de adelante. Apareció en piezas inventadas, no en los TP. | Banco de pruebas (`entrenar_programa.py`). | El generador recorta el comienzo de la pasada; lo que queda lo toman las otras herramientas. | El filo secundario se controla también donde la pasada empieza. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| FS-5 | 2026-12-24 | Con la compensación de radio, un tramo más corto que el corrimiento quedaba al revés y la herramienta retrocedía. | Banco de pruebas. | Se saca ese tramo y se cruzan los vecinos. | Un escalón más chico que el radio no se compensa tramo por tramo. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 
 ## T0303, T0404 y rincones
 
@@ -158,6 +161,8 @@ La T0505 corta solo bajando en X. Hay una bajada G94 por cada Z.
 | RG-13 | 2026-12-21 | En una ranura de 5 mm entre dos anillos, el generador puso la bajada en Z-34 y la cuchilla de 3,05 mm comió 0,05 mm del anillo. | La sesión que hizo el borrador. | Corregido en el generador el 2026-12-22: la bajada al ras de una pared se escribe sin redondear (`Exacta`). El rey del TP4 ya entregado tiene lo mismo (Z-5.5 en vez de Z-5.55) y no se tocó. | Z de la bajada = pared de arriba menos el ancho real (3,05). | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 | RG-14 | 2026-12-21 | Las notas decían que el rey del TP5 no tenía G94 encadenados. Los tiene, con líneas que cambian X y Z juntas. | `control_filos.py`. | Notas corregidas. El programa sigue igual (TP5 en espera). | Toda línea que siga un G94 en otra Z es una falla, aunque también cambie X. | [[Bitácora#2026-12-21 (2): sistema proceso y control, y control del borrador de una pieza]] |
 | RG-15 | 2026-12-22 | En una punta en forma de cúpula, el generador agregaba una bajada de la T0505 en Z-0.2 que no hacía falta: medía el sobrante solo en radio. | La sesión que hizo el borrador; revisión del generador. | Si en Z quedan 0,6 mm o menos sobre la cúpula, no hay bajada (`RESTO_FRENTE`). | En la punta, medí el sobrante de frente, no solo en radio. | [[Bitácora#2026-12-22: corrección del generador, bajadas al ras de la pared y cúpula de la punta]] |
+| RG-16 | 2026-12-24 | Un canal de paredes rectas más angosto que la cuchilla (3,05 mm) no se puede hacer y el generador lo intentaba. | Banco de pruebas. | `alcance.py` avisa y la etapa 2 frena. | Medí el canal antes de elegir la cuchilla. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| RG-17 | 2026-12-24 | Un G94 con una Z distinta de la del G00 anterior arrastra la cuchilla de costado. Los controles de forma no lo ven. | Errores puestos a propósito. | `control_programa.py` compara las dos Z. | La Z del G94 es la del G00 anterior. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 
 ## Avances y F
 
@@ -171,6 +176,17 @@ Un F por herramienta.
 | AV-4 | 2026-12-09 | Los 13 .nc entregados tenían el F repetido. | El alumno. | Se corrigieron con la misma función, sin regenerar. Trayectorias idénticas; simulación sin colisiones. | Parchea el .nc entregado; no lo regeneres. | [[Bitácora#2026-12-09: un solo avance por comando en los programas]] |
 | AV-5 | 2026-12-14 | El F se repetía al pasar de G94 a G01. | Revisión contra la carpeta del curso. | F solo en el primer bloque de avance de cada herramienta. | El F no se repite al cambiar de comando. | [[Bitácora#2026-12-14: avance y ranurado como en la carpeta del curso (TP3 y TP4)]] |
 | AV-6 | 2026-12-01 | Los DPM repetían la coordenada y el F en cada línea del G90/G94. | Revisión. | Solo va la coordenada que cambia. | Solo la coordenada que cambia. | [[Bitácora#2026-12-01: DPM III, sin G28 y nombres claros]] |
+
+## Líneas del programa
+
+Errores que no cambian la forma final: la pieza sale bien en el simulador y mal en el torno. Los busca `control_programa.py`. Se encontraron con errores puestos a propósito, no en los TP.
+
+| ID | Fecha | Qué pasó | Detectó | Corrección | Regla que queda | Bitácora |
+|---|---|---|---|---|---|---|
+| PR-1 | 2026-12-24 | Un avance o una Vc fuera de rango pasaba todos los controles de forma. | Errores puestos a propósito. | Rango de F y de Vc por herramienta. | F y Vc dentro del rango de cada herramienta; la T0505 baja con F0,12 como máximo. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| PR-2 | 2026-12-24 | Un corrector que no es el de la herramienta (T0301) no se detectaba. | Errores puestos a propósito. | Se comparan los dos números. | El corrector lleva el número de la herramienta. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| PR-3 | 2026-12-24 | Un cambio de herramienta sin retirarse no se detectaba. | Errores puestos a propósito. | Se exige `G00 Z100`. | `G00 Z100` antes de cada cambio y al final. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| PR-4 | 2026-12-24 | Un corte sin F, o sin G96 S y M3, no se detectaba. | Errores puestos a propósito. | Se exige antes del primer corte. | Cada herramienta arranca con G96 S, M3 y su F. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 
 ## Tiempos y simulación en WinUnisoft
 
@@ -201,6 +217,10 @@ Elección de herramientas, Vc y rangos del catálogo Kennametal.
 | HC-6 | 2026-11-25 | El catálogo no cambia la velocidad según la dureza ni el rompevirutas. | Verificación. | Se tomó el valor de arranque; el rango sale del gráfico. | Mirá el rango entero antes de elegir un valor. | [[Bitácora#2026-11-24 (noche): consigna G90 y velocidades verificadas]] |
 | HC-7 | 2026-11-24 | Preguntas abiertas: modelo real del torno, Wansoft vs WinUnisoft, M03/M04 al revés en la carpeta, 6 mm de más en el tronzado. | Lectura de la carpeta. | Sin cerrar; se adoptó el estándar Fanuc. | Registrá las preguntas abiertas en el informe. | [[Bitácora#2026-11-24: se crea el vault]] |
 | HC-8 | 2026-12-21 | La guía de herramientas decía que el desbaste es de 1 mm por lado y descartaba el rompevirutas RP de Mitsubishi. | Revisión contra los `.nc`. | Los programas desbastan 3 mm por lado: el RP sirve. Se corrigieron la guía y la nota de Kennametal. | Medí la pasada en el `.nc` actual, no en una nota. | [[Bitácora#2026-12-21: colores en el vault y corrección de la guía de herramientas]] |
+| HC-9 | 2026-12-24 | Se creía que la T0303 cortaba 0,3 mm. Medido en los programas, la T0303 y la T0404 cortan hasta 2,0 mm por lado donde la T0101 no llega. | Medición en los `.nc`. | Quedan afuera los rompevirutas de menos rango (Mitsubishi FH, 1,0; Sandvik PF, 1,5, según la pieza). `control_filos.py` mide la pasada máxima. | Compará el rompevirutas con la pasada máxima, no con la media. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| HC-10 | 2026-12-24 | El avance de ranurado depende del radio de punta. En Kennametal A70, asiento 3: R0,2 hasta 0,075 mm/rev; R0,4 de 0,075 a 0,115. El curso usa F0,1 con R0,2. | Lectura del gráfico. | Para trabajos nuevos: A4G0305M03U04GMN con F0,1, o la U02 con F0,07. Los TP aprobados no se tocan. | Leé el gráfico en la zona de tu radio y en la escala de ranurado. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| HC-11 | 2026-12-24 | Se podía elegir una plaquita que no entra en el porta (otra incidencia, otro asiento u otra profundidad). | Casos malos de prueba. | `elegir_herramienta.py` cruza plaquita y porta. | La 2.ª letra de la plaquita es la 4.ª del porta; el asiento y el sistema coinciden. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| HC-12 | 2026-12-24 | Una plaquita correcta por catálogo puede no llegar al perfil: la D 55° deja más de 1 mm en algunos cuellos. | `alcance.py`. | La etapa 2 mide el sobrante mínimo de cada forma. | La forma tiene que dejar 0,45 mm o menos. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 
 ## Capturas e informes
 
@@ -223,6 +243,8 @@ Informe Word, capturas de la hoja de proceso, trayectorias.
 | CI-13 | 2026-12-15 | Las capturas del TP2 tenían el mismo problema. | Pendiente. | Rehechas más tarde (5). | — | [[Bitácora#2026-12-15 (5): refrentado hasta el eje y rincones vivos con la T0505]] |
 | CI-14 | 2026-12-15 | En la reina, el fondo de una ranura en V dejaba una sola columna sin gris y el marco salía chico. | Prueba. | El tronzado debe ser un hueco de 3 columnas o más. | — | [[Bitácora#2026-12-15 (3): punta del rey del TP4 y recorrido completo en las capturas]] |
 | CI-15 | 2026-12-08 | El script del PDF de resumen se perdió con un reinicio. | Reinicio. | Hay que rehacerlo. | Guardá los scripts útiles en `herramientas/`. | [[Bitácora#2026-12-08: resumen del TP de 7°1 para otra persona]] |
+| CI-16 | 2026-12-24 | Había capturas con el texto buscado pero sin servir: otra fila, el gráfico cortado o el recuadro corrido. | Revisión de las imágenes. | `capturas_manual.py` marca la fila y comprueba los números y la familia. | Una captura por dato, con la fila marcada y la página escrita. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| CI-17 | 2026-12-24 | El mismo número aparece en la tabla de otro material: la Vc de la VP20RT para acero se marcaba en la fila de fundición. | Revisión de las imágenes. | Si hay otra fila igual, el resultado es REVISAR hasta que alguien la mira y lo anota. | Mirá de qué material es la fila marcada. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 
 ## Google Docs
 

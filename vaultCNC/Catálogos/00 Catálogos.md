@@ -8,6 +8,17 @@ Fichas de los manuales de fabricantes, divididas por manual. Las fichas y los PD
 - **Para elegir una herramienta a partir de un plano:** [[Elegir herramienta desde el plano]].
 - **Formato de las fichas (para agentes):** [[_FORMATO agentes]].
 
+## Qué se puede elegir hoy con el selector
+| Marca (`--marca`) | Torneado | Ranurado y tronzado |
+|---|---|---|
+| Kennametal (`ken`) | completo | completo |
+| Mitsubishi (`mit`) | completo | completo |
+| Sandvik CoroKey (`san`) | completo | completo |
+| Korloy (`kor`) | completo | incompleto: falta parte del código |
+| ISCAR (`isc`) | incompleto | incompleto |
+
+«Incompleto» quiere decir que el manual no trae todos los datos: el selector no inventa el código. Los datos están en `Catálogos/datos/` (solo local).
+
 ## Manuales
 | Manual | Año | Qué trae | Índice |
 |---|---|---|---|

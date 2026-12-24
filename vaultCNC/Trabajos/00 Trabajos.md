@@ -17,6 +17,7 @@ Una nota por trabajo, para retomar o repetir sin el historial. Fuente: [[Bitáco
 | TP originales | peón, alfil | referencia del curso | no aplica | [[TP Peón y Alfil originales]] |
 
 ## Pendientes abiertos
+- TP2, TP3 y TP4 (aprobados, no se tocan): usan la plaquita de ranurar de R0,2 con F0,1 (el TP2, con F0,2 en los G90), y el catálogo pide F0,075 o menos con ese radio (HC-10). Para trabajos nuevos, R0,4 o F0,07.
 - Pieza «llave»: esperar medidas, forma de la base, reglas del profesor y datos del rótulo.
 - TP5: rey, alfil y peón con G94 encadenados; falta el arreglo de una bajada por G94.
 - TP7.1: sin la regla de bajadas verticales de la T0505.

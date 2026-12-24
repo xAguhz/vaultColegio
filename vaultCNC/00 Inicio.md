@@ -3,70 +3,96 @@ tipo: índice
 materia: Diseño y Procesamiento Mecánico (CNC)
 curso: 6° 1° Electromecánica — EEST N°3, Padua
 ciclo: 2025
-actualizado: 2026-12-16
+actualizado: 2026-12-24
 tags: [moc, cnc, torno]
+cssclasses: [portada-cnc]
 ---
 
 # vaultCNC: programación de torno CNC
 
-Vault de estudio de **Diseño y Procesamiento Mecánico (CNC)** de la EEST N°3. Se armó a partir de la carpeta digital de la materia, los dos trabajos prácticos (Peón y Alfil) y los proyectos originales de **WinUnisoft**.
+Del plano a la pieza simulada: piezas de ajedrez en torno CNC, con **WinUnisoft** y control Fanuc. Vault de **Diseño y Procesamiento Mecánico** de la EEST N°3.
 
-> [!info] La idea de la materia
-> Una pieza de torno se hace en cuatro pasos que siempre se repiten: **plano → hoja de proceso → programa → simulación**. Todo lo que hay acá sirve para que cada paso salga bien a la primera.
+> [!tablero] Tablero
+> > [!example] Quiero hacer una pieza
+> > 1. [[Procedimiento para IA (STE100)|Procedimiento paso a paso]]
+> > 2. [[Elegir herramienta desde el plano]]
+> > 3. [[01 Método de trabajo]]
+>
+> > [!abstract] Quiero entender el programa
+> > - [[Estructura de un programa]]
+> > - [[Códigos G]] y [[Códigos M]]
+> > - [[Ciclos G90 G94 G71 G72 G70 G74]]
+> > - [[Fórmulas de corte]]
+>
+> > [!danger] Quiero no repetir errores
+> > - [[Errores y correcciones]]
+> > - [[Entrenamiento 2026-12-24]]
+>
+> > [!success] Quiero ver los trabajos
+> > - [[00 Trabajos]]: TP2, TP3 y TP4 **aprobados**
+> > - [[TP5]]: en espera
+> > - [[Pieza llave]]: borrador
+>
+> > [!info] Quiero saber del torno
+> > - [[Torno y control]]
+> > - [[Formato de archivos WinUnisoft]]
+> > - [[Herramientas y plaquitas]]
+>
+> > [!quote] Quiero saber qué pasó
+> > - [[Bitácora]]
+> > - [[Sesiones y equipo de agentes]]
+> > - [[02 Glosario]]
 
-## Estado actual (2026-12-16)
-- **Sistema de trabajo:** cada etapa es proceso → control (`herramientas/control_tp.py`, sección 0 del procedimiento). Sin control aprobado no se pasa a la siguiente.
-- **Leé primero:** [[Procedimiento para IA (STE100)]], [[Errores y correcciones]] y [[Sesiones y equipo de agentes]]. Solo la sesión principal cambia este vault; las demás sesiones mandan informes.
-- **Trabajos:** TP2, TP3 y TP4 aprobados por el profesor el 2026-12-16. El TP5 está en espera, con un arreglo pendiente de la T0505 en el alfil y el peón. Detalle en [[00 Trabajos]].
-- **Catálogos:** además del [[00 Kennametal|Kennametal Universal]], hay fichas de Mitsubishi C006S, Sandvik, Korloy, ISCAR y Kennametal Innovations en `Catálogos/` (solo local). Para elegir herramientas desde el plano: [[Elegir herramienta desde el plano]].
-- **Cuidado:** muchos informes de Drive los corrigieron los alumnos a mano. Se editan en el lugar, sin pisar lo que cambiaron ellos.
-- **Pendiente:** confirmar el material y el modelo del torno (ver abajo).
-- El detalle de cada decisión está en la [[Bitácora]], en orden cronológico.
+## Cómo se trabaja
 
-## Mapa de notas
+![[etapas-proceso-control.svg]]
 
-### Cómo se trabaja
-- [[01 Método de trabajo]]: el método del curso paso a paso y la estructura del informe.
-- [[02 Glosario]]: vocabulario (G96, Vc, inserto, tronzado, cero pieza...).
-- [[Bitácora]]: qué se hizo y qué decisiones se tomaron.
+Cada etapa termina en un control que se puede repetir. Si no pasa, se corrige y se controla de nuevo. El detalle está en la sección 0 del [[Procedimiento para IA (STE100)]].
 
-### Máquina y software
-- [[Torno y control]]: Fanuc, Apolo, simulador Wansoft y WinUnisoft.
-- [[Formato de archivos WinUnisoft]]: los 4 archivos de un proyecto y sus claves.
+## Qué herramienta para qué pared
 
-### Programación
-- [[Códigos G]] y [[Códigos M]]
-- [[Estructura de un programa]]
-- [[Ciclos G90 G94 G71 G72 G70 G74]]
-- [[Fórmulas de corte]]
-- [[Herramientas y plaquitas]]
+![[filos-plaquitas.svg]]
 
-### Trabajos prácticos
-- [[TP Peón]]
-- [[TP Alfil]]
-- [[Rótulo EEST3]]: el cajetín de los planos y de las hojas de proceso.
+La explicación y las diez reglas para descartar una herramienta están en [[Elegir herramienta desde el plano]].
 
-## Cómo se hace un TP nuevo
-1. **JSON de la pieza**: se escribe `Piezas/<nombre>.json` con el perfil (ver `Piezas/FORMATO.md`). Un solo archivo alimenta todo lo demás.
-2. **Plano**: con `plano_freecad.py` se genera el PDF de FreeCAD con el [[Rótulo EEST3|rótulo]].
-3. **Proyecto WinUnisoft**: con `generar_winunisoft.py` se escriben el `.prj`, el `.nc`, el `.txt` y el `.wmf` (ver [[Formato de archivos WinUnisoft]]).
-4. **Verificación**: con `simular_nc.py` se simula el programa y se controla que el perfil salga igual al del JSON.
-5. **Informe**: carátula, hoja de proceso, programa, aclaraciones y hojas por herramienta (ver [[01 Método de trabajo]]).
+## Los comandos
 
-## Herramientas
-Están en la carpeta `herramientas/` del vault.
+> [!tip] Elegir y mostrar las herramientas
+> | Comando | Qué responde |
+> |---|---|
+> | `alcance.py pieza.json` | ¿Las plaquitas llegan a toda la pieza? |
+> | `elegir_herramienta.py pieza.json --marca mit` | ¿Qué porta, plaquita y calidad, y por qué? |
+> | `capturas_manual.py pieza.json --marca mit` | La página del manual con el dato marcado |
+> | `ficha_herramientas.py pieza.json --marca mit` | Todo junto en una lámina |
 
-| Herramienta | Para qué sirve | Estado |
-|---|---|---|
-| `herramientas/simular_nc.py` | Simula un programa `.nc` y comprueba el perfil resultante | Disponible |
-| `herramientas/plano.sh` → `plano_freecad.py` | Genera el plano (FreeCAD 1.1, 3 vistas, cotas Ø/R/largos, rótulo EEST3) en `.FCStd` + PDF a partir del JSON. Uso: `herramientas/plano.sh Piezas/peon.json Planos/PEON` | Disponible |
-| `herramientas/generar_winunisoft.py` | Escribe los 4 archivos del proyecto WinUnisoft (`.prj .nc .txt .wmf`, CRLF) y un dibujo de la trayectoria. Uso: `python3 herramientas/generar_winunisoft.py Piezas/peon.json WinUnisoft/PEON` | Disponible |
+> [!example] Hacer la pieza
+> | Comando | Qué hace |
+> |---|---|
+> | `plano.sh pieza.json carpeta` | Plano IRAM 4502 en PDF (el DWG, con `plano_dwg.sh`) |
+> | `generar_winunisoft.py pieza.json carpeta` | Proyecto de WinUnisoft: `.prj .nc .txt .wmf` |
+> | `informe_tp.py` | Informe del TP |
 
-> [!warning] Antes de entregar
-> El generador avisa de posibles choques del portaherramientas de T1010 en las gargantas (su modelo del porta es aproximado). Abrí el proyecto en WinUnisoft y mirá la simulación de T1010 antes de entregar.
+> [!success] Controlar
+> | Comando | Qué encuentra |
+> |---|---|
+> | `control_tp.py carpeta etapa` | Las nueve etapas, en orden |
+> | `control_programa.py programa.nc` | F, Vc, corrector y retiro mal puestos |
+> | `control_filos.py pieza.json programa.nc` | Mordidas, restos y pasadas de más |
+> | `simular_nc.py programa.nc` | Perfil y rápidos contra el material |
+> | `entrenar_programa.py carpeta --n 100` | Errores del generador, con piezas inventadas |
 
-Los `Piezas/*.json` y los planos PDF llevan los datos del rótulo (nombres), así que quedan solo en la compu: no se suben al repo (ver `.gitignore`).
+Todos están en `herramientas/` y terminan en `PASA` o `NO PASA`.
+
+> [!warning] Lo que ningún control reemplaza
+> Mirar la simulación en WinUnisoft (choques del porta), el plano y cada página del informe.
 
 ## Lo que todavía no sabemos
-- El **modelo real del torno** de la escuela no figura en ninguna fuente.
-- El material de las piezas aparece como **SAE 4140** y también como "Acero Inoxidable (M)": ver [[Bitácora]].
+
+- El **modelo real del torno** de la escuela: no figura en ninguna fuente.
+- Las piezas salen como **SAE 4140** y en una fuente como «Acero Inoxidable (M)»: se trabaja con 4140 (HC-1).
+
+> [!note]- Para quien edita el vault
+> - Solo la sesión principal lo cambia. Las demás mandan informes ([[Sesiones y equipo de agentes]]).
+> - `Piezas/*.json`, planos, informes, fichas de catálogos y capturas del manual quedan en la compu: tienen nombres o copyright.
+> - Muchos informes de Drive los corrigieron los alumnos a mano. Se editan en el lugar, sin pisar lo suyo.
+> - Otras notas: [[TP Peón]], [[TP Alfil]], [[Rótulo EEST3]], [[00 Catálogos]].

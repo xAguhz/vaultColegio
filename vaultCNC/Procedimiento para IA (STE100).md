@@ -34,10 +34,10 @@ Do one stage at a time. Do the process. Then do the control. Start the next stag
 | Stage | Process | Control: limit to pass | Who or what controls | If it fails |
 |---|---|---|---|---|
 | 1 Data | section 2 | Each datum has a value and a source. No datum is assumed. | `control_tp.py 1` | Ask the user. |
-| 2 JSON | section 3 | Round values, diameter below the bar, possible arcs, no equal arcs in a row. | `control_tp.py 2` | Correct the JSON. |
+| 2 JSON | section 3 | Round values, diameter below the bar, possible arcs, no equal arcs in a row. The inserts reach the full profile (HC-12). No square groove is narrower than the blade (RG-16). | `control_tp.py 2` | Correct the JSON. |
 | 3 Drawing | section 4 | PDF and DWG newer than the JSON. All dimensions present. You looked at the PDF and at the DWG converted to DXF. | `control_tp.py 3 --vi` | Go back to stage 2 or 3. |
-| 4 Tools | section 5 | Radius and width of the `.prj` agree with the inserts. The depth of cut is in the range of the chip breaker. | `control_tp.py 4 --vi` | Go back to stage 4. |
-| 5 Program | section 6 | 0 errors, one G94 for each plunge, facing from X-1.6. The program agrees with the generator and with the data of stage 1. | `control_tp.py 5` | Correct the generator or the JSON. |
+| 4 Tools | section 5 | Radius and width of the `.prj` agree with the inserts. The tools pass all the rules of the selector. The captures show no REVISAR and no NO PASA. | `control_tp.py 4 --vi` | Go back to stage 4. |
+| 5 Program | section 6 | 0 errors, one G94 for each plunge, facing from X-1.6. The program agrees with the generator and with the data of stage 1. `control_programa.py` shows PASA. | `control_tp.py 5` | Correct the generator or the JSON. |
 | 6 Material | section 7 | Missing material 0,21 mm or less. Rest 0,45 mm or less. No G00 in the material. | `control_tp.py 6` | Go back to stage 5. |
 | 7 WinUnisoft | section 8 | 0 collisions, 0 errors, time above 0:00. | `control_tp.py 7 --vi` | Go back to stage 5. |
 | 8 Report | section 9 | Program and time agree with stages 5 and 7. No mention of other TP. You read each page of the PDF. | `control_tp.py 8 --vi` | Go back to stage 8. |
@@ -108,13 +108,20 @@ Do one stage at a time. Do the process. Then do the control. Start the next stag
 
 ## 5. Select the tools
 
-1. Read [[Herramientas para piezas de ajedrez]] and the Kennametal catalog. The catalog is local only.
+1. Read [[Elegir herramienta desde el plano]]. Then use these commands. The catalogs are local only.
+   - `herramientas/alcance.py <json>`: it tells you if each insert shape reaches the profile. (HC-12)
+   - `herramientas/elegir_herramienta.py <json> --marca <ken|mit|san|kor|isc>`: it gives the tools and the reason for each rejected tool. (HC-11)
+   - `herramientas/capturas_manual.py <json> --marca <brand> --nc <nc> --salida <folder>`: it makes one capture for each datum. (CI-16)
+   - `herramientas/ficha_herramientas.py <json> --marca <brand> --nc <nc> --dueno "<owner>"`: it makes one sheet for the user. Keep it local.
+   - If a capture shows REVISAR, look at the image. Make sure that the marked row is for your material. Then write the result in `Catálogos/datos/ajustes_capturas.json`. (CI-17)
+   - If the selector shows INCOMPLETA or NO HAY OPCION, use a different brand. Do not write a code that the catalog does not have.
+   - Write the selected brand and options in `herramientas` in `control.json`.
 2. Use the speeds of group P for SAE 4140: T0101 150 m/min; T0303 and T0404 200 m/min; T0505 120 m/min. [[Errores y correcciones#Herramientas y catálogo]] (HC-1).
 3. Select the tool by material. Use the A4G…GMN insert for steel. (HC-2).
 4. Look at the full range of each catalog value. Compare the values. Then choose one and write the reason. [[Errores y correcciones#Herramientas y catálogo]] (HC-6).
 5. Measure the depth of cut in the current `.nc` file. Check that it is in the range of the chip breaker. Kennametal RP needs 1,1 mm or more per side. Kennametal FP needs 0,3 mm or more. Other brands have other limits. (HC-3, HC-8).
-6. Leave 0,6 mm per side after roughing. Then the T0303 cuts 0,3 mm. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-2, DB-3).
-7. Use the real insert width of the T0505: 3,05 mm, radius 0,2. Use the holder 2020K0317 (20×20). (HC-4, HC-5).
+6. Leave 0,6 mm per side after roughing. The T0303 and T0404 cut 0,3 mm to 2,0 mm per side. Use the maximum value to select the chip breaker. (HC-9). [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-2, DB-3).
+7. Use the real insert width of the T0505: 3,05 mm. For new work with F0,1, use radius 0,4 (A4G0305M03U04GMN). With radius 0,2, use F0,07. Do not change approved work. (HC-10). Use the holder 2020K0317 (20×20). (HC-4, HC-5).
 8. Write the insert nose radius in the `.prj`: 0,8 for CNMG120408; 0,4 for VNMG160404. [[Errores y correcciones#Radio de punta y compensación]] (RP-1).
 9. Name in the report only the tools that the piece uses. [[Errores y correcciones#Capturas e informes]] (CI-3).
 10. Do not run installers or cracks from unknown sources. The student installs the program. [[Errores y correcciones#Pendrive y Drive]] (PD-5).
@@ -160,6 +167,9 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 7. Check the tip of the piece (neck, small disc). (T3-2).
 8. Check the center of the front face. It must reach X0. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-8).
 9. Write in the report each area that the insert cannot reach. (T3-8).
+10. Check the start of each pass near a ring. The secondary edge must not touch the ring. (FS-4).
+11. Run `herramientas/control_programa.py <nc>`. The shape controls do not find a wrong F, speed, offset or retract. (PR-1 to PR-4, RG-17).
+12. If you change the generator, run `herramientas/entrenar_programa.py`. Then compare the real pieces before and after the change.
 
 ## 8. Simulate and take screenshots
 
@@ -261,9 +271,10 @@ Check each box before you deliver. This list does not replace the controls of se
 - [ ] The JSON has round values, a diameter below the bar and no equal arcs in a row. (section 3)
 - [ ] The drawing follows IRAM 4502: group 0,5, axis 04.1, scale 1:1, axes in line in three views. (section 4)
 - [ ] The DWG is new and has no broken characters. (PL-13, EN-2)
-- [ ] The tools come from the catalog, with group P speeds and a range check. (section 5)
+- [ ] The tools pass the selector. I looked at each capture with REVISAR. (section 5)
 - [ ] The program has G90 roughing, one F for each tool and a G00 X Z before and after each cycle. (section 6)
 - [ ] Each T0505 plunge is its own G94, with a 2,9 mm Z step and no continuation line. (RG-10)
+- [ ] `control_programa.py` shows PASA. (PR-1 to PR-4)
 - [ ] The facing starts at X-1.6 and reaches X0. (DB-8)
 - [ ] I simulated the material with the secondary cutting edges. Rings and corners are good. (section 7)
 - [ ] WinUnisoft shows 0 collisions and a time above 0:00. (section 8)

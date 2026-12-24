@@ -94,6 +94,30 @@ body {
 .nav-file-title[data-path="01 Método de trabajo.md"] { color: var(--cnc-azul); font-weight: 600; }
 .nav-file-title[data-path="02 Glosario.md"] { color: var(--cnc-azul); font-weight: 600; }
 .nav-file-title[data-path="Bitácora.md"] { color: var(--cnc-turquesa); font-weight: 600; }
+.nav-file-title[data-path^="Entrenamiento"],
 .nav-file-title[data-path="Errores y correcciones.md"] { color: var(--cnc-rojo); font-weight: 600; }
 .nav-file-title[data-path="Procedimiento para IA (STE100).md"] { color: var(--cnc-verde); font-weight: 600; }
 .nav-file-title[data-path="Sesiones y equipo de agentes.md"] { color: var(--cnc-verde); font-weight: 600; }
+
+/* Portada: tarjetas en grilla. El callout [!tablero] no muestra su título */
+.callout[data-callout="tablero"] {
+  --callout-color: 31, 111, 178;
+  background: transparent; border: 0; padding: 0; mix-blend-mode: normal;
+}
+.callout[data-callout="tablero"] > .callout-title { display: none; }
+.callout[data-callout="tablero"] > .callout-content {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; padding: 0;
+}
+.callout[data-callout="tablero"] .callout {
+  margin: 0; border: 0; border-top: 4px solid rgb(var(--callout-color)); border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .10);
+}
+.callout[data-callout="tablero"] ul, .callout[data-callout="tablero"] ol { padding-inline-start: 0; margin: 0; }
+.callout[data-callout="tablero"] li { margin-inline-start: 1.3em; }
+
+/* Portada: más ancha y con título grande */
+.portada-cnc { --file-line-width: 1050px; }
+.portada-cnc h1 { font-size: 2.1em; }
+.portada-cnc .callout table { width: 100%; }
+.portada-cnc .callout td:first-child { width: 52%; }
+.portada-cnc img[src*=".svg"], .portada-cnc .internal-embed[src$=".svg"] img { border-radius: 14px; width: 100%; }

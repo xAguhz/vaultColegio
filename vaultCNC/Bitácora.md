@@ -667,3 +667,13 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **No se tocó** ningún programa entregado. El rey del TP4 está aprobado: queda con los 0,05 mm.
 - **`winunisoft_oculto.sh`** acepta `WUS_PANT=:96` para que cada sesión use su pantalla (EN-5).
 - **Límite:** `control_filos.py` no tiene la T0909 del TP7.1; avisa y no controla esa pieza.
+
+## 2026-12-24: entrenamiento de herramientas, programas y capturas
+- **Pedido:** entrenar cuatro cosas con proceso → control → aprobación o reintento: elegir porta y plaquita según la pieza, buscar errores de programación, un formato más atractivo y elegir bien las capturas del manual.
+- **Resultados y números:** [[Entrenamiento 2026-12-24]].
+- **Herramientas nuevas:** `alcance.py`, `elegir_herramienta.py`, `capturas_manual.py`, `ficha_herramientas.py`, `control_programa.py` y `entrenar_programa.py`. `control_tp.py` las usa en las etapas 2, 4 y 5.
+- **Generador:** corregidos el comienzo de pasada junto a un anillo (FS-4) y el tramo corto al compensar (FS-5). Con los cambios, un programa regenerado puede no ser igual al entregado: no se regeneró ninguno.
+- **Guía corregida:** [[Elegir herramienta desde el plano]] decía que el acabado corta 0,3 mm; llega a 2,0 (HC-9). También cambió el dato del avance de ranurado (HC-10).
+- **Para decidir:** los TP aprobados ranuran a F0,1 (el TP2, a F0,2 en los G90) con plaquita de R0,2, por encima de lo que pide el catálogo (0,075). Para trabajos nuevos, R0,4 o F0,07.
+- **Agentes:** cinco, para el examen a ciegas. No editaron el vault.
+- **Vault:** portada nueva, dos esquemas propios y más estilos en `colores-cnc.css`.

@@ -92,6 +92,7 @@ def main():
                 R[i] = h; quien[i] = (t, linea)
         return prof
 
+    pasada = {}
     tool = modo = None; x, z = 100.0, 100.0; cx = cz = None
     for n, l in enumerate(open(a.nc, encoding="latin-1").read().splitlines(), 1):
         w = dict((k, float(v)) for k, v in re.findall(r"([XZRT])\s*(-?(?:\d+\.?\d*|\.\d+))", l))
@@ -115,11 +116,18 @@ def main():
             pts = arco(x, z, X, ZZ, w["R"], modo == 2); rapido = [False] * (len(pts) - 1)
         else:
             pts = [(x / 2, z), (X / 2, ZZ)]; rapido = [modo == 0]
+        mide = tool in PLAQ and modo in (1, 2, 3) and z > ZZ + 0.05 or tool == 4 and modo in (1, 2, 3) and ZZ > z + 0.05 or tool == 1 and modo == 90
+        antes = R[:] if mide else None
         for (r0, z0), (r1, z1), rap in zip(pts, pts[1:], rapido):
             m = max(1, int(math.hypot(r1 - r0, z1 - z0) / (PASO * 2)))
             c = max((toca(tool, r0 + (r1 - r0) * k / m, z0 + (z1 - z0) * k / m, n) for k in range(m + 1)), default=0) if (min(z0, z1) < 4 and tool) else 0
             if rap and c > 0.03 and not modo in (90, 94):
                 fallas.append("linea %d: G00 corta %.2f mm de material (T%02d)" % (n, c, tool))
+        if mide:
+            # espesor normal al avance; tiene que darse en 1 mm de largo (si no, es la cara de un escalon)
+            q = sorted((a_ - b_ for a_, b_ in zip(antes, R)), reverse=True)[int(1.0 / PASO)]
+            if modo != 90: q *= abs(ZZ - z) / math.hypot(ZZ - z, (X - x) / 2)
+            if q > pasada.get(tool, (0, 0))[0]: pasada[tool] = (q, n)
         if modo not in (90, 94):
             x, z = X, ZZ
     mord, sobra = [], []
@@ -144,6 +152,10 @@ def main():
         for g in zonas(v):
             m = max(g, key=lambda e: e[0]); q = m[2]
             print("  Z%.2f a Z%.2f: hasta %.2f mm por lado en Z%.2f%s" % (g[0][1], g[-1][1], m[0], m[1], " (T%02d, linea %d)" % q if q else ""))
+    print("Pasada maxima por lado: " + ", ".join("T%02d %.2f mm (linea %d)" % (t, *v) for t, v in sorted(pasada.items())))
+    for t, v in sorted(pasada.items()):
+        lim = {1: 4.0, 3: 2.6, 4: 2.6}.get(t)      # T01: 1 mm mas que el paso normal; T03/T04: VNMG-FP, 2,5
+        if lim and v[0] > lim: fallas.append("linea %d: la T%02d corta %.2f mm por lado y el limite es %g (HC-9)" % (v[1], t, v[0], lim))
     for f in fallas: print("FALLA", f)
     mal = bool(fallas) or any(e[0] > 0.21 for e in mord) or any(e[0] > a.tol for e in sobra)
     print("RESULTADO:", "NO PASA" if mal else "PASA")
