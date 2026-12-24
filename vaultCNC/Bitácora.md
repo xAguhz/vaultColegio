@@ -677,3 +677,4 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Para decidir:** los TP aprobados ranuran a F0,1 (el TP2, a F0,2 en los G90) con plaquita de R0,2, por encima de lo que pide el catálogo (0,075). Para trabajos nuevos, R0,4 o F0,07.
 - **Agentes:** cinco, para el examen a ciegas. No editaron el vault.
 - **Vault:** portada nueva, dos esquemas propios y más estilos en `colores-cnc.css`.
+- **WinUnisoft:** la reina del TP2 y la del TP3, regeneradas con el generador nuevo (copias de prueba), terminan con 0 colisiones y 0 errores.
