@@ -178,6 +178,15 @@ def fmt(v):
     return ('%g' % v).replace('.', ',')
 
 
+def radio_t5(prj):
+    """radio de punta de la T0505 en el proyecto: dice qué plaquita de ranurar se usó"""
+    if prj and os.path.exists(prj):
+        m = re.search(r'^Tool=T5\^.*?\sr=([\d.]+)', open(prj, encoding='latin-1').read(), re.M)
+        if m:
+            return float(m.group(1))
+    return None
+
+
 def forma_desde_prj(prj):
     """código de forma por herramienta (campo _CodForma de [TOOLS])"""
     res = {}
@@ -207,6 +216,9 @@ def construir(args):
         sys.exit('No hay .nc en ' + args.winunisoft)
     nc = ncs[0]
     prj = nc[:-3] + '.prj'
+    if radio_t5(prj) == 0.4:      # trabajos nuevos: U04, que admite F0,1 (HC-10)
+        HERR['T0505'] = HERR['T0505'][:2] + ('A4G0305M03U04GMN', 'A73')
+        PAGINAS_CAT[:] = [(a, b.replace('T0505_2020_GMN.png', 'T0505_2020_GMN_U04.png'), c) for a, b, c in PAGINAS_CAT]
     bloques = parsear_nc(nc)
     usa4 = any(b['t'] == 'T0404' for b in bloques)
     if par and not usa4:

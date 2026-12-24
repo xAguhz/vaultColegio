@@ -8,7 +8,8 @@ Qué se practicó, cómo se controló y qué quedó. Sigue la lógica **proceso 
 
 > [!success] Resultado
 > - Herramientas: **20 de 20** elecciones válidas, hechas por cinco agentes que solo tenían la guía y los catálogos, sin el selector.
-> - Programas: 187 piezas inventadas, **0 mordidas**; 3 dejaron material de más en un valle en V y el control las frenó.
+> - Programas: 187 piezas inventadas, **0 mordidas**; 3 dejaron material de más en un valle en V y el control las frena.
+> - **Corrección del mismo día:** otras 8 de esas 187 tenían una pasada de acabado demasiado honda y no estaban contadas. Ya no pasa (RG-18).
 > - Capturas: **30 de 30** juegos de capturas pasan el control (10 piezas en 3 marcas).
 > - Los programas aprobados no se tocaron. Vueltos a controlar, pasan.
 
@@ -27,9 +28,10 @@ Qué se practicó, cómo se controló y qué quedó. Sigue la lógica **proceso 
 | Vuelta | Proceso | Control | Resultado |
 |---|---|---|---|
 | 1 | 300 piezas inventadas por el generador | Material y filos | 207 posibles, 7 fallas → FS-4, FS-5, RG-16 |
-| 2 | Generador corregido, 300 piezas nuevas | Los mismos | 187 posibles, 0 mordidas, 3 con sobrante de 0,48 a 0,84 mm |
+| 2 | Generador corregido, 300 piezas nuevas | Los mismos | 187 posibles, 0 mordidas, 3 con sobrante de 0,48 a 0,84 mm. Faltó contar 8 con pasadas hondas |
 | 3 | Errores puestos a propósito en programas buenos | Los controles de forma | Encontraron 1 de cada 3: 21 de 63 |
 | 4 | Control nuevo de líneas, `control_programa.py` | Los mismos errores | 29 de 42; con RG-17, 21 de 27. Los que se escapan son movimientos que no dañan la pieza |
+| 5 | Generador corregido otra vez (RG-18), las 187 y 32 piezas nuevas | `control_filos.py` con el límite de HC-9 | De las 187 fallaban 11 y ahora 3; de las 32, 4 y ahora 1. Las que quedan son valles en V |
 
 La lección: **que la forma dé bien no alcanza**. Un avance, una velocidad o un corrector mal puestos no cambian el dibujo final.
 
@@ -50,4 +52,4 @@ La lección: **que la forma dé bien no alcanza**. Un avance, una velocidad o un
 > - Los controles no ven choques del porta. Eso se mira en WinUnisoft.
 > - Los rangos leídos de un gráfico son aproximados.
 
-Reglas nuevas: FS-4, FS-5, RG-16, RG-17, HC-9 a HC-12, CI-16, CI-17 y PR-1 a PR-4 en [[Errores y correcciones]].
+Reglas nuevas: FS-4, FS-5, RG-16 a RG-18, HC-9 a HC-13, CI-16, CI-17 y PR-1 a PR-4 en [[Errores y correcciones]].

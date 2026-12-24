@@ -99,7 +99,14 @@ class Tp:
 
     def e4(s):
         t = open(s.ruta("prj"), encoding="latin-1").read(); usa = {int(x) for x in re.findall(r"^T0(\d)", "\n".join(s.nc()), re.M)}
-        r = {1: 0.8, 3: 0.4, 4: 0.4, 5: 0.2}; f = []
+        import elegir_herramienta as E
+        # el radio de la T0505 es el de la plaquita elegida (HC-10); sin eleccion, la U04 de los trabajos nuevos
+        nn = lambda x: re.sub(r"[^A-Z0-9]", "", x.upper())
+        h = s.d.get("herramientas") or {}; marca = h.get("marca", ""); r = {1: 0.8, 3: 0.4, 4: 0.4, 5: 0.4}; f = []
+        if marca in ("ken", "mit", "san", "kor", "isc"):
+            v = nn(h.get("ranurado") or h.get("tronzado") or "")
+            p5 = [p for p in json.load(open(os.path.join(E.DATOS, marca + ".json"), encoding="utf8"))["plaquitas"] if p["forma"] == "G" and p["radio"] and nn(p["codigo"]) in v]
+            if p5: r[5] = max(p5, key=lambda p: len(p["codigo"]))["radio"]
         for n in sorted(usa):
             m = re.search(r"^Tool=T%d\^.*?\sr=([\d.]+)" % n, t, re.M)
             if n not in r: f.append("T%02d no tiene plaquita conocida en este control" % n)
@@ -107,11 +114,9 @@ class Tp:
         m = re.search(r"^Tool=T5\^.*", t, re.M)
         if 5 in usa and not (m and " IC=3.05" in m[0] and "2020K0317" in m[0]): f.append("T05: ancho 3,05 o porta 2020K0317 (HC-4, HC-5)")
         # la eleccion tiene que estar entre las opciones que pasan todas las reglas del catalogo
-        import elegir_herramienta as E
-        nota_f = []; h = s.d.get("herramientas") or {}; marca = h.get("marca", "")
+        nota_f = []
         if marca not in ("ken", "mit", "san", "kor", "isc"): f.append("falta 'herramientas': marca, desbaste, acabado, ranurado y tronzado (HC-11). Usa elegir_herramienta.py")
         else:
-            nn = lambda x: re.sub(r"[^A-Z0-9]", "", x.upper())
             res = E.elegir(json.load(open(s.ruta("json"), encoding="utf8")), marca, E.medir_nc(s.ruta("nc"), s.ruta("json")), s.d["datos"]["material"]["valor"])
             if res.get("error"): f.append(res["error"])
             for op, r in res["ops"].items():

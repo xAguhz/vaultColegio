@@ -237,7 +237,7 @@ Material de las tablas: SAE 4140 = DIN 42CrMo4 (1.7225) = JIS SCM440 = grupo ISO
 ### T0505: ranurado de 3 mm, profundidad 17 mm
 | Marca | Porta | Plaquita | Calidad | Páginas |
 |---|---|---|---|---|
-| Kennametal | A4SM R 2020K0317 (mango 20×20). El 2016K0317 tiene mango 20×16 y no cumple la regla del mango | Con F0,1: A4G0305M03U04GMN (R0,4). Con A4G0305M03U02GMN (R0,2), bajar a F0,07 (HC-10) | KU30T | porta A75 (PDF 81); plaquita A73 (PDF 79); Vc A71 (PDF 77) |
+| Kennametal | A4SM R 2020K0317 (mango 20×20). El 2016K0317 tiene mango 20×16 y no cumple la regla del mango | **A4G0305M03U04GMN** (R0,4) con F0,1: la elegida para trabajos nuevos. La A4G0305M03U02GMN (R0,2) pide F0,07 (HC-10) | KU30T | porta A75 (PDF 81); plaquita A73 (PDF 79); Vc A71 (PDF 77) |
 | Mitsubishi | GYHR2020K00-M25R + lama GYM25RA-F20 | GY2M0300F020N-GS (3,00 mm; f 0,04–0,12 con porta 20×20) o F030N-GM (f 0,06–0,16) | VP20RT | porta F022–F023 (PDF 378–379); plaquita F014–F016 (PDF 370–372); Vc F041 (PDF 397) |
 | Mitsubishi (alternativa) | UGHR2020K3 (3,1 mm, prof. 21) | KGT3N | UTi20T, UE6020, NX2525 | F127 (PDF 483) |
 | Sandvik CoroKey | R/LF123G20-2020B | N123G2-0300-0003-GM (3,00 mm, ar 18,2) | GC4225 (Vc 155); alternativa GC4125 | p. 115 y 125 (PDF 120 y 130) |

@@ -14,6 +14,7 @@ Catálogo usado: **Kennametal Universal** (catálogo general 5090, sistema métr
 | T0101 | Desbaste exterior | DCLN R/L 2020K12KC04 (A22) | CNMG432RP o CNMG120408RP (A10) | 180 | 0,3 (rango 0,2-0,6) | 6,4 |
 | T0303 | Terminación | DVJN R/L 2020K16KC04 (A27) | VNMG160404FP (A14) | 180 | 0,2 (rango 0,1-0,3) | 2,5 |
 | T0505 | Ranurado 3 mm | A4SM R/L 2016K0317 (A75), forma 3 | A4G0305M03U02GMP (A73) | 105 | 0,1 | 17 |
+| T0505 (trabajos nuevos) | Ranurado y tronzado 3 mm | A4SM R/L 2020K0317 (A75) | A4G0305M03U04GMN, R0,4 (A73) | 120 | 0,1; tronzado 0,08 (rango 0,075-0,115) | 17 |
 | T0909 | Terminación ultrafina derecha | SVJB R/L 1212N11 (3) (A36) | VBMT110304LF (A19) | 180 | 0,2 (rango 0,2-0,4) | 2,3 a 2,5 |
 | T1010 | Terminación ultrafina izquierda | SVJB R/L 1212N11 (4) | VBMT110304LF | 180 | 0,2 | sin dato |
 | T1111 | Ranurado y tronzado 6 mm | A4SM R/L 3225P0626 (A75) | A4G0605M06U08GMP (A73) | 105 | 0,19 | 26 |

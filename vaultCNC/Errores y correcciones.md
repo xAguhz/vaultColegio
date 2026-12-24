@@ -37,7 +37,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 163 errores y correcciones.
+Total: 165 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -163,6 +163,7 @@ La T0505 corta solo bajando en X. Hay una bajada G94 por cada Z.
 | RG-15 | 2026-12-22 | En una punta en forma de cúpula, el generador agregaba una bajada de la T0505 en Z-0.2 que no hacía falta: medía el sobrante solo en radio. | La sesión que hizo el borrador; revisión del generador. | Si en Z quedan 0,6 mm o menos sobre la cúpula, no hay bajada (`RESTO_FRENTE`). | En la punta, medí el sobrante de frente, no solo en radio. | [[Bitácora#2026-12-22: corrección del generador, bajadas al ras de la pared y cúpula de la punta]] |
 | RG-16 | 2026-12-24 | Un canal de paredes rectas más angosto que la cuchilla (3,05 mm) no se puede hacer y el generador lo intentaba. | Banco de pruebas. | `alcance.py` avisa y la etapa 2 frena. | Medí el canal antes de elegir la cuchilla. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | RG-17 | 2026-12-24 | Un G94 con una Z distinta de la del G00 anterior arrastra la cuchilla de costado. Los controles de forma no lo ven. | Errores puestos a propósito. | `control_programa.py` compara las dos Z. | La Z del G94 es la del G00 anterior. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| RG-18 | 2026-12-24 | Al repartir parejas las bajadas de la T0505, el generador perdía la que iba junto a una pared. El acabado quedaba con hasta 7,65 mm por lado. | Piezas inventadas y `control_filos.py` (límite de HC-9). | El generador mide su propio programa. Si al acabado le queda una pasada honda, recupera solo las bajadas que faltan. | Si se mueve una bajada, volvé a medir lo que queda para el acabado. | [[Bitácora#2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas]] |
 
 ## Avances y F
 
@@ -218,9 +219,10 @@ Elección de herramientas, Vc y rangos del catálogo Kennametal.
 | HC-7 | 2026-11-24 | Preguntas abiertas: modelo real del torno, Wansoft vs WinUnisoft, M03/M04 al revés en la carpeta, 6 mm de más en el tronzado. | Lectura de la carpeta. | Sin cerrar; se adoptó el estándar Fanuc. | Registrá las preguntas abiertas en el informe. | [[Bitácora#2026-11-24: se crea el vault]] |
 | HC-8 | 2026-12-21 | La guía de herramientas decía que el desbaste es de 1 mm por lado y descartaba el rompevirutas RP de Mitsubishi. | Revisión contra los `.nc`. | Los programas desbastan 3 mm por lado: el RP sirve. Se corrigieron la guía y la nota de Kennametal. | Medí la pasada en el `.nc` actual, no en una nota. | [[Bitácora#2026-12-21: colores en el vault y corrección de la guía de herramientas]] |
 | HC-9 | 2026-12-24 | Se creía que la T0303 cortaba 0,3 mm. Medido en los programas, la T0303 y la T0404 cortan hasta 2,0 mm por lado donde la T0101 no llega. | Medición en los `.nc`. | Quedan afuera los rompevirutas de menos rango (Mitsubishi FH, 1,0; Sandvik PF, 1,5, según la pieza). `control_filos.py` mide la pasada máxima. | Compará el rompevirutas con la pasada máxima, no con la media. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
-| HC-10 | 2026-12-24 | El avance de ranurado depende del radio de punta. En Kennametal A70, asiento 3: R0,2 hasta 0,075 mm/rev; R0,4 de 0,075 a 0,115. El curso usa F0,1 con R0,2. | Lectura del gráfico. | Para trabajos nuevos: A4G0305M03U04GMN con F0,1, o la U02 con F0,07. Los TP aprobados no se tocan. | Leé el gráfico en la zona de tu radio y en la escala de ranurado. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| HC-10 | 2026-12-24 | El avance de ranurado depende del radio de punta. En Kennametal A70, asiento 3: R0,2 hasta 0,075 mm/rev; R0,4 de 0,075 a 0,115. El curso usa F0,1 con R0,2. | Lectura del gráfico. | **Decidido:** los trabajos nuevos usan A4G0305M03U04GMN (R0,4) con F0,1. Los TP aprobados no se tocan. | Leé el gráfico en la zona de tu radio y en la escala de ranurado. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | HC-11 | 2026-12-24 | Se podía elegir una plaquita que no entra en el porta (otra incidencia, otro asiento u otra profundidad). | Casos malos de prueba. | `elegir_herramienta.py` cruza plaquita y porta. | La 2.ª letra de la plaquita es la 4.ª del porta; el asiento y el sistema coinciden. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
 | HC-12 | 2026-12-24 | Una plaquita correcta por catálogo puede no llegar al perfil: la D 55° deja más de 1 mm en algunos cuellos. | `alcance.py`. | La etapa 2 mide el sobrante mínimo de cada forma. | La forma tiene que dejar 0,45 mm o menos. | [[Bitácora#2026-12-24: entrenamiento de herramientas, programas y capturas]] |
+| HC-13 | 2026-12-24 | El control de la etapa 4 pedía siempre radio 0,2 en la T0505 del `.prj`, y el informe escribía siempre la plaquita U02. | Al pasar a la U04. | El control compara el `.prj` con la plaquita elegida. El informe lee el radio del `.prj`. | El radio del `.prj`, la plaquita del informe y la de `control.json` son la misma. | [[Bitácora#2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas]] |
 
 ## Capturas e informes
 

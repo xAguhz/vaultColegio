@@ -674,7 +674,17 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - **Herramientas nuevas:** `alcance.py`, `elegir_herramienta.py`, `capturas_manual.py`, `ficha_herramientas.py`, `control_programa.py` y `entrenar_programa.py`. `control_tp.py` las usa en las etapas 2, 4 y 5.
 - **Generador:** corregidos el comienzo de pasada junto a un anillo (FS-4) y el tramo corto al compensar (FS-5). Con los cambios, un programa regenerado puede no ser igual al entregado: no se regeneró ninguno.
 - **Guía corregida:** [[Elegir herramienta desde el plano]] decía que el acabado corta 0,3 mm; llega a 2,0 (HC-9). También cambió el dato del avance de ranurado (HC-10).
-- **Para decidir:** los TP aprobados ranuran a F0,1 (el TP2, a F0,2 en los G90) con plaquita de R0,2, por encima de lo que pide el catálogo (0,075). Para trabajos nuevos, R0,4 o F0,07.
+- **Para decidir:** los TP aprobados ranuran a F0,1 (el TP2, a F0,2 en los G90) con plaquita de R0,2, por encima de lo que pide el catálogo (0,075). Decidido en la entrada siguiente.
 - **Agentes:** cinco, para el examen a ciegas. No editaron el vault.
 - **Vault:** portada nueva, dos esquemas propios y más estilos en `colores-cnc.css`.
 - **WinUnisoft:** la reina del TP2 y la del TP3, regeneradas con el generador nuevo (copias de prueba), terminan con 0 colisiones y 0 errores.
+
+## 2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas
+- **Pedido:** elegir la plaquita de ranurar para los trabajos nuevos.
+- **Decisión:** A4G0305M03U04GMN (R0,4) con F0,1. En el gráfico de A70, tamaño 3, F0,1 cae en la zona de R0,4. La R0,2 pedía bajar a F0,07 y alargaba el ranurado. Los TP aprobados siguen con la suya (HC-10).
+- **Cambios:** el generador escribe radio 0,4 en el `.prj`; `control_tp.py` compara ese radio con la plaquita elegida; `informe_tp.py` toma la plaquita del radio del `.prj`; `control_filos.py` redondea las puntas de la cuchilla (HC-13).
+- **Error encontrado al probar (RG-18):** en algunas piezas el generador perdía la bajada junto a una pared y dejaba hasta 7,65 mm para el acabado. Venía de antes. Ahora mide su programa y, si hace falta, recupera las bajadas que faltan (de una a tres en los tres casos contados).
+- **Descartado:** la primera versión de la corrección agregaba hasta un 50 % más de bajadas en piezas que ya pasaban.
+- **Pruebas:** las 10 piezas del TP2, TP3 y TP4 dan el mismo programa que antes de esta corrección y pasan con R0,4. El rey del TP5, regenerado en una copia, ahora pasa el control de filos. Piezas inventadas: [[Entrenamiento 2026-12-24]].
+- **WinUnisoft:** el rey del TP4 con R0,4 (copia) termina en 31:38 y una pieza inventada en 32:02, las dos con 0 colisiones y 0 errores.
+- **No se tocó** ningún programa entregado. El TP5 sigue en espera.

@@ -121,8 +121,8 @@ Do one stage at a time. Do the process. Then do the control. Start the next stag
 4. Look at the full range of each catalog value. Compare the values. Then choose one and write the reason. [[Errores y correcciones#Herramientas y catálogo]] (HC-6).
 5. Measure the depth of cut in the current `.nc` file. Check that it is in the range of the chip breaker. Kennametal RP needs 1,1 mm or more per side. Kennametal FP needs 0,3 mm or more. Other brands have other limits. (HC-3, HC-8).
 6. Leave 0,6 mm per side after roughing. The T0303 and T0404 cut 0,3 mm to 2,0 mm per side. Use the maximum value to select the chip breaker. (HC-9). [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-2, DB-3).
-7. Use the real insert width of the T0505: 3,05 mm. For new work with F0,1, use radius 0,4 (A4G0305M03U04GMN). With radius 0,2, use F0,07. Do not change approved work. (HC-10). Use the holder 2020K0317 (20×20). (HC-4, HC-5).
-8. Write the insert nose radius in the `.prj`: 0,8 for CNMG120408; 0,4 for VNMG160404. [[Errores y correcciones#Radio de punta y compensación]] (RP-1).
+7. Use the real insert width of the T0505: 3,05 mm. For new work, use the insert A4G0305M03U04GMN (radius 0,4) at F0,1. The generator writes this radius in the `.prj`. Do not change approved work. To generate a TP2, TP3 or TP4 piece again, write `"radio_t5": 0.2` in a copy of its JSON file. (HC-10, HC-13). Use the holder 2020K0317 (20×20). (HC-4, HC-5).
+8. Write the insert nose radius in the `.prj`: 0,8 for CNMG120408; 0,4 for VNMG160404; 0,4 for A4G0305M03U04GMN. [[Errores y correcciones#Radio de punta y compensación]] (RP-1).
 9. Name in the report only the tools that the piece uses. [[Errores y correcciones#Capturas e informes]] (CI-3).
 10. Do not run installers or cracks from unknown sources. The student installs the program. [[Errores y correcciones#Pendrive y Drive]] (PD-5).
 

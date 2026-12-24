@@ -7,12 +7,20 @@ Compara el material que queda con el perfil del JSON.
 Sale con codigo 1 si falta material en la pieza (mordida) o sobra mas que la tolerancia.
 No reemplaza a WinUnisoft: no controla el portaherramienta ni las colisiones.
 """
-import argparse, json, math, re, sys
+import argparse, json, math, os, re, sys
 
 PASO = 0.02
 # herramienta: (radio de punta, angulo del filo secundario, lado: +1 derecha, -1 izquierda)
 PLAQ = {1: (0.8, 5.0, 1), 3: (0.4, 52.0, 1), 4: (0.4, 52.0, -1)}
 ANCHO_T5 = 3.05
+RADIO_T5 = 0.4      # si no hay .prj al lado del .nc
+
+
+def radio_t5(nc):
+    """Radio de punta de la T0505, del .prj que esta al lado del programa."""
+    p = os.path.splitext(nc)[0] + ".prj"
+    m = re.search(r"^Tool=T5\^.*?\sr=([\d.]+)", open(p, encoding="latin-1").read(), re.M) if os.path.isfile(p) else None
+    return float(m[1]) if m else RADIO_T5
 
 
 def arco(x0, z0, x1, z1, r, cw, n=80):
@@ -73,6 +81,7 @@ def main():
                     pmin[i] = r if pmin[i] is None else min(pmin[i], r)
                     pmax[i] = r if pmax[i] is None else max(pmax[i], r)
     forma = {t: cuchilla(*v) for t, v in PLAQ.items()}
+    r5 = radio_t5(a.nc)
     quien = [None] * (N + 1)
     fallas = []
 
@@ -81,7 +90,10 @@ def main():
         prof = 0.0
         if t == 5:
             celdas = range(max(0, math.ceil((zt - z - ANCHO_T5) / PASO - 1e-6)), min(N, math.floor((zt - z) / PASO + 1e-6)) + 1)
-            it = [(i, r) for i in celdas]
+            it = []
+            for i in celdas:       # el radio de punta redondea los dos extremos del filo
+                u = max(0.0, r5 - max(0.0, min(zt - i * PASO - z, z + ANCHO_T5 - zt + i * PASO)))
+                it.append((i, r + r5 - math.sqrt(max(r5 * r5 - u * u, 0))))
         else:
             lado = PLAQ[t][2]
             i0 = (math.floor((zt - z) / PASO + 1e-6) if lado > 0 else math.ceil((zt - z) / PASO - 1e-6))

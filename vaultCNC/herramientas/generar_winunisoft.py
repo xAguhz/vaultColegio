@@ -32,7 +32,9 @@ SOBRE_DESB = 0.6     # sobremetal radial que deja el desbaste (mm): la T0303 cor
 SOBRE_SEMI = 0.6     # sobremetal en diametro que deja el semiacabado (mm)
 MARGEN_Z = 0.5       # el desbaste frena antes de las paredes (mm)
 UMBRAL_VALLE = 1.6   # sobremetal radial a partir del cual hay un valle que limpiar (mm)
-ANCHO_T5 = 3.05      # ancho de T0505: A4G0305M03U02GMN mide W 3,05 (A73)
+ANCHO_T5 = 3.05      # ancho de T0505: A4G0305M03U04GMN mide W 3,05 (A73)
+RADIO_T5 = 0.4       # radio de punta de la T0505: la U04 admite F0,1 (A70, HC-10). Los TP2 a TP4 usan la U02:
+                     # para volver a generarlos, "radio_t5": 0.2 en el JSON de la pieza
 PASO_T5 = 2.5        # paso de T0505 al limpiar la base (menor que el ancho: solapa)
 PROF_T5 = 17.0       # largo util (profundidad maxima) de la T0505: A4SM ..K0317 (A75)
 BAJADA_MAX_T5 = 0.8 * PROF_T5   # cada bajada usa hasta el 80 % del largo util (radial)
@@ -41,6 +43,7 @@ RESTO_MAX_T5 = 1.7   # escalon radial que puede quedar para el acabado: con el s
                      # da hasta 2,0 mm, una sola pasada de la FP. Una pasada previa de la T0303 cuesta
                      # cerca de 2 min en WinUnisoft, mas que las bajadas que ahorraria.
 RESTO_FRENTE = 0.6   # material en Z sobre la punta que el acabado saca de frente, sin bajada previa
+RECUPERAR_BAJADAS = False   # lo prende main() si al acabado le queda una pasada honda (RG-18)
 PASO_MIN_T5 = 1.5    # separacion minima entre bajadas de la T0505 (sin bajadas casi en el mismo lugar)
 LAT_MAX_T5 = 1.0     # lo que una linea del G94 puede comer de costado al volver en Z (mm de radio)
 RESTO_LIM_T5 = 2.5   # radio que puede quedar al acabado donde las bajadas se separan (FP: hasta 2,5)
@@ -945,7 +948,7 @@ NARIZ = {}     # herramienta -> (radio de punta, corrimiento Z del centro); solo
 # ------------------------------------------------------------------ estrategia "par"
 # TP con herramientas derecha e izquierda (como T0909/T1010 de los TP originales):
 #   T0101 DCLN R + CNMG120408RP: refrentado, G90 con pasadas grandes y una pasada de contorno
-#   T0505 A4SM 2020K0317 + A4G0305M03U02GMN: ranuras rectas a medida, valles (G90) y tronzado
+#   T0505 A4SM 2020K0317 + A4G0305M03U04GMN: ranuras rectas a medida, valles (G90) y tronzado
 #   T0303 DVJN R + VNMG160404FP: acabado de lo que se corta hacia -Z
 #   T0404 DVJN L (misma herramienta invertida: Quadrant 2, codigo de forma 4): acabado de
 #         las paredes que bajan de diametro hacia la base, cortando hacia +Z
@@ -1671,7 +1674,29 @@ def generar_par(d, avisos):
                     if max(a - b for a, b in zip(zz, zz[1:])) <= PASO_BAJADA + 1e-9:
                         break
                     n += 1
-                bajadas = [(z, xdz(z)) for z in zz]
+                parejas = [(z, xdz(z)) for z in zz]
+
+                def queda(sel):        # lo que queda para el acabado en cada celda con esas bajadas
+                    r = {c: mapa.R[c] for c in mapa.celdas(z_b, z_a + w) if c in R}
+                    for z, xd in sel:
+                        for c in mapa.celdas(z, z + w):
+                            if c in r:
+                                r[c] = min(r[c], xd / 2)
+                    return {c: v - pmax[c] for c, v in r.items()}
+
+                # el reparto parejo puede sacar la bajada que iba junto a una pared (RG-18): se recuperan,
+                # de a una, las elegidas que mas material sacan donde queda mas de RESTO_LIM_T5
+                q0, sel = queda(bajadas), parejas
+                while RECUPERAR_BAJADAS:
+                    alto = lambda s: sum(v > RESTO_LIM_T5 and v > q0[c] + 0.3 for c, v in queda(s).items())
+                    falta = [b for b in bajadas if b not in sel]
+                    if not falta or not alto(sel):
+                        break
+                    m = min(falta, key=lambda b: alto(sel + [b]))
+                    if alto(sel + [m]) >= alto(sel):
+                        break
+                    sel = sorted(sel + [m], key=lambda q: -q[0])
+                bajadas = sel
             zs = None
             for z0, xd in bajadas:
                 if 2 * mapa.maximo(z0, z0 + w) <= xd + 0.05:
@@ -1979,7 +2004,7 @@ def generar_par(d, avisos):
     # Donde un cilindro termina contra una pared que sube, la T0303/T0404 deja el radio de
     # su punta (0,4) en el rincon. Si la cuchilla entra ahi sin tocar el perfil (todo su
     # ancho queda a ese radio o por debajo), baja una vez hasta el cilindro apoyada en la
-    # pared: el rincon queda vivo (solo el radio 0,2 de la cuchilla).
+    # pared: el rincon queda con el radio de punta de la cuchilla (RADIO_T5).
     rincones = []
     for k in range(1, len(per) - 1):
         a, b, c = per[k - 1], per[k], per[k + 1]
@@ -2576,7 +2601,7 @@ def _campo(l, nombre, valor):
                   lambda m: m.group(1) + valor, l)
 
 
-def herramientas_nuevas(l):
+def herramientas_nuevas(l, r5=RADIO_T5):
     """T5 pasa a canales y tronzado (A4SM ... GMN); T9 pasa a porta neutro DVVNN.
     T1 y T3: radio de punta del inserto elegido (CNMG120408 = 0,8; VNMG160404 = 0,4)."""
     if l.startswith(b"Tool=T1^"):
@@ -2585,8 +2610,8 @@ def herramientas_nuevas(l):
         return _campo(l, b"r", b"0.40000")
     if l.startswith(b"Tool=T5^"):
         l = l.replace(b"A4SM^R/L^2016K0317", b"A4SM^R/L^2016K0317^GMN")
-        for k, v in ((b"IC", b"3.05000"), (b"_IC", b"3.05000"), (b"r", b"0.20000")):
-            l = _campo(l, k, v)   # inserto W 3,05 y radio 0,2 (A73)
+        for k, v in ((b"IC", b"3.05000"), (b"_IC", b"3.05000"), (b"r", b"%.5f" % r5)):
+            l = _campo(l, k, v)   # inserto W 3,05 y su radio de punta (A73)
         return l
     if l.startswith(b"Tool=T9^"):
         l = re.sub(rb"^Tool=T9\^9:\^\S*", b"Tool=T9^9:^DVVNN^2020K16KC04", l)
@@ -2600,7 +2625,7 @@ def herramientas_nuevas(l):
     return l
 
 
-def escribir_prj(plantilla, destino, bruto_d, bruto_l, par=False):
+def escribir_prj(plantilla, destino, bruto_d, bruto_l, par=False, r5=RADIO_T5):
     with open(plantilla, "rb") as f:
         datos = f.read()
     lineas = datos.split(b"\r\n")
@@ -2610,7 +2635,7 @@ def escribir_prj(plantilla, destino, bruto_d, bruto_l, par=False):
             sec = l
             continue
         if sec == b"[TOOLS]":
-            lineas[i] = herramientas_nuevas(l)
+            lineas[i] = herramientas_nuevas(l, r5)
             if par and lineas[i].startswith(b"Tool=T5^"):
                 # porta de 20x20 (A75): encaja en la torreta igual que los demas
                 lineas[i] = lineas[i].replace(b"2016K0317", b"2020K0317")
@@ -2653,23 +2678,45 @@ def main():
     nombre = d["nombre"].strip().capitalize() + " TP"
     os.makedirs(args.salida, exist_ok=True)
 
-    avisos = []
+    # se genera, se mide con control_filos.py y, solo si a la T0303 o a la T0404 le queda una pasada
+    # honda (HC-9), se rehace recuperando bajadas de la T0505. Si rehacerlo no sirve, queda el primero.
+    global RECUPERAR_BAJADAS
+    ruta_nc = os.path.join(args.salida, nombre + ".nc")
+
+    def hacer():
+        d1, av = leer_pieza(args.pieza), []
+        P, mapa, (pmax, pmin), segs = generar(d1, av)
+        # "ranurado": "g90" en la pieza deja los G90 de la T0505 (sin pasarlos a G94)
+        if d1.get("ranurado", "g94").lower() != "g90":
+            P.l = g94_ranurado(P.l)
+        P.l = posicionar_ciclos(un_avance(P.l))
+        with open(ruta_nc, "wb") as f:
+            f.write(("\r\n".join(P.l) + "\r\n").encode("ascii"))
+        o = subprocess.run([sys.executable, "-B", os.path.join(aqui, "control_filos.py"), args.pieza, ruta_nc],
+                           capture_output=True, text=True).stdout
+        return (d1, av, P, mapa, pmax, pmin, segs), o.count("(HC-9)")
+
+    # el .prj va primero: control_filos.py lee de ahi el radio de la T0505
+    escribir_prj(os.path.join(plant, args.base + ".prj"), os.path.join(args.salida, nombre + ".prj"),
+                 float(d["bruto"]["d"]), float(d["bruto"]["l"]), d.get("estrategia") == "par",
+                 float(d.get("radio_t5", RADIO_T5)))
+
     try:
-        P, mapa, (pmax, pmin), segs = generar(d, avisos)
+        RECUPERAR_BAJADAS = False
+        res, hondas = hacer()
+        if hondas:
+            RECUPERAR_BAJADAS = True
+            res2, hondas2 = hacer()
+            if hondas2 < hondas:
+                res = res2
+            else:
+                RECUPERAR_BAJADAS = False
+                res, _ = hacer()
     except ValueError as e:
         print("ERROR en el perfil: %s" % e)
         return 2
-
-    # "ranurado": "g90" en la pieza deja los G90 de la T0505 (sin pasarlos a G94)
-    if d.get("ranurado", "g94").lower() != "g90":
-        P.l = g94_ranurado(P.l)
-    P.l = posicionar_ciclos(un_avance(P.l))
+    d, avisos, P, mapa, pmax, pmin, segs = res
     texto = "\r\n".join(P.l) + "\r\n"
-    ruta_nc = os.path.join(args.salida, nombre + ".nc")
-    with open(ruta_nc, "wb") as f:
-        f.write(texto.encode("ascii"))
-    escribir_prj(os.path.join(plant, args.base + ".prj"), os.path.join(args.salida, nombre + ".prj"),
-                 float(d["bruto"]["d"]), float(d["bruto"]["l"]), d.get("estrategia") == "par")
     for ext in (".txt", ".wmf"):
         with open(os.path.join(plant, args.base + ext), "rb") as f:
             datos = f.read()
