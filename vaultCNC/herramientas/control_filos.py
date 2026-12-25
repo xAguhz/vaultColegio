@@ -11,8 +11,8 @@ import argparse, json, math, os, re, sys
 import numpy as np
 
 PASO = 0.02
-# herramienta: (radio de punta, angulo del filo secundario, lado: +1 derecha, -1 izquierda)
-PLAQ = {1: (0.8, 5.0, 1), 3: (0.4, 52.0, 1), 4: (0.4, 52.0, -1)}
+# herramienta: (radio de punta, angulo del filo secundario, lado: +1 derecha, -1 izquierda, 0 neutra)
+PLAQ = {1: (0.8, 5.0, 1), 3: (0.4, 52.0, 1), 4: (0.4, 52.0, -1), 9: (0.4, 72.5, 0)}
 ANCHO_T5 = 3.05
 RADIO_T5 = 0.4      # si no hay .prj al lado del .nc
 
@@ -57,13 +57,14 @@ def arco(x0, z0, x1, z1, r, cw, n=80):
 def cuchilla(rn, ang, lado):
     """Altura del filo sobre la punta teorica, por celda desde la punta hacia atras."""
     t = math.radians(ang)
-    ztan = rn + rn * math.sin(t)
+    c = rn if lado else 0.0      # la neutra (codigo de forma 8) se programa en el medio de la punta
+    ztan = c + rn * math.sin(t)
     htan = rn - rn * math.cos(t)
     out = []
     k = 0
     while k * PASO < 60:
         d = k * PASO
-        h = rn - math.sqrt(max(rn * rn - (d - rn) ** 2, 0)) if d < ztan else htan + (d - ztan) * math.tan(t)
+        h = rn - math.sqrt(max(rn * rn - (d - c) ** 2, 0)) if d < ztan else htan + (d - ztan) * math.tan(t)
         if h > 18:
             break
         out.append(h)
@@ -116,9 +117,10 @@ def main():
         else:
             lado = PLAQ[t][2]
             i0 = (math.floor((zt - z) / PASO + 1e-6) if lado > 0 else math.ceil((zt - z) / PASO - 1e-6))
-            i = i0 - lado * np.arange(len(forma[t]))
+            q = np.arange(len(forma[t]))
+            i, h = (i0 - lado * q, forma[t]) if lado else (np.r_[i0 - q, i0 + q[1:]], np.r_[forma[t], forma[t][1:]])
             v = (i >= 0) & (i <= N)
-            i, h = i[v], r + forma[t][v]
+            i, h = i[v], r + h[v]
         c = h < R[i] - 1e-6
         if c.any():
             i, h = i[c], h[c]

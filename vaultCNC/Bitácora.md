@@ -736,3 +736,22 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
 - `sim_lote.py` podía decir «OK» con un cartel de error abierto (SW-10) o con el programa cerrado (SW-11). Por eso se repitieron las 69 simulaciones del 24 de diciembre: 69 de 69 con 0 colisiones (SW-12: una copia se había dañado en un cuelgue).
 
 **Resultado.** Los 56 programas dan 0 colisiones y la silueta coincide con el plano. Con ciclos, los programas tienen 16 % menos de renglones; el tiempo de corte es casi igual. No se probó en el torno.
+
+## 2026-12-25 (2): tandas de corrección de DPM III, TP71 y TP5
+
+**Pedido.** Corregir todo lo que se vea, en varias tandas.
+
+**Cómo se buscó.** Se leyó de nuevo el perfil de cada plano, sin mirar el programa, y se comparó con la silueta de WinUnisoft. Además se pasaron los dos controles a todos los programas del vault. Ninguno de estos errores daba colisión.
+
+**Tandas**
+1. DPM III: faltaba un R3 (ejercicios 1 y 2), un redondeo era chaflán (3 y 4), y el 9 y el 10 tenían mal las roscas, el agujero y un arco (DP-9 a DP-12).
+2. G94 encadenados: ejercicios 1 a 6, TP71 y TP5 (RG-20).
+3. TP71: la T0909 comía los collares. Se rehizo en par (FS-8).
+4. Errores que metió la propia corrección o el generador: el chaflán del ejercicio 5 (DP-13) y el rebote de un arco contra una cara (FS-7).
+5. Informes rehechos: 27 páginas del DPM III y seis de 14 páginas. Salió una ficha con el radio equivocado (CI-18).
+
+**Cambios en los scripts:** `generar_winunisoft.py` (`separar_g94`, `sin_rebote`), `ejercicios_dpm3.py`, `informe_dpm3.py`, `control_filos.py` (T0909), `control_programa.py` (ejercicios del DPM III, DP-14) y `silueta_wus.py` (clave `"tronzado": false`; una sola columna blanca no cuenta como falla).
+
+**Resultado.** Los 16 programas corregidos dan 0 colisiones y la silueta queda a 0,40 mm del plano o menos (cerca de 1 píxel). Queda un sobrante de 0,50 mm por lado en un rincón del peón del TP71. Los TP2, TP3 y TP4 aprobados no se tocaron. No se probó en el torno.
+
+**Pendiente.** Lo entregado en Drive sigue siendo la versión vieja. Las copias anteriores quedaron guardadas en la compu.

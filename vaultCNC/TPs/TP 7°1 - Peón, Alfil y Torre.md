@@ -24,6 +24,9 @@ El resto de las medidas (cuello, collarín, corona, curva del cuerpo) se **midi�
 - Las curvas cóncavas del cuerpo se hicieron con un solo arco: R20 (peón), R25 (alfil) y R40 (torre).
 
 ## Programas
+> [!warning] Cambió el 2026-12-25
+> La T0909 comía la parte de atrás de los collares (FS-8). Ahora el acabado lo hacen la T0303 y la T0404, y la T0505 usa el inserto U04 (radio 0,4) con una bajada por G94. La tabla que sigue describe la versión entregada. Tiempos nuevos: peón 17:10, alfil 21:27, torre 17:07. Ver [[TP71]].
+
 Herramientas elegidas para estas piezas (SAE 4140, grupo P), con datos del catálogo Kennametal Universal:
 
 | Herramienta | Portaherramienta + inserto | Uso | Vc |

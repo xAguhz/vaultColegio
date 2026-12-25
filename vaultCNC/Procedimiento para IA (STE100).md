@@ -160,6 +160,8 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 23. Check the secondary cutting edge. See section 7.
 24. Do not regenerate a program that you already delivered. Patch it with a function. Compare the paths. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-9); [[Errores y correcciones#Avances y F]] (AV-4).
 25. For an old TP, ask which rule applies. The TP2 keeps G90 grooving. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-2, RG-4).
+26. Do not finish a collar with the neutral T0909. Use the pair T0303 and T0404. (FS-8).
+27. After you change a cycle, check the start point of the next line. (DP-13).
 
 ## 6b. Fixed cycles and threads (only when the user asks)
 
@@ -211,6 +213,9 @@ Run `herramientas/ciclos_fijos.py <json> <output folder> --desbaste g71`. Use `g
 10. Redraw the path images with `dibujar_png` after each program change. (CI-8).
 11. Show the user the final result: send one sheet with the final images. Write on each image whose piece it is. Names stay in local images only. [[Errores y correcciones#Privacidad y git]] (PG-4).
 12. Measure the part in the last screenshot with `silueta_wus.py`. It must give PASA. (CF-6, SW-10).
+13. For the measurement, read the profile from the drawing again. Do not take it from the program or from the generator. An error in the two places gives a false PASA. (DP-9 to DP-12).
+14. When the teacher corrects one program, run `control_programa.py` and `control_filos.py` on all the programs of the vault. (RG-20).
+15. Take the tool screenshots from the `.prj` of the same part. (CI-18).
 
 ## 9. Write the report
 

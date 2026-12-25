@@ -28,6 +28,8 @@ Dos cuadernillos del profe para 6.° año, que un alumno de 7°1 hace completos:
 - 2026-12-01: sin G28, programas más limpios, archivos renombrados `Ejercicio NN`. [[Bitácora#2026-12-01: DPM III, sin G28 y nombres claros]]
 - 2026-12-04: DWG y zip de proyectos (16 ejercicios). [[Bitácora#2026-12-04: planos en DWG y proyectos de WinUnisoft en Drive]]
 
+- 2026-12-25: corregidos los ejercicios 1 a 10 (R3 y chaflán que faltaban, roscas, arco del ejercicio 10, un G94 por bajada). 0 colisiones y silueta a 0,40 mm del plano o menos (1 píxel es 0,32 a 0,44 mm). Errores DP-9 a DP-13. [[Bitácora#2026-12-25 (2): tandas de corrección de DPM III, TP71 y TP5]]
+
 ## Archivos
 Las carpetas Piezas, Planos e Informes son solo locales.
 - Proyectos: `WinUnisoft/DPM3 CP/` y `WinUnisoft/DPM3 EJ/` (`Ejercicio NN.nc`, `.prj`, `.txt`, `.wmf`).
@@ -39,4 +41,5 @@ Las carpetas Piezas, Planos e Informes son solo locales.
 - No está en el pendrive.
 
 ## Pendientes
-- Ejercicios 9 y 10: el G76 da aviso de colisión porque la rosca termina en pleno material. Con el Z final dentro de la garganta da 0 (corregido el 2026-12-25 en copias; lo entregado no se tocó). Ver [[Roscado G76]].
+- La versión corregida del 2026-12-25 está en el vault y en `Informes/DPM3/`. **Lo que está en Drive es la versión vieja**: falta que el usuario decida si se reemplaza.
+- Ejercicio 9: la cota del agujero dice 35 de profundidad, pero en el dibujo el diámetro completo parece llegar a unos 30 y la punta a 35. Se siguió la cota. Confirmar con el profesor.

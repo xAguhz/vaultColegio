@@ -187,15 +187,18 @@ EJ_TXT = {
                   "G76. T07 (roscado ext.): Vc 150, pasar a RPM"], bruto="Ø105 x 180"),
 }
 
+ARCOS = ("Los arcos convexos del contorno van en dos tramos: el ciclo desbasta en línea recta entre las dos puntas de cada arco "
+         "y, con el arco entero, esa recta se mete en la pieza.")
+
 EJ_ESTR = {
     1: ["Desbaste T01 (sobrematerial 1 mm en el diámetro y 1 mm en Z): G90 a Ø96 en todo el largo; G90 a Ø82 hasta Z-112; "
         "G90 a Ø64 hasta Z-81; G94 de Z-1 a Z-37 hasta Ø34; G90 en dos escalones sobre el cono (X30, X26) y una pasada "
         "con G01 paralela al cono, de X23 Z1 a X34 Z-23.",
         "Terminación T03 (G01-G00-G02-G03): frente, cono Ø22→Ø33, R4 cóncavo con G02, chaflán 3x45°, Ø63 de Z-41 a Z-82 "
         "(pasa por encima de la garganta de Ø41) y R4 convexo con G03 en el collar de Ø81.",
-        "Ranurado T05 (cuchilla de 3 mm, punto de referencia en la esquina izquierda): G94 en la garganta de Ø63 "
+        "Ranurado T05 (cuchilla de 3 mm, punto de referencia en la esquina izquierda), con un G94 por bajada: G94 en la garganta de Ø63 "
         "(Z-113 a Z-100) y G94 en la de Ø41 (Z-69 a Z-55). Después el perfil: R3 convexo del collar con G03, "
-        "R3 del fondo con G02 (esas dos con la esquina derecha, Z = cota - 3), cara de Z-113, chaflán 3x45° y Ø95.",
+        "R3 del fondo con G02 (esas dos con la esquina derecha, Z = cota - 3), R3 cóncavo de Z-113 con G02, cara, chaflán 3x45° y Ø95.",
         "Perforado T10 (broca Ø11): picado con G01 de 6 mm y salida con G00."],
     2: ["Misma pieza que el ejercicio 1, con el desbaste en el orden G94-G94-G90-G90-G90.",
         "G94 de Z-1 a Z-37 desde el bruto (Ø100) hasta Ø34; G94 en escalones sobre el cono; G90 a Ø96, a Ø82 y a Ø64; "
@@ -203,7 +206,7 @@ EJ_ESTR = {
         "Terminación, ranurado y perforado como en el ejercicio 1, con las velocidades y avances de esta consigna."],
     3: ["Desbaste T01: G90 a Ø116 en todo el largo; G90 a Ø98 hasta Z-111; G90 a Ø71 hasta Z-94; G94 de Z-1 a Z-34 "
         "hasta Ø33; G94 en escalones sobre el cono (Z-36 a Z-58) y una pasada con G01 paralela al cono, de X33 Z-34 a X57 Z-58.",
-        "Terminación T03: frente con R3 (G03), Ø32 (pasa sobre el cuello), cono Ø32→Ø56, R3 del collar (G03), Ø70 "
+        "Terminación T03: frente con R3 (G03), Ø32 (pasa sobre el cuello), cono Ø32→Ø56, chaflán 3x45° del collar, Ø70 "
         "(pasa sobre la garganta), R3 cóncavo con G02 al pie del Ø97, R3 convexo con G03, Ø97, chaflán y Ø115.",
         "Ranurado T05: G94 en el cuello de Ø22 (Z-27 a Z-8) y G94 en la garganta de Ø56 (Z-85 a Z-73). Perfil de la "
         "garganta: el lado izquierdo con la esquina izquierda (G02 convexo, G03 cóncavo) y el derecho con la esquina "
@@ -230,9 +233,11 @@ EJ_ESTR = {
         "T03 termina el mismo contorno con G70, con los mismos P y Q del G72 (P70 Q190).",
         "T05 abre las gargantas con G75 (Ø16 y Ø30, picado P2000 = 2 mm en X, desplazamiento Q2500 = 2,5 mm en Z) "
         "y termina los radios R3 y el chaflán del cabezal con G01-G02-G03.",
+        ARCOS,
         "T10 perfora con G74 (picado Q5000 = 5 mm)."],
     8: ["T01 desbasta con G71: U2 de profundidad por pasada y R1 de retiro; sobrematerial U1 y W1. "
         "El contorno incluye los radios R4 exteriores y cubre las gargantas de Ø40 y Ø44.",
+        ARCOS,
         "T03 termina el contorno con G70.",
         "T05: G75 en las dos gargantas y perfil de los R4 con G03 (cóncavos) y G02 (convexo del Ø64); "
         "el chaflán de 2 mm del Ø52 sale con G01.",
@@ -241,12 +246,15 @@ EJ_ESTR = {
         "T03 termina con G70.",
         "T05: G75 en el cuello de Ø29 y en el de Ø36; después la salida de rosca (cono de Ø34,9 a Ø29), el R4 con G02 "
         "y el chaflán 2x45° del extremo.",
-        "T10 hace el agujero para el macho W 5/8\" con G74; T07 hace la rosca W 1 3/8\" con G76 hasta Z-33: termina 2 mm "
-        "antes de la salida para que el flanco de la cuchilla no toque el cono."],
-    10: ["T01 desbasta con G71 (el contorno pasa a Ø60 por encima del cuello de Ø40 y sigue el cono hasta Ø84).",
+        "T10 hace el agujero para el macho W 5/8\" con G74; T07 hace la rosca W 1 3/8\" con G76 hasta Z-45: termina "
+        "en el medio de la garganta de Ø29, así la cuchilla sale en el aire."],
+    10: ["T01 desbasta con G71 (el contorno pasa a Ø60 por encima del cuello de Ø40 y sigue el cono hasta Ø76). "
+         "Después van el R4 cóncavo con G02, el Ø84 hasta Z-106 y el R4 convexo de la brida.",
+         ARCOS,
          "T03 termina con G70.",
          "T05: G75 en el cuello de Ø40; después el chaflán de salida de la rosca, el fondo y el cono con G01.",
-         "T10 hace el agujero para el macho M12x1,5 con G74; T07 hace la rosca M60x4 con G76 hasta Z-60, antes del chaflán de salida."],
+         "T10 hace el agujero para el macho M12x1,5 con G74; T07 hace la rosca M60x4 con G76 hasta Z-72, "
+         "en el medio de la garganta de Ø40."],
 }
 
 
@@ -266,19 +274,26 @@ def calculos_ej(n, meta):
                 "15,875 - 2,309 = 13,57 mm → broca de 13,5 mm (la de tabla para W 5/8\").",
                 "Rosca exterior W 1 3/8\" x 6 hilos: Ø exterior = 1,375 x 25,4 = 34,925 mm; paso = 25,4 / 6 = 4,233 mm; "
                 "altura del filete Whitworth = 0,6403 x paso = 2,71 mm; Ø de fondo = 34,925 - 2 x 2,71 = 29,5 mm.",
-                "N (T07) = 170 x 1000 / (3,1416 x 34,925) = %d rpm. En G76 va el ángulo de 55° (Whitworth): P010055." % E.rpm(170, 34.925)]
+                "N (T07) = 170 x 1000 / (3,1416 x 34,925) = %d rpm. En G76 va el ángulo de 55° (Whitworth): P010055." % E.rpm(170, 34.925),
+                _pasadas(2710)]
     if n == 10:
         out += ["Broca para el macho M12 x 1,5: Ø de la broca = Ø nominal - paso = 12 - 1,5 = 10,5 mm.",
                 "Rosca exterior M60 x 4: altura del filete = 0,6134 x paso = 2,454 mm; Ø de fondo = 60 - 2 x 2,454 = 55,09 mm.",
-                "N (T07) = 150 x 1000 / (3,1416 x 60) = %d rpm." % E.rpm(150, 60)]
+                "N (T07) = 150 x 1000 / (3,1416 x 60) = %d rpm." % E.rpm(150, 60), _pasadas(2454)]
     return out
+
+
+def _pasadas(h):
+    q, q1 = E.pasada_g76(h)
+    return ("Pasadas del G76: con 14 pasadas, Q mínimo = altura / (14 + 1) = %s / 15, redondeado a %s mm (Q%d); "
+            "la primera pasada es el doble, %s mm (Q%d)." % (n2(h / 1000), n2(q / 1000), q, n2(q1 / 1000), q1))
 
 
 def _vc_t10(n):
     return {1: 150, 2: 160, 3: 170, 4: 170, 5: 160, 6: 180, 7: 160, 8: 140, 9: 140, 10: 160}[n]
 
 
-PROF = {1: 18, 2: 18, 3: 23, 4: 23, 5: 28, 6: 28, 7: 28, 8: 43, 9: 30, 10: 30}
+PROF = {1: 18, 2: 18, 3: 23, 4: 23, 5: 28, 6: 28, 7: 28, 8: 43, 9: 35, 10: 30}
 
 
 # ------------------------------------------------------------------ documento
@@ -384,15 +399,7 @@ def _simulacion(im, cap, nombre, tiempos):
     return "".join(c)
 
 
-NOTA_SIM = {
-    "ej09": ("Desbaste, terminación, ranurado y perforado: sin colisiones. En el roscado con G76 (paso 4,233 mm) WinUnisoft "
-             "marca contacto de la herramienta dentro del ciclo. Se probó con otras rpm, otro largo de rosca, otro ángulo y "
-             "otra cuchilla, y siempre aparece con pasos de 4 mm o más; con pasos de 3 mm o menos el mismo ciclo no da colisión. "
-             "La rosca sale completa en la simulación."),
-    "ej10": ("Desbaste, terminación, ranurado y perforado: sin colisiones. En el roscado M60x4 con G76 WinUnisoft marca "
-             "contacto dentro del ciclo, igual que en el ejercicio 9 (pasa con pasos de 4 mm o más). La rosca sale completa "
-             "en la simulación."),
-}
+NOTA_SIM = {}      # aclaraciones debajo de la captura: {"ej09": "texto"}
 
 
 def doc_ej(im, cap, meta, tiempos):

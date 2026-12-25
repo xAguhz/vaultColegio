@@ -640,6 +640,50 @@ def posicionar_ciclos(lineas):
     return out
 
 
+def sin_rebote(lineas):
+    """Saca el punto donde un arco se pasa de la pared y vuelve: "G03 X7.5 Z-12.7 R19.6" + "G03 X7.5 Z-13 R19.6"
+    queda en el segundo. Sale al compensar un arco que termina contra una cara; mordia 0,3 mm (FS-7)."""
+    import re as _re
+    rg = _re.compile(r"(G0[23]) X(-?[0-9.]+) Z(-?[0-9.]+) R([0-9.]+)$")
+    out = []
+    for l in lineas:
+        a, b = rg.match(out[-1]) if out else None, rg.match(l)
+        if a and b and a.group(1, 2, 4) == b.group(1, 2, 4) and abs(float(a[3]) - float(b[3])) <= 2 * max(R_PUNTA.values()):
+            out[-1] = l
+        else:
+            out.append(l)
+    return out
+
+
+def separar_g94(lineas):
+    """Un G94 por bajada de la T0505, con la misma Z del G00 anterior (RG-10, RG-17). Encadenado, el G94
+    vuelve en Z con avance y arrastra la cuchilla de costado. Va despues de posicionar_ciclos()."""
+    import re as _re
+    num = lambda c, l: (lambda m: m.group(1) if m else None)(_re.search(c + r"(-?[0-9.]+)", l))
+    out, t5, x, z, i, n = [], False, None, None, 0, len(lineas)
+    while i < n:
+        l = lineas[i]
+        if _re.match(r"T\d{4}$", l): t5 = l == "T0505"
+        if not (t5 and l.startswith("G94")):
+            if l.startswith(("G0", "X", "Z")): x, z = num("X", l) or x, num("Z", l) or z
+            out.append(l); i += 1
+            continue
+        j, X, Z, z0, f = i, None, None, z, _re.search(r" F[0-9.]+", l)
+        while j < n and (lineas[j].startswith("G94") or lineas[j][:1] in "XZ"):
+            X, Z = num("X", lineas[j]) or X, num("Z", lineas[j]) or Z
+            if Z != z: out.append("G00 X%s Z%s" % (x, Z)); z = Z
+            out.append("G94 X%s Z%s" % (X, Z) + (f.group(0) if f and j == i else ""))
+            j += 1
+        if z != z0 and j < n and lineas[j].startswith("G00") and num("Z", lineas[j]) == z0:
+            # el ciclo ya no vuelve a la Z de partida: sale en X y recien despues se mueve en Z
+            x = num("X", lineas[j]) or x
+            out.append("G00 X%s" % x)
+            if not (j + 1 < n and lineas[j + 1].startswith("G00 Z")): out.append("G00 Z%s" % z0); z = z0
+            j += 1
+        i = j
+    return out
+
+
 def un_avance(lineas):
     """Un solo avance por comando, como en los programas del curso:
     - en cada llamada de herramienta, todos los G01/G02/G03 van con el mismo F
@@ -2737,7 +2781,7 @@ def main():
         # "ranurado": "g90" en la pieza deja los G90 de la T0505 (sin pasarlos a G94)
         if d1.get("ranurado", "g94").lower() != "g90":
             P.l = g94_ranurado(P.l)
-        P.l = posicionar_ciclos(un_avance(P.l))
+        P.l = sin_rebote(separar_g94(posicionar_ciclos(un_avance(P.l))))
         with open(ruta_nc, "wb") as f:
             f.write(("\r\n".join(P.l) + "\r\n").encode("ascii"))
         o = subprocess.run([sys.executable, "-B", os.path.join(aqui, "control_filos.py"), args.pieza, ruta_nc],

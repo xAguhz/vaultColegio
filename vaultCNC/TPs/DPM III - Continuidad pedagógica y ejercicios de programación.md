@@ -33,7 +33,7 @@ Son dos cuadernillos del profe para 6.° año, que el alumno hace en 7°1.
 - **G00 en diagonal:** las colisiones venían de rapidos que cruzaban la pieza. Ahora cada aproximación usa `ir()`: sube a un X seguro, se mueve en Z y recién después baja.
 - **Velocidad máxima:** el torno Apolo llega a 4000 rpm y WinUnisoft rechaza un S mayor con "Valor de S superior al permitido". Si el cálculo da más, se programa S4000 y el informe lo explica.
 - **Ciclos fijos:** con P/Q hay que numerar el primer bloque, el último y **uno más después del último**. Si falta ese, WinUnisoft da "No existe el bloque/etiqueta". Numerar todo también sirve.
-- **G76 de los ejercicios 9 y 10:** el aviso de colisión aparece porque la rosca termina en pleno material. Con el Z final dentro de la garganta (Z-45 y Z-72) da 0 colisiones. No depende del paso, como se creía. Los ejercicios entregados no se cambiaron. Ver [[Roscado G76]].
+- **G76 de los ejercicios 9 y 10:** el aviso de colisión aparece porque la rosca termina en pleno material. Con el Z final dentro de la garganta (Z-45 y Z-72) da 0 colisiones. No depende del paso, como se creía. Corregido en los dos ejercicios el 2026-12-25; lo que está en Drive es la versión vieja. Ver [[Roscado G76]].
 - **Final de la rosca:** la rosca termina 2 mm antes de la salida para que el flanco de la cuchilla no toque.
 - **Tiempo en pantalla:** el reloj de WinUnisoft puede mostrar "07:60", que equivale a 8:00.
 

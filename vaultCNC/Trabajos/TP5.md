@@ -27,6 +27,7 @@ TP de otro alumno, a partir de un croquis a mano. **En espera por decisión del 
 - 2026-12-15: planos (PDF y DWG) desde el croquis, enviados por mail. [[Bitácora#2026-12-15 (6): planos del TP5 (rey, alfil y peón) desde un croquis]]
 - 2026-12-15: programas e informes de las tres piezas. [[Bitácora#2026-12-15 (7): TP5, programas e informes (rey, alfil y peón)]]
 - 2026-12-16: el arreglo de la T0505 (una bajada por G94) se aplicó solo a TP3 y TP4. [[Bitácora#2026-12-16: la T0505 corta solo bajando en X (TP3 y TP4)]]
+- 2026-12-25: programas e informes rehechos con una bajada por G94. Pasan los dos controles. Tiempos: rey 42:58, alfil 37:47, peón 35:03; 0 colisiones y silueta a 0,24 mm o menos. [[Bitácora#2026-12-25 (2): tandas de corrección de DPM III, TP71 y TP5]]
 
 ## Archivos
 Las carpetas Piezas, Planos e Informes son solo locales.
@@ -40,5 +41,5 @@ Las carpetas Piezas, Planos e Informes son solo locales.
 - No está en el pendrive.
 
 ## Pendientes
-- **Las tres piezas tienen G94 encadenados** (líneas de continuación que cambian Z). Hay que aplicar el arreglo de una bajada por G94 (paso en Z de 2,9 mm, `G00 X Z` entre ciclos). Ver [[TP3]] para el método. El 2026-12-16 se anotó que el rey no los tenía: era un error, lo encontró `control_filos.py` el 2026-12-21.
+- Lo enviado al alumno el 2026-12-15 es la versión vieja, con G94 encadenados. La corregida está en el vault y no se mandó.
 - Esperar la orden del usuario para retomar.

@@ -294,8 +294,9 @@ def ranura_g94(P, x_ini, x_fondo, z_izq, z_der, f, primera_f=True):
         z += 2.5
     zs.append(round(z_der - ANCHO_T5, 3))
     P.ir(x_ini, zs[0])
-    for i, zz in enumerate(zs):
-        P(("G94 X%s Z%s%s" % (fmt(x_fondo), fmt(zz), P.F(f))) if i == 0 else "Z%s" % fmt(zz))
+    for i, zz in enumerate(zs):      # un G94 por bajada, con la Z del G00 anterior: asi no arrastra de costado (RG-10)
+        if i: P("G00 Z%s" % fmt(zz))
+        P("G94 X%s Z%s%s" % (fmt(x_fondo), fmt(zz), P.F(f)))
 
 
 def perforar_g01(P, d, prof, f, picada=6):
@@ -323,7 +324,7 @@ def pieza_cp(radios):
 
 def P1():   # ejercicios 1 y 2
     fin = [(0, 0), (22, 0), (33, -24), (33, -38, "R", 4), (63, -38, "C", 3), (63, -55), (41, -55), (41, -69),
-           (63, -69), (63, -82), (81, -82, "R", 4), (81, -97, "R", 3), (63, -97, "R", 3), (63, -113),
+           (63, -69), (63, -82), (81, -82, "R", 4), (81, -97, "R", 3), (63, -97, "R", 3), (63, -113, "R", 3),
            (95, -113, "C", 3), (95, -125)]
     env = [(0, 0), (22, 0), (33, -24), (33, -38, "R", 4), (63, -38, "C", 3), (63, -82), (81, -82),
            (81, -113), (95, -113, "C", 3), (95, -125)]
@@ -331,7 +332,7 @@ def P1():   # ejercicios 1 y 2
 
 
 def P2():   # ejercicios 3 y 4 (radios y biselados 3 mm)
-    env = [(0, 0), (32, 0), (32, -35), (56, -59), (70, -59), (70, -98, "R", 3), (97, -98), (97, -112),
+    env = [(0, 0), (32, 0), (32, -35), (56, -59), (70, -59, "C", 3), (70, -98, "R", 3), (97, -98), (97, -112),
            (115, -112, "C", 3), (115, -135)]
     return env
 
@@ -456,11 +457,13 @@ def ej12(orden, t1, t3, t5, t10):
     P("X84", "G00 X102")
     # ranurado T05
     P.herramienta(5, "ranurado", vc=t5[0])
-    ranura_g94(P, 98, 63, -113, -100, t5[1])
+    P.ir(98, -113)                                  # el R3 concavo de Z-113 queda para el perfil
+    P("G94 X69 Z-113" + P.F(t5[1]))
+    ranura_g94(P, 98, 63, -110, -100, t5[1])
     ranura_g94(P, 66, 41, -69, -55, t5[1])
     P.ir(84, -97)
     P("G01 X81", "G03 X75 Z-100 R3", "G01 X69", "G02 X63 Z-103 R3",
-      "G01 Z-113", "X89", "X95 Z-116", "Z-125", "G00 X102")
+      "G01 Z-110", "G02 X69 Z-113 R3", "G01 X89", "X95 Z-116", "Z-125", "G00 X102")
     # perforado T10
     n = rpm(t10[0], 11)
     P.herramienta(10, ("broca", 11), s=n)
@@ -489,7 +492,7 @@ def ej34(orden, t1, t3, t5, t10):
     P("G00 X33 Z2", "G01 Z-34", "X57 Z-58", "G00 X73", "Z2")
     P.herramienta(3, "terminacion", vc=t3[0])
     P("G00 X0 Z2", "G01 Z0 F%s" % f_(t3[1]), "X26", "G03 X32 Z-3 R3", "G01 Z-35", "X56 Z-59", "X64",
-      "G03 X70 Z-62 R3", "G01 Z-95", "G02 X76 Z-98 R3", "G01 X91", "G03 X97 Z-101 R3", "G01 Z-112",
+      "X70 Z-62", "Z-95", "G02 X76 Z-98 R3", "G01 X91", "G03 X97 Z-101 R3", "G01 Z-112",
       "X109", "X115 Z-115", "Z-135", "X122")
     P.herramienta(5, "ranurado", vc=t5[0])
     ranura_g94(P, 34, 22, -27, -8, t5[1])
@@ -537,6 +540,7 @@ def ej56(ej, t1, t3, t5, t10):
     if ej == 5:
         ranura_g94(P, 40, 18, -49, -44, t5[1])
         ranura_g94(P, 96, 64, -118, -103, t5[1])
+        P.ir(96, -118)       # el ultimo G94 ya no vuelve a Z-118
         P("G01 X90", "X98 Z-122", "Z-130", "G00 X107")
         P.ir(40, -57)
         P("G01 X38", "G02 X30 Z-53 R4", "G01 X26", "G03 X18 Z-49 R4", "G01 Z-47",
@@ -556,6 +560,21 @@ def ej56(ej, t1, t3, t5, t10):
 
 
 # ---------------------------------------------------------------- EJERCICIOS 7 a 10 (ciclos fijos)
+def convexo(x0, z0, x1, z1, R):
+    """Cuarto de circulo convexo en dos tramos: G71 y G72 desbastan por la cuerda, y la de un R4 entero se mete
+    1,17 mm (CF-7). Partido se mete 0,30. Vale para el recorrido hacia la base (G03) y hacia el frente (G02)."""
+    c, s = R * math.cos(math.pi / 4), 1 if z1 < z0 else -1
+    zc, rc = min(z0, z1), min(x0, x1) / 2
+    g = "G03" if s > 0 else "G02"
+    return ["%s X%s Z%s R%s" % (g, fmt(2 * (rc + c)), fmt(zc + c), fmt(R)), "X%s Z%s R%s" % (fmt(x1), fmt(z1), fmt(R))]
+
+
+def pasada_g76(altura, pasadas=14):
+    """Q minimo y primera pasada del G76, en micras: Q = altura / (pasadas + 1) y la primera es el doble (RO-5)."""
+    q = int(math.ceil(altura / (pasadas + 1) / 10) * 10)
+    return q, 2 * q
+
+
 def g74(P, d, prof, f):
     zf = -round(prof + 0.3 * d, 1)
     P("G00 X0 Z2", "G74 R1", "G74 Z%s Q5000 F%s" % (fmt(zf), f_(f)), "G00 Z5")
@@ -567,7 +586,7 @@ def ej7():
     P.herramienta(1, "desbaste", vc=175)
     P("G00 X112 Z2", "G72 W2 R1", "G72 P100 Q200 U1 W1 F.23",
       "N100 G00 Z-120", "G01 X106", "Z-114", "X100 Z-111", "X60", "Z-77", "X44 Z-62", "Z-53",
-      "G02 X38 Z-50 R3", "G01 X32", "Z-3", "X26 Z0", "N200 X0")
+      *convexo(44, -53, 38, -50, 3), "G01 X32", "Z-3", "X26 Z0", "N200 X0")
     P.herramienta(3, "terminacion", vc=220)
     P("G00 X112 Z2 F.15", "G70 P100 Q200", "G00 X115")
     P.herramienta(5, "ranurado", vc=120)
@@ -591,9 +610,9 @@ def ej8():
     P = Prog(seguro=121)
     P.herramienta(1, "desbaste", vc=180)
     P("G00 X117 Z2", "G71 U2 R1", "G71 P100 Q200 U1 W1 F.2",
-      "N100 G00 X0", "G01 Z0", "X22", "X30 Z-4", "Z-15", "X52 Z-28", "Z-65", "X56", "G03 X64 Z-69 R4",
-      "G01 Z-109", "X76", "G03 X84 Z-113 R4", "G01 Z-121", "G02 X92 Z-125 R4", "G01 X104",
-      "G03 X112 Z-129 R4", "G01 Z-138", "N200 X117")
+      "N100 G00 X0", "G01 Z0", "X22", "X30 Z-4", "Z-15", "X52 Z-28", "Z-65", "X56", *convexo(56, -65, 64, -69, 4),
+      "G01 Z-109", "X76", *convexo(76, -109, 84, -113, 4), "G01 Z-121", "G02 X92 Z-125 R4", "G01 X104",
+      *convexo(104, -125, 112, -129, 4), "G01 Z-138", "N200 X117")
     P.herramienta(3, "terminacion", vc=200)
     P("G00 X117 Z2 F.16", "G70 P100 Q200", "G00 X120")
     P.herramienta(5, "ranurado", vc=110)
@@ -633,35 +652,36 @@ def ej9():
     broca = 13.5
     n = rpm(140, broca)
     P.herramienta(10, ("broca", broca), s=n)
-    g74(P, broca, 30, 0.17)
+    g74(P, broca, 35, 0.17)
     n7 = rpm(170, 34.925)
     P.herramienta(7, "roscado55", s=n7)
-    P("G00 X40 Z9", "G76 P010055 Q100 R0.05", "G76 X29.5 Z-33 R0 P2710 Q800 F4.233", "G00 X64")
+    q, q1 = pasada_g76(2710)
+    P("G00 X40 Z9", "G76 P010055 Q%d R0.05" % q, "G76 X29.5 Z-45 R0 P2710 Q%d F4.233" % q1, "G00 X64")
     return P, dict(bruto=(60, 160), rpm={"T10": n, "T07": n7}, broca=broca)
 
 
 def ej10():
-    cont = contorno([(0, 0), (30, 0, "R", 3), (30, -20), (40, -30), (40, -38), (60, -38, "C", 3),
-                     (60, -88.6), (84, -99, "R", 4), (84, -105), (100, -105, "R", 4), (100, -125), (107, -125)])
     P = Prog(seguro=111)
     P.herramienta(1, "desbaste", vc=190)
-    P("G00 X107 Z2", "G71 U2 R1", "G71 P100 Q200 U1 W1 F.25", "N100 G00 X0", "G01 Z0")
-    P.perfil(cont, desde=1, primera_f=False)
-    P.l[-1] = "N200 " + P.l[-1]
+    P("G00 X107 Z2", "G71 U2 R1", "G71 P100 Q200 U1 W1 F.25", "N100 G00 X0", "G01 Z0", "X24",
+      *convexo(24, 0, 30, -3, 3), "G01 Z-20", "X40 Z-30", "Z-38", "X54", "X60 Z-41", "Z-88.889", "X76 Z-96",
+      "G02 X84 Z-100 R4", "G01 Z-106", "X92", *convexo(92, -106, 100, -110, 4), "G01 Z-125", "N200 X107")
     P.herramienta(3, "terminacion", vc=240)
     P("G00 X107 Z2 F.15", "G70 P100 Q200", "G00 X110")
     P.herramienta(5, "ranurado", vc=110)
     P.ir(62, -68)
     P("G75 R0.5", "G75 X40 Z-80 P2000 Q2500 F.1")
     P.ir(62, -65)
-    P("G01 X60", "X54 Z-68", "X40", "Z-80", "X60 Z-88.6", "G00 X110")
+    P("G01 X60", "X54 Z-68", "X40", "Z-80", "X60 Z-88.889", "G00 X110")
     broca = 10.5
     n = rpm(160, broca)
     P.herramienta(10, ("broca", broca), s=n)
     g74(P, broca, 30, 0.14)
     n7 = rpm(150, 60)
     P.herramienta(7, "roscado", s=n7)
-    P("G00 X66 Z8", "G76 P010060 Q100 R0.05", "G76 X55.09 Z-60 R0 P2454 Q800 F4", "G00 X110")
+    q, q1 = pasada_g76(2454)
+    P.ir(66, -30)
+    P("G76 P010060 Q%d R0.05" % q, "G76 X55.09 Z-72 R0 P2454 Q%d F4" % q1, "G00 X110")
     return P, dict(bruto=(105, 180), rpm={"T10": n, "T07": n7}, broca=broca)
 
 

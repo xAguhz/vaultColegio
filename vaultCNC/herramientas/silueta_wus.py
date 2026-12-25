@@ -5,7 +5,7 @@
 
 "0 colisiones" no prueba que la pieza este hecha: un G75 sin recorrido en Z o un G71 con un valle no cortan y no
 avisan. Este control lee el borde de abajo de la vista de costado (sin trayectorias rojas), lo pasa a mm con el
-diametro de la barra y revisa el perfil, el tronzado y la rosca. Precision: 1 pixel (unos 0,25 mm).
+diametro de la barra y revisa el perfil, el tronzado (salvo "tronzado": false en el .json) y la rosca. Precision: 1 pixel (unos 0,25 mm).
 """
 import json, math, os, sys
 import numpy as np
@@ -37,7 +37,8 @@ def comparar(ruta_json, png, tol=0.45):
     pts = [q for s in G.prims_del_perfil(d["perfil"]) for q in s.muestras(0.05)]; F = []; peor = 0.0
     z = np.array([p[1] for p in pts]); r = np.array([p[0] / 2 for p in pts])
     ros = d.get("rosca", []); medida = {k: [] for k in range(len(ros))}
-    for zz, rr in R:
+    for n, (zz, rr) in enumerate(R):
+        if rr == 0 and 0 < n < len(R) - 1 and R[n - 1][1] > 1 and R[n + 1][1] > 1: continue   # costura del dibujo: 1 columna blanca
         if not -L + .4 < zz < -.4: continue
         k = next((k for k, q in enumerate(ros) if q["z1"] - .5 < zz < q["z0"] + .5), None)
         if k is not None:
@@ -51,7 +52,7 @@ def comparar(ruta_json, png, tol=0.45):
         m = medida[k]
         if not m or max(m) - min(m) < .4 * (q["d"] - q["nucleo"]) / 2 or abs(2 * max(m) - q["d"]) > .9:
             out.append("la rosca %g no esta tallada (mide %.1f a %.1f)" % (q["d"], 2 * min(m or [0]), 2 * max(m or [0])))
-    if not any(rr == 0 for zz, rr in R if -L - 3.5 < zz < -L - .2): out.append("la pieza no esta tronzada")
+    if d.get("tronzado", True) and not any(rr == 0 for zz, rr in R if -L - 3.5 < zz < -L - .2): out.append("la pieza no esta tronzada")
     return peor, out, esc
 
 
