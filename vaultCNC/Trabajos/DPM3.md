@@ -39,4 +39,4 @@ Las carpetas Piezas, Planos e Informes son solo locales.
 - No está en el pendrive.
 
 ## Pendientes
-- Ejercicios 9 y 10: el G76 con paso de 4 mm o más da aviso de colisión dentro del ciclo en WinUnisoft. Es un comportamiento del simulador; el informe lo aclara.
+- Ejercicios 9 y 10: el G76 da aviso de colisión porque la rosca termina en pleno material. Con el Z final dentro de la garganta da 0 (corregido el 2026-12-25 en copias; lo entregado no se tocó). Ver [[Roscado G76]].

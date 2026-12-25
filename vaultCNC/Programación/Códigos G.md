@@ -20,6 +20,8 @@ Los G definen **cómo se mueve** la máquina o en qué **modo** trabaja. Los de 
 | **G71** | Desbaste longitudinal | ver [[Ciclos G90 G94 G71 G72 G70 G74]] |
 | **G72** | Desbaste frontal | ver [[Ciclos G90 G94 G71 G72 G70 G74]] |
 | **G74** | Ciclo de perforado | ver [[Ciclos G90 G94 G71 G72 G70 G74]] |
+| **G75** | Ciclo de ranurado | ver [[Ciclos G90 G94 G71 G72 G70 G74]] |
+| **G76** | Ciclo de roscado | ver [[Roscado G76]] |
 | **G90** | Ciclo fijo de cilindrado (horizontal, o cónico con R) | `G90 X57 Z-84 F.2` |
 | **G94** | Ciclo fijo de frenteado (vertical, o cónico con R) | `G94 X30 Z8 F.2` |
 | **G96** | Velocidad de corte constante, en m/min | `G96 S180` |
@@ -41,6 +43,6 @@ El sentido depende de desde dónde recorrés el perfil. La carpeta aclara que en
 - En los programas completos se usa **G54** como sistema de trabajo. El valor de G54 vive en el `.prj` (ver [[Formato de archivos WinUnisoft]]): en los TP es `G54 = 0,0,129`.
 
 ## No aparecen en las fuentes
-G75, G76, G81, G40/G41/G42 y G20/G21.
+G81, G40/G41/G42 y G20/G21.
 
 Ver también: [[Códigos M]], [[Estructura de un programa]].

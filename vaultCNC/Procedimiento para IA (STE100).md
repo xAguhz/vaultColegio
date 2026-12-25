@@ -135,7 +135,7 @@ Do one stage at a time. Do the process. Then do the control. Start the next stag
 
 Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply these rules.
 
-1. Rough with G90. Do not use G71. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-1).
+1. Rough with G90. Do not use G71, unless the user asks for it (see section 6b). [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-1).
 2. Start the first G90 at 1,2 mm per side or more. Round the diameters to 0,5 mm. (DB-2). [[Errores y correcciones#Coordenadas y redondeos]] (CR-3).
 3. Round to the safe side. Round the groove walls and the parting off outward. (CR-4).
 4. Start the facing at X-1.6 (X minus 2 times the nose radius). The tool then cuts to X0. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-8).
@@ -160,6 +160,27 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 23. Check the secondary cutting edge. See section 7.
 24. Do not regenerate a program that you already delivered. Patch it with a function. Compare the paths. [[Errores y correcciones#Desbaste T0101 y refrentado]] (DB-9); [[Errores y correcciones#Avances y F]] (AV-4).
 25. For an old TP, ask which rule applies. The TP2 keeps G90 grooving. [[Errores y correcciones#Ranurado T0505 y G94]] (RG-2, RG-4).
+
+## 6b. Fixed cycles and threads (only when the user asks)
+
+Use this section when the user asks for G71, G72, G70, G75 or G76. For a normal TP, use section 6 (G90 and G94).
+
+Run `herramientas/ciclos_fijos.py <json> <output folder> --desbaste g71`. Use `g72` for face roughing. The script makes the program and does the checks. Do not write these files in the folder of an approved TP.
+
+1. Make a P-Q profile that only increases in diameter toward the base. If the profile decreases, WinUnisoft does not rough the part and gives no message. [[Errores y correcciones#Ciclos fijos y roscado]] (CF-1).
+2. Keep each valley closed in the P-Q profile. Open the valley with the T0505 after the G70. (CF-1).
+3. Divide each long arc of the P-Q profile into short arcs with the same radius. WinUnisoft roughs an arc along its chord. The chord must not go more than 0,3 mm into the stock. (CF-7).
+4. Write a block number on the first block, on the last block and on the block after the last block. (CF-2).
+5. Start the G70 at the same X and Z as the G71 or G72. Write `G99 F.2` before the G70. (CF-3).
+6. In the G75, P is the peck depth in X. Q is the step in Z. Write the two values in micrometres. (CF-4).
+7. Do not use the G75 for only one plunge. Use G94 for one plunge. Use G01 for the parting off. (CF-5).
+8. Cut the relief groove with the G75 before you cut the thread with the G76. (RO-4).
+9. Make the relief groove 2 pitches wide or more. Put the final Z of the G76 in the middle of the groove. (RO-4).
+10. Use G97 for the thread. Start the G76 2 pitches before the thread. (RO-1, RO-3).
+11. Get the core diameter from the table. Do not round it. (RO-2).
+12. Use a first pass of 0,5 mm or less. (RO-5).
+13. Put a cutter height in the `.prj` that is larger than the thread height. (RO-6).
+14. Simulate the program. Then run `herramientas/silueta_wus.py <json> <screenshot>`. Zero collisions do not show that the tool cut the part. (CF-6).
 
 ## 7. Check the secondary cutting edge and the corners
 
@@ -189,6 +210,7 @@ Run `herramientas/generar_winunisoft.py <json> <output folder>`. Then apply thes
 9. Frame the screenshots with `encuadrar_esquemas.py`. The tip must not touch the edge. The full red path must be visible. [[Errores y correcciones#Capturas e informes]] (CI-11, CI-12).
 10. Redraw the path images with `dibujar_png` after each program change. (CI-8).
 11. Show the user the final result: send one sheet with the final images. Write on each image whose piece it is. Names stay in local images only. [[Errores y correcciones#Privacidad y git]] (PG-4).
+12. Measure the part in the last screenshot with `silueta_wus.py`. It must give PASA. (CF-6, SW-10).
 
 ## 9. Write the report
 

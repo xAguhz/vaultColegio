@@ -17,7 +17,7 @@ if ! pgrep -f "Xvfb $PANT" >/dev/null; then
   sleep 2
 fi
 export DISPLAY=$PANT
-if ! pgrep -f "wus.exe" >/dev/null; then
+if ! pgrep -r R,S,D -f "wus.exe" >/dev/null; then
   setsid nohup wine explorer "/desktop=wus,1920x1080" "$EXE" >/dev/null 2>&1 &
   sleep 25
   # cierra la ventana de bienvenida (botón Cancelar)

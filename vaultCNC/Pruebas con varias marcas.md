@@ -61,3 +61,6 @@ Comando: `herramientas/probar_marcas.py <salida> <pieza.json> --juegos san-v,mit
 > - No se probó en el torno.
 
 Errores que aparecieron: FS-6, RG-19, HC-15, HC-16 y HC-17 en [[Errores y correcciones]]. Ver también [[Entrenamiento 2026-12-24]] y [[Elegir herramienta desde el plano]].
+
+> [!success] Repetido el 2026-12-25
+> El simulador por lotes podía dar un «OK» falso (SW-10 y SW-11), así que se simularon de nuevo las 69 pruebas con el control corregido: **69 de 69 con 0 colisiones**, y las siluetas a 0,24 mm del plano o menos.

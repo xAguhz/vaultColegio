@@ -24,9 +24,10 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Filo secundario]] (6)
 - [[#T0303, T0404 y rincones]] (8)
 - [[#Ranurado T0505 y G94]] (19)
+- [[#Ciclos fijos y roscado]] (14)
 - [[#Avances y F]] (6)
 - [[#Líneas del programa]] (4)
-- [[#Tiempos y simulación en WinUnisoft]] (9)
+- [[#Tiempos y simulación en WinUnisoft]] (12)
 - [[#Herramientas y catálogo]] (17)
 - [[#Capturas e informes]] (17)
 - [[#Google Docs]] (8)
@@ -37,7 +38,7 @@ El procedimiento que usa estas reglas está en [[Procedimiento para IA (STE100)]
 - [[#Agentes y proceso]] (7)
 - [[#Ejercicios DPM III]] (8)
 
-Total: 172 errores y correcciones.
+Total: 189 errores y correcciones.
 
 ## Planos e IRAM 4502
 
@@ -103,7 +104,7 @@ G90, pasadas, sobremetal y contorno de la T0101.
 
 | ID | Fecha | Qué pasó | Detectó | Corrección | Regla que queda | Bitácora |
 |---|---|---|---|---|---|---|
-| DB-1 | 2026-11-24 | Los valles se vaciaban con muchas entradas G01 de la T0505. | Consigna del TP (G90). | La T0505 abre una ranura y vacía el valle con ciclos G90. | La mayor parte del desbaste va con G90, no con G71. | [[Bitácora#2026-11-24 (noche): consigna G90 y velocidades verificadas]] |
+| DB-1 | 2026-11-24 | Los valles se vaciaban con muchas entradas G01 de la T0505. | Consigna del TP (G90). | La T0505 abre una ranura y vacía el valle con ciclos G90. | En los TP, el desbaste va con G90, no con G71. El G71 y el G72 se usan solo cuando se piden. | [[Bitácora#2026-11-24 (noche): consigna G90 y velocidades verificadas]] |
 | DB-2 | 2026-11-25 | El G90 arrancaba en Ø29 (0,5 mm por lado); el rompevirutas RP pide 1,1 a 6,4 mm. | Revisión contra el catálogo. | G90 de 2,4 mm en diámetro (1,2 por lado). | La pasada respeta el rango del rompevirutas. | [[Bitácora#2026-11-25: pasadas y cuchilla según el catálogo]] |
 | DB-3 | 2026-11-25 | La T0303 cortaba 0,2 mm; el rompevirutas FP pide 0,3 mm o más. | Revisión contra el catálogo. | El desbaste deja 0,6 mm por lado; T0303 y T0909 cortan 0,3. | El sobremetal deja a la herramienta dentro de su rango. | [[Bitácora#2026-11-25: pasadas y cuchilla según el catálogo]] |
 | DB-4 | 2026-11-25 | El contorno de la T0101 tomaba como obstáculo el material que su misma pasada sacaba. | Control del generador. | Se corrigió el cálculo. | — | [[Bitácora#2026-11-25: TP Completacarrera, herramientas en par]] |
@@ -167,6 +168,27 @@ La T0505 corta solo bajando en X. Hay una bajada G94 por cada Z.
 | RG-18 | 2026-12-24 | Al repartir parejas las bajadas de la T0505, el generador perdía la que iba junto a una pared. El acabado quedaba con hasta 7,65 mm por lado. | Piezas inventadas y `control_filos.py` (límite de HC-9). | El generador mide su propio programa. Si al acabado le queda una pasada honda, recupera solo las bajadas que faltan. | Si se mueve una bajada, volvé a medir lo que queda para el acabado. | [[Bitácora#2026-12-24 (2): plaquita de ranurar R0,4 y bajadas perdidas]] |
 | RG-19 | 2026-12-24 | Las piezas de prueba hechas a partir del TP2 heredaban `"ranurado": "g90"`: la T0505 cilindraba en Z a F0,2, y ninguna plaquita de 2 o 2,5 mm admite ese avance. | Al volver a pasar las reglas del catálogo con el avance del programa. | El banco saca esa clave: bajadas verticales a F0,1. | El G90 con la T0505 es solo del TP2 entregado (RG-2). No lo copies a una pieza nueva. | [[Bitácora#2026-12-24 (4): trece piezas con herramientas de cuatro marcas]] |
 
+## Ciclos fijos y roscado
+
+G71, G72, G70, G75 y G76. Ver [[Ciclos G90 G94 G71 G72 G70 G74]] y [[Roscado G76]].
+
+| ID | Fecha | Qué pasó | Detectó | Corrección | Regla que queda | Bitácora |
+|---|---|---|---|---|---|---|
+| CF-1 | 2026-12-25 | El G71 con un valle en el perfil no desbasta: hace una sola pasada por el contorno y marca 0 colisiones. | Prueba en WinUnisoft, mirando la captura. | `ciclos_fijos.py` arma el contorno ascendente y deja los valles para la T0505. | En G71 y G72 el diámetro no baja nunca hacia la base, ni 0,1 mm por redondeo. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-2 | 2026-12-25 | Con N10 y N20 solos, WinUnisoft dice «No existe el bloque/etiqueta programado» y no simula. | Cartel de WinUnisoft. | Se numera también el bloque que sigue al Q (N30). | Numerá el primero, el último y uno más después del último. P y Q no se repiten. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-3 | 2026-12-25 | El G70 necesita arrancar donde arrancó el desbaste y llevar su avance antes. | Carpeta digital, p. 57. | Control en `ciclos_fijos.py`. | Mismo G00 X Z que el G71/G72, y `G99 F..` antes del G70. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-4 | 2026-12-25 | En la carpeta, P y Q del G75 están explicados al revés. Con `P2 Q500` el canal lleva 21 bajadas en vez de 5. | Prueba: el mismo canal con cuatro formas de escribir P y Q. | `P2000` y Q según el ancho de la cuchilla. | En el G75, P es el picado en X y Q el corrimiento en Z, los dos en micras. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-5 | 2026-12-25 | El G75 de una sola bajada (sin Z, o con la misma Z) no corta nada y marca 0 colisiones. El tronzado quedaba sin hacer. | La captura de una tuerca de prueba. | Bajada suelta con G94; tronzado con G01. | El G75 necesita recorrido en Z. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-6 | 2026-12-25 | «0 colisiones» se tomaba como prueba de que la pieza estaba hecha. | CF-1 y CF-5: programas que no cortan pasan sin avisos. | `silueta_wus.py` mide la pieza en la captura y la compara con el plano. | Después de simular, medí la silueta. 0 colisiones no alcanza. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-7 | 2026-12-25 | El G71 y el G72 de WinUnisoft desbastan los arcos del contorno en línea recta (la cuerda). En un arco largo la cuerda pasa el sobrematerial y achata la pieza: 0,74 mm por lado en la cabeza de un peón. 0 colisiones. | `silueta_wus.py`, al comparar la captura con el plano. | `ciclos_fijos.py` parte los arcos en tramos cortos, y el control despliega la cuerda. | En el contorno P-Q, la cuerda de cada arco se mete 0,3 mm como máximo; si no, se parte el arco. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| CF-8 | 2026-12-25 | Al partir los arcos y redondear a 0,1 mm, el último tramo se pasaba centésimas del punto más alto y volvía: el perfil bajaba de diámetro. | El control CF-1 de `ciclos_fijos.py`, en dos piezas. | El tramo lleva el radio mínimo que no se pasa (R4,9 → R5). | Después de cada arreglo se controlan de nuevo todas las piezas, no solo la que falló. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| RO-1 | 2026-12-25 | La rosca lleva RPM fijas; con G96 el paso no se mantiene. | Carpeta digital, p. 97. | G97 con Vc 100 (60 a 140) m/min. | La rosca va con G97. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| RO-2 | 2026-12-25 | El redondeo a 0,1 mm del programa cambiaba el núcleo de 16,48 a 16,5. | Lectura del programa. | El X del G76 se escribe sin redondear. | P del G76 = (Ø exterior − Ø núcleo) / 2, en micras, con las medidas de la tabla. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| RO-3 | 2026-12-25 | — | Carpeta digital, p. 97. | Control en `ciclos_fijos.py`. | El G76 arranca 2 pasos antes de la rosca. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| RO-4 | 2026-12-25 | La rosca terminaba en pleno material y WinUnisoft marcaba colisión. Se había anotado como límite del simulador (DP-6). | Comparación con un programa de la carpeta que no daba aviso. | El Z final cae dentro de la garganta. Confirmado en los ejercicios 9 y 10. | Garganta de 2 pasos o más, y el Z del G76 en el medio. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| RO-5 | 2026-12-25 | Primera pasada de 0,8 mm en los ejercicios 9 y 10; el catálogo usa 0,22 a 0,27. | Tabla de pasadas de Mitsubishi (G036). | Q mínimo = altura / (pasadas + 1) y primera pasada = 2 × Q. | La primera pasada no supera 0,5 mm. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| RO-6 | 2026-12-25 | — | Carpeta digital, p. 97. | El `.prj` lleva la altura del filete más 0,4 mm o más. | La cuchilla de roscar es más alta que el filete. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+
 ## Avances y F
 
 Un F por herramienta.
@@ -206,6 +228,9 @@ Lectura del .LOG, .ERR y control de la simulación.
 | SW-7 | 2026-12-10 | Los tiempos de los informes del TP2 quedaron con el valor de otra versión del programa. | Revisión de pendientes. | Se actualizaron al simular. | Después de cambiar un .nc, simulá y actualizá el tiempo en el informe. | [[Bitácora#2026-12-10: TP2 vuelve al ranurado con G90]] |
 | SW-8 | 2026-12-13 | Avisos de posible choque del porta, en todos los TP. | Simulador. | Se acepta: el modelo del porta es aproximado. | Anotá los avisos conocidos. | [[Bitácora#2026-12-12: TP3, misma base en las tres piezas con chaflán]] |
 | SW-9 | 2026-12-24 | Las capturas por operación salían vacías o una sola. | `esquemas_wus.py` guardaba solo op1. | Xvfb nuevo da un escritorio de 1280x1024 en vez de 1920x1080. El script mira el tamaño y usa las posiciones de esa ventana. | Tienen que salir tantas capturas como operaciones del programa. | [[Bitácora#2026-12-24 (3): informe con otra marca]] |
+| SW-10 | 2026-12-25 | `sim_lote.py` decía «OK» con el cartel «Errores en cálculo» abierto: miraba un solo punto de la pantalla, pensado para 1920x1080, y ahora el escritorio es de 1280x1024. | La captura de una pieza que no se había simulado. | Busca la barra azul del cartel en cualquier tamaño. | Un control que nunca falla también se prueba con un caso que tiene que fallar. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| SW-11 | 2026-12-25 | WinUnisoft se trabó en una pieza y se cerró; `sim_lote.py` siguió con 28 más y dijo «OK» en todas, con la pantalla vacía. | Los tiempos de las capturas no se podían leer. | Exige que haya proyecto abierto y un tiempo distinto de 0:00, y se detiene a la segunda falla. Para reabrir hay que cerrar también el `wineserver` de esa pantalla. | «OK» quiere decir que la simulación terminó, no que no hubo aviso. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
+| SW-12 | 2026-12-25 | Con WinUnisoft trabado, un clic cayó en el editor y juntó dos líneas de la copia del programa (`%O2222`). Al repetir la prueba daba 4 colisiones. | La silueta y la comparación con el archivo original. | Se copió de nuevo el original: 0 colisiones. | Se simulan copias, nunca el original. Después de un cuelgue, se copian de nuevo antes de repetir. | [[Bitácora#2026-12-25: ciclos fijos G71, G72, G70, G75 y G76]] |
 
 ## Herramientas y catálogo
 
@@ -338,8 +363,8 @@ Cuadernillos de ejercicios (no piezas de ajedrez).
 | DP-1 | 2026-11-28 | Los G00 en diagonal cruzaban la pieza y daban colisión. | WinUnisoft. | Subir a un X seguro, mover en Z y bajar. | Sin G00 en diagonal. | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
 | DP-2 | 2026-11-28 | La línea del `.ERR` está desfasada en +2. | Lectura equivocada. | Se descuenta. | El `.ERR` informa dos líneas antes. | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
 | DP-3 | 2026-11-28 | WinUnisoft rechaza S mayor que 4000. | Error. | S4000. | S máximo 4000. | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
-| DP-4 | 2026-11-28 | Los ciclos fijos necesitan los bloques numerados. | Error. | Numerar. | Numerá los bloques. | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
+| DP-4 | 2026-11-28 | Los ciclos fijos necesitan los bloques numerados. | Error. | Numerar. | Alcanza con el primero, el último y uno más (CF-2). | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
 | DP-5 | 2026-11-28 | La terminación del ejercicio 5 entraba 1 mm en el sobrematerial de la cara Z−118. | Simulación. | Para en Z−117. | — | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
-| DP-6 | 2026-11-28 | El G76 de paso grande (4,233 y 4 mm) da aviso de colisión. | WinUnisoft. | Comportamiento de WinUnisoft con pasos de 4 mm o más; se deja el aviso. | Registrá el aviso. | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
+| DP-6 | 2026-11-28 | El G76 de paso grande (4,233 y 4 mm) da aviso de colisión. | WinUnisoft. | **La causa era otra** (2026-12-25): la rosca terminaba en pleno material. Con el Z final dentro de la garganta da 0. | Ver RO-4. Un aviso no se anota como límite del simulador sin encontrar la causa. | [[Bitácora#2026-11-28: DPM III, continuidad pedagógica y ejercicios de programación]] |
 | DP-7 | 2026-11-30 | El agujero del ejercicio 1 salía como ranura en el costado del cono: la broca corría un diámetro en X. | El usuario, en el 3D. | `_DesgR = -D` en la herramienta. | Controlá el agujero en el 3D. | [[Bitácora#2026-11-30: DPM III, broca descentrada]] |
 | DP-8 | 2026-12-01 | El G28 se puso por una lectura equivocada de las colisiones. | Revisión. | `G00 X150 Z100`. | El cambio de herramienta usa `G00 X150 Z100`. | [[Bitácora#2026-12-01: DPM III, sin G28 y nombres claros]] |

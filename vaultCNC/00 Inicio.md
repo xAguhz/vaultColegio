@@ -3,7 +3,7 @@ tipo: índice
 materia: Diseño y Procesamiento Mecánico (CNC)
 curso: 6° 1° Electromecánica — EEST N°3, Padua
 ciclo: 2025
-actualizado: 2026-12-24
+actualizado: 2026-12-25
 tags: [moc, cnc, torno]
 cssclasses: [portada-cnc]
 ---
@@ -22,6 +22,7 @@ Del plano a la pieza simulada: piezas de ajedrez en torno CNC, con **WinUnisoft*
 > > - [[Estructura de un programa]]
 > > - [[Códigos G]] y [[Códigos M]]
 > > - [[Ciclos G90 G94 G71 G72 G70 G74]]
+> > - [[Roscado G76]]
 > > - [[Fórmulas de corte]]
 >
 > > [!danger] Quiero no repetir errores
@@ -32,6 +33,7 @@ Del plano a la pieza simulada: piezas de ajedrez en torno CNC, con **WinUnisoft*
 > > - [[00 Trabajos]]: TP2, TP3 y TP4 **aprobados**
 > > - [[TP5]]: en espera
 > > - [[Pieza llave]]: borrador
+> > - [[Práctica con ciclos fijos y roscas]]
 >
 > > [!info] Quiero saber del torno
 > > - [[Torno y control]]
@@ -71,6 +73,7 @@ La explicación y las diez reglas para descartar una herramienta están en [[Ele
 > |---|---|
 > | `plano.sh pieza.json carpeta` | Plano IRAM 4502 en PDF (el DWG, con `plano_dwg.sh`) |
 > | `generar_winunisoft.py pieza.json carpeta` | Proyecto de WinUnisoft: `.prj .nc .txt .wmf` |
+> | `ciclos_fijos.py pieza.json carpeta --desbaste g71` | Práctica con G71 o G72, G70, G75 y G76 |
 > | `informe_tp.py` | Informe del TP |
 
 > [!success] Controlar
@@ -80,6 +83,7 @@ La explicación y las diez reglas para descartar una herramienta están en [[Ele
 > | `control_programa.py programa.nc` | F, Vc, corrector y retiro mal puestos |
 > | `control_filos.py pieza.json programa.nc` | Mordidas, restos y pasadas de más |
 > | `simular_nc.py programa.nc` | Perfil y rápidos contra el material |
+> | `silueta_wus.py pieza.json captura.png` | La pieza simulada no coincide con el plano |
 > | `entrenar_programa.py carpeta --n 100` | Errores del generador, con piezas inventadas |
 
 Todos están en `herramientas/` y terminan en `PASA` o `NO PASA`.

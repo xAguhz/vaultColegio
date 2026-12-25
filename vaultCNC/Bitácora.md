@@ -715,3 +715,24 @@ Se revisaron los programas de la carpeta digital del curso (G90, G94 y ranurado 
   - `informe_tp.py`: el catálogo puede decir «tabla» en vez de «gráfico».
 - **Informe de ejemplo:** una torre con Sandvik CoroKey 2007 (local). Porta SVJBR/L2020K16 + VBMT160404-PF. WinUnisoft: 23:12, 0 colisiones.
 - **Sin cambios en lo entregado:** los 16 programas anteriores salen idénticos.
+
+## 2026-12-25: ciclos fijos G71, G72, G70, G75 y G76
+
+**Pedido.** Practicar con G71, G72 y G70 en distintos trabajos, e inventar piezas con ranurado (G75) y roscado (G76) a partir de la carpeta digital.
+
+**De dónde salió.** El resumen que teníamos de la carpeta cortaba en la página 79. Se leyó completa (125 páginas): G75 en la 90, G76 en la 94, tablas métrica y Whitworth en la 95 y 96, y una evaluación de roscado en la 119.
+
+**Qué se hizo**
+- `ciclos_fijos.py`: de la pieza al programa con G71 o G72, G70, G75 y G76. Despliega los ciclos y les pasa los controles de siempre.
+- `silueta_wus.py`: mide la pieza en la captura de WinUnisoft y la compara con el plano.
+- 26 programas de los TP (13 piezas, con G71 y con G72) y 17 de piezas roscadas. Resultados en [[Práctica con ciclos fijos y roscas]]. Los entregados no se tocaron.
+- Notas: [[Roscado G76]] (nueva), [[Ciclos G90 G94 G71 G72 G70 G74]], [[Códigos G]] y [[Procedimiento para IA (STE100)]] (sección 6b).
+
+**Errores encontrados**
+- El G71 con un valle en el perfil y el G75 de una sola bajada **no cortan y marcan 0 colisiones** (CF-1, CF-5). De ahí sale el control de silueta (CF-6).
+- El G71 y el G72 desbastan los arcos por la cuerda: nueve de las trece piezas tenían un arco demasiado largo y dos salían achatadas a simple vista. Se parten los arcos y se simuló todo de nuevo (CF-7).
+- P y Q del G75 están explicados al revés en la carpeta (CF-4).
+- El aviso del G76 en los ejercicios 9 y 10 del DPM III no era un límite de WinUnisoft: la rosca terminaba en pleno material (RO-4, corrige DP-6).
+- `sim_lote.py` podía decir «OK» con un cartel de error abierto (SW-10) o con el programa cerrado (SW-11). Por eso se repitieron las 69 simulaciones del 24 de diciembre: 69 de 69 con 0 colisiones (SW-12: una copia se había dañado en un cuelgue).
+
+**Resultado.** Los 56 programas dan 0 colisiones y la silueta coincide con el plano. Con ciclos, los programas tienen 16 % menos de renglones; el tiempo de corte es casi igual. No se probó en el torno.
